@@ -1,0 +1,7 @@
+- id: antislop
+  name: AntiSlop AI Text Quality Check
+  description: Detects AI cliches, Unicode artifacts, and Wikipedia editorial tells in markdown, text, and documentation files.
+  language: python
+  entry: python -m antislop.pre_commit
+  types: [markdown, text]
+  pass_filenames: true

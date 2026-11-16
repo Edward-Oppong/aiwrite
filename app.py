@@ -1,0 +1,386 @@
+"""
+AntiSlop UI — Streamlit-based frontend for the Anti-Slop analysis pipeline.
+Run with:
+    streamlit run app.py
+"""
+
+from __future__ import annotations
+
+import json
+import time
+
+import streamlit as st
+
+from antislop.adapters.document_converter import convert_to_markdown
+from antislop.core.config import AntislopConfig
+from antislop.core.pipeline import AntislopPipeline
+from antislop.core.types import DiagnosticSeverity
+
+# ─────────────────────────── Page Setup ──────────────────────────────────────
+
+st.set_page_config(
+    page_title="AntiSlop — AI Text Quality Analyzer",
+    page_icon="🔍",
+    layout="wide",
+    initial_sidebar_state="expanded",
+)
+
+# ─────────────────────────── Custom CSS ──────────────────────────────────────
+
+st.markdown(
+    """
+<style>
+    /* Score circle */
+    .score-block {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        width: 140px;
+        height: 140px;
+        font-size: 2.4rem;
+        font-weight: 700;
+        color: white;
+        margin: 0 auto 1rem auto;
+    }
+    .score-pass   { background: linear-gradient(135deg, #22c55e, #16a34a); }
+    .score-flag   { background: linear-gradient(135deg, #f59e0b, #d97706); }
+    .score-reject { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+
+    /* Diagnostic card */
+    .diag-card {
+        border-left: 4px solid #6366f1;
+        background: #f8fafc;
+        border-radius: 6px;
+        padding: 0.6rem 1rem;
+        margin-bottom: 0.5rem;
+        font-size: 0.88rem;
+    }
+    .diag-critical { border-left-color: #7c3aed; }
+    .diag-high     { border-left-color: #ef4444; }
+    .diag-medium   { border-left-color: #f59e0b; }
+    .diag-low      { border-left-color: #3b82f6; }
+    .diag-info     { border-left-color: #94a3b8; }
+
+    .badge {
+        display: inline-block;
+        border-radius: 4px;
+        padding: 1px 7px;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: white;
+        margin-right: 6px;
+    }
+    .badge-CRITICAL { background: #7c3aed; }
+    .badge-HIGH     { background: #ef4444; }
+    .badge-MEDIUM   { background: #f59e0b; color: #1a1a1a; }
+    .badge-LOW      { background: #3b82f6; }
+    .badge-INFO     { background: #94a3b8; color: #1a1a1a; }
+
+    .layer-tag {
+        font-size: 0.7rem;
+        color: #64748b;
+        background: #e2e8f0;
+        border-radius: 3px;
+        padding: 1px 5px;
+        margin-left: 4px;
+    }
+</style>
+""",
+    unsafe_allow_html=True,
+)
+
+# ─────────────────────────── Sidebar: Config ─────────────────────────────────
+
+with st.sidebar:
+    st.title("⚙️ Settings")
+    st.markdown("---")
+
+    st.subheader("Analysis Layers")
+    run_unicode = st.toggle("Layer 0: Unicode Sanitizer", value=True)
+    run_lexical = st.toggle("Layer 1A: GPT Cliché Lexicon", value=True)
+    run_wiki    = st.toggle("Layer 1B: Wikipedia WP:AISIGNS", value=True)
+    run_stylo   = st.toggle("Layer 2: Stylometrics & Entropy", value=True)
+
+    st.markdown("---")
+    st.subheader("Thresholds")
+    min_burst = st.slider("Min Burstiness (sentence rhythm)", 0.0, 20.0, 6.0, 0.5)
+    min_entr  = st.slider("Min Lexical Entropy", 0.0, 1.0, 0.65, 0.01)
+    max_em    = st.slider("Max em-dashes per 1k words", 0.0, 10.0, 1.5, 0.5)
+
+    st.markdown("---")
+    auto_fix = st.toggle("Auto-sanitize Unicode on upload", value=True)
+    deep_fix = st.toggle("🔧 Deep Fix (strip throat-clearing & participles)", value=False)
+    show_md  = st.toggle("Show Markdown preview of converted file", value=True)
+    show_rem = st.toggle("Show remediated text output", value=True)
+
+    st.markdown("---")
+    st.subheader("🌐 Community Feeds")
+    st.caption("Sync latest AI slop vocabulary & model tokens.")
+    if st.button("🔄 Sync Rulesets", use_container_width=True):
+        with st.spinner("Connecting to feeds..."):
+            sync_logs = pipeline.update_rulesets()
+            for msg in sync_logs:
+                st.caption(msg)
+            st.success(f"Sync complete. {len(pipeline.lexical_layer.rules)} active rules loaded.")
+
+    st.markdown("---")
+    st.caption("AntiSlop v0.1.0 — Zero-LLM. Offline-first.")
+
+
+# ─────────────────────────── Build Config ─────────────────────────────────────
+
+@st.cache_resource
+def _get_pipeline(
+    unicode_on: bool,
+    lexical_on: bool,
+    wiki_on: bool,
+    stylo_on: bool,
+    burstiness: float,
+    entropy: float,
+    em_dashes: float,
+) -> AntislopPipeline:
+    cfg = AntislopConfig()
+    cfg.unicode.strip_zero_width = unicode_on
+    cfg.unicode.filter_agent_tokens = unicode_on
+    cfg.unicode.fix_fullwidth_punct = unicode_on
+    cfg.lexical.enabled = lexical_on
+    cfg.lexical.max_em_dashes_per_1000_words = em_dashes
+    cfg.wikipedia.enabled = wiki_on
+    cfg.stylometrics.enabled = stylo_on
+    cfg.stylometrics.min_burstiness = burstiness
+    cfg.stylometrics.min_entropy = entropy
+    return AntislopPipeline(cfg)
+
+
+pipeline = _get_pipeline(
+    run_unicode, run_lexical, run_wiki, run_stylo,
+    min_burst, min_entr, max_em,
+)
+
+# ─────────────────────────── Main Layout ─────────────────────────────────────
+
+st.title("🔍 AntiSlop — AI Text Quality Analyzer")
+st.markdown(
+    "Detect and diagnose **AI-generated sloppiness** across lexical clichés, "
+    "Wikipedia editorial tells, Unicode artifacts, and agent-leaked delimiters. "
+    "Upload a **PDF / DOCX / TXT / MD** or paste text directly below."
+)
+
+tab_upload, tab_type = st.tabs(["📂 Upload Document", "✏️ Paste / Type Text"])
+
+raw_text = ""
+source_format = "Plain Text"
+converted_md = ""
+
+# ── Tab 1: File Upload ───────────────────────────────────────────────────────
+
+with tab_upload:
+    uploaded = st.file_uploader(
+        "Drop a file here (PDF, DOCX, TXT, MD)",
+        type=["pdf", "docx", "doc", "txt", "md"],
+        help="PDF and DOCX files are automatically converted to Markdown before analysis.",
+    )
+
+    if uploaded:
+        with st.spinner(f"Converting **{uploaded.name}** to Markdown…"):
+            t0 = time.perf_counter()
+            converted_md, source_format = convert_to_markdown(uploaded.read(), uploaded.name)
+            elapsed = time.perf_counter() - t0
+
+        st.success(f"Converted from **{source_format}** in {elapsed:.2f}s — {len(converted_md):,} characters.")
+
+        if show_md and source_format not in ("Markdown", "Plain Text"):
+            with st.expander("📄 Markdown Preview", expanded=False):
+                st.markdown(converted_md[:8000] + ("…" if len(converted_md) > 8000 else ""))
+                st.download_button(
+                    "⬇ Download as .md",
+                    data=converted_md.encode("utf-8"),
+                    file_name=uploaded.name.rsplit(".", 1)[0] + ".md",
+                    mime="text/markdown",
+                )
+
+        raw_text = converted_md
+
+# ── Tab 2: Paste Text ────────────────────────────────────────────────────────
+
+with tab_type:
+    pasted = st.text_area(
+        "Paste or type your text here:",
+        height=250,
+        placeholder="Paste your AI-generated or human-written text here…",
+    )
+    if pasted.strip():
+        raw_text = pasted
+        source_format = "Typed / Pasted"
+
+# ─────────────────────────── Analysis Trigger ────────────────────────────────
+
+if raw_text.strip():
+    st.markdown("---")
+
+    col_btn, col_words = st.columns([1, 3])
+    with col_btn:
+        run_analysis = st.button("▶ Analyze", type="primary", use_container_width=True)
+    with col_words:
+        word_count = len(raw_text.split())
+        char_count = len(raw_text)
+        st.caption(f"📏 {word_count:,} words  ·  {char_count:,} characters  ·  Source: **{source_format}**")
+
+    if run_analysis:
+        with st.spinner("Running anti-slop analysis…"):
+            t0 = time.perf_counter()
+            report = pipeline.analyze(raw_text, auto_sanitize=auto_fix, deep_fix=deep_fix)
+            elapsed = time.perf_counter() - t0
+
+        # ── Score Header ──────────────────────────────────────────────────────
+
+        st.markdown("---")
+        st.subheader("📊 Results")
+
+        score = report.score
+        status = report.status
+
+        score_class = (
+            "score-pass" if status == "PASSED"
+            else "score-flag" if status == "FLAGGED"
+            else "score-reject"
+        )
+        status_icon = "✓" if status == "PASSED" else ("⚠" if status == "FLAGGED" else "✖")
+
+        c1, c2, c3, c4, c5 = st.columns(5)
+        with c1:
+            st.markdown(
+                f'<div class="score-block {score_class}">'
+                f'{score:.0f}<br><span style="font-size:0.65rem;font-weight:400">/100</span>'
+                f"</div>"
+                f'<div style="text-align:center;font-weight:600;font-size:1rem">{status_icon} {status}</div>',
+                unsafe_allow_html=True,
+            )
+        with c2:
+            m = report.metrics
+            st.metric("🌊 Burstiness", f"{m.burstiness:.1f}", help="Sentence-length StdDev. Higher = more varied = more natural.")
+        with c3:
+            st.metric("📚 Lexical Entropy", f"{m.lexical_entropy:.3f}", help="Normalized Shannon entropy. Higher = richer vocabulary.")
+        with c4:
+            st.metric("💉 Slop Density", f"{m.slop_density:.1f}%", help="Violations per 100 words.")
+        with c5:
+            st.metric("— Em-Dash Rate", f"{m.em_dash_rate:.1f}/1k", help="Em-dashes per 1,000 words.")
+
+        st.caption(f"Analysis completed in {elapsed*1000:.0f} ms  ·  {m.total_words:,} words  ·  {m.total_sentences} sentences  ·  {len(report.diagnostics)} diagnostic(s)")
+
+        # ── Diagnostics ───────────────────────────────────────────────────────
+
+        st.markdown("---")
+
+        if not report.diagnostics:
+            st.success("✅ No AI slop, Unicode artifacts, or editorial tells detected. Clean prose!")
+        else:
+            # Group by layer
+            layers = {"unicode": [], "lexical": [], "wikipedia": [], "stylometrics": []}
+            for d in report.diagnostics:
+                layers.setdefault(d.layer, []).append(d)
+
+            layer_meta = {
+                "unicode":      ("🔡", "Layer 0 · Unicode & Delimiter Artifacts"),
+                "lexical":      ("🔤", "Layer 1A · Lexical Clichés & GPTisms"),
+                "wikipedia":    ("📖", "Layer 1B · Wikipedia WP:AISIGNS Tells"),
+                "stylometrics": ("📉", "Layer 2 · Stylometrics & Cadence"),
+            }
+
+            for layer_key, diags in layers.items():
+                if not diags:
+                    continue
+                icon, label = layer_meta.get(layer_key, ("•", layer_key.title()))
+                with st.expander(f"{icon} {label}  `{len(diags)} issue(s)`", expanded=True):
+                    for d in diags:
+                        sev = d.severity.value
+                        card_cls = f"diag-{sev.lower()}"
+                        badge_cls = f"badge-{sev}"
+                        preview = d.match_text.replace("\n", " ")
+                        if len(preview) > 70:
+                            preview = preview[:67] + "…"
+                        rule_id = d.rule_id
+
+                        st.markdown(
+                            f'<div class="diag-card {card_cls}">'
+                            f'<span class="badge {badge_cls}">{sev}</span>'
+                            f'<strong>{rule_id}</strong>'
+                            f'<span class="layer-tag">{d.layer}</span><br>'
+                            f'<span style="color:#374151">{d.message}</span>'
+                            + (
+                                f'<br><code style="font-size:0.8rem;color:#6366f1">Found: "{preview}"</code>'
+                                if preview else ""
+                            )
+                            + (
+                                f'<br><span style="color:#059669;font-size:0.82rem">💡 {d.suggestion}</span>'
+                                if d.suggestion else ""
+                            )
+                            + "</div>",
+                            unsafe_allow_html=True,
+                        )
+
+        # ── Annotated View ────────────────────────────────────────────────────
+        import streamlit.components.v1 as components
+        from antislop.adapters.diff_renderer import render_inline_highlights, render_diff
+
+        st.markdown("---")
+        st.subheader("🔍 Annotated View")
+        ann_tab1, ann_tab2 = st.tabs(["🎨 Highlighted Source", "⚡ Before / After Diff"])
+
+        with ann_tab1:
+            st.markdown(
+                '<div style="font-size:0.8rem;margin-bottom:0.5rem">'
+                '<span style="background:#fee2e2;padding:2px 6px;border-radius:3px;margin-right:6px">■ HIGH/CRITICAL</span>'
+                '<span style="background:#fef3c7;padding:2px 6px;border-radius:3px;margin-right:6px">■ MEDIUM</span>'
+                '<span style="background:#dbeafe;padding:2px 6px;border-radius:3px;margin-right:6px">■ LOW</span>'
+                '</div>', unsafe_allow_html=True
+            )
+            if report.diagnostics:
+                highlighted_html = render_inline_highlights(raw_text, report.diagnostics)
+                components.html(highlighted_html, height=400, scrolling=True)
+            else:
+                st.success("No issues detected — text is clean.")
+
+        with ann_tab2:
+            if report.remediated_text and report.remediated_text.strip() != raw_text.strip():
+                diff_html = render_diff(raw_text, report.remediated_text)
+                components.html(diff_html, height=400, scrolling=True)
+            else:
+                st.info("Enable **🔧 Deep Fix** in the sidebar and re-analyze to see what would be changed.")
+
+        # ── Fix Log ───────────────────────────────────────────────────────────
+
+        if report.fix_log:
+            st.markdown("---")
+            with st.expander(f"🔧 Auto-Fix Log ({len(report.fix_log)} action(s) applied)", expanded=True):
+                for fix in report.fix_log:
+                    st.markdown(f"- ✅ {fix}")
+
+        # ── Remediated Output ─────────────────────────────────────────────────
+
+        if show_rem and report.remediated_text and report.remediated_text != raw_text:
+            st.markdown("---")
+            with st.expander("🧹 Auto-Sanitized Output (Unicode & Delimiter Fixes Applied)", expanded=False):
+                st.text_area("Remediated Text", value=report.remediated_text, height=250)
+                st.download_button(
+                    "⬇ Download cleaned text",
+                    data=(report.remediated_text or "").encode("utf-8"),
+                    file_name="antislop_cleaned.txt",
+                    mime="text/plain",
+                )
+
+        # ── JSON Export ───────────────────────────────────────────────────────
+
+        with st.expander("📋 Raw JSON Report", expanded=False):
+            st.download_button(
+                "⬇ Download full JSON report",
+                data=json.dumps(report.to_dict(), indent=2).encode("utf-8"),
+                file_name="antislop_report.json",
+                mime="application/json",
+            )
+            st.json(report.to_dict())
+
+else:
+    st.info("👆 Upload a document or type/paste text in the tabs above, then click **Analyze**.")

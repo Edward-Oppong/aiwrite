@@ -1,0 +1,84 @@
+{
+  "version": "1.0",
+  "name": "sycophancy_hedging",
+  "description": "Sycophantic conversational filler, excessive hedging, and assistant-register leaks.",
+  "entries": [
+    {
+      "pattern": "(?i)(?:^|[.!?]\\s+)(?:great\\s+question!?|excellent\\s+point!?|absolutely!?)(?:\\s+|$)",
+      "severity": "HIGH",
+      "category": "assistant_persona",
+      "message": "Assistant conversational greeting / praise leak.",
+      "suggestion": "Remove conversational cheerleading; begin directly with the subject matter."
+    },
+    {
+      "pattern": "(?i)(?:^|[.!?]\\s+)(?:i'?d\\s+be\\s+(?:happy|glad|thrilled)\\s+to\\s+help|certainly!?|sure\\s+thing!?)(?:\\s+|$)",
+      "severity": "HIGH",
+      "category": "assistant_persona",
+      "message": "Leaked AI assistant compliance opener.",
+      "suggestion": "Omit assistant persona statements."
+    },
+    {
+      "pattern": "(?i)\\bfeel\\s+free\\s+to\\b",
+      "severity": "MEDIUM",
+      "category": "assistant_register",
+      "message": "AI assistant closing posture 'feel free to'.",
+      "suggestion": "State the available options directly without conversational permission."
+    },
+    {
+      "pattern": "(?i)\\bdon'?t\\s+hesitate\\s+to\\b",
+      "severity": "MEDIUM",
+      "category": "assistant_register",
+      "message": "Conversational customer-service cliché 'don't hesitate to'.",
+      "suggestion": "Omit or replace with direct call to action."
+    },
+    {
+      "pattern": "(?i)\\bthat\\s+being\\s+said,?\\b",
+      "severity": "MEDIUM",
+      "category": "hedging_transition",
+      "message": "Overused transitional hedge 'that being said'.",
+      "suggestion": "However, Still, Even so"
+    },
+    {
+      "pattern": "(?i)\\bwith\\s+that\\s+in\\s+mind,?\\b",
+      "severity": "MEDIUM",
+      "category": "filler_transition",
+      "message": "Formulaic connective filler 'with that in mind'.",
+      "suggestion": "Therefore, Accordingly, or state point directly."
+    },
+    {
+      "pattern": "(?i)\\bwhile\\s+[^.!?\\n]{5,60}?\\s+has\\s+(?:its|their)\\s+merits\\b",
+      "severity": "MEDIUM",
+      "category": "hedging",
+      "message": "Refusal to take a stance: formulaic 'has its merits' hedge.",
+      "suggestion": "State concrete trade-offs with specific evidence."
+    },
+    {
+      "pattern": "(?i)\\bthere\\s+are\\s+valid\\s+points\\s+on\\s+both\\s+sides\\b",
+      "severity": "HIGH",
+      "category": "hedging",
+      "message": "Reflexive epistemic cowardice / generic both-sides balancing.",
+      "suggestion": "Detail specific arguments directly."
+    },
+    {
+      "pattern": "(?i)\\beveryone'?s\\s+situation\\s+is\\s+different\\b",
+      "severity": "HIGH",
+      "category": "platitude",
+      "message": "Generic disclaimer platitude 'everyone's situation is different'.",
+      "suggestion": "Provide concrete boundary criteria or remove."
+    },
+    {
+      "pattern": "(?i)\\bit'?s\\s+(?:worth\\s+noting|important\\s+to\\s+remember)\\s+that\\b",
+      "severity": "MEDIUM",
+      "category": "throat_clearing",
+      "message": "Conversational hedge and throat-clearing filler.",
+      "suggestion": "Delete introductory phrase and state the fact directly."
+    },
+    {
+      "pattern": "(?i)(?:^|\\n)to\\s+be\\s+fair,?\\b",
+      "severity": "LOW",
+      "category": "colloquial_hedge",
+      "message": "Colloquial concession opener 'to be fair'.",
+      "suggestion": "Admittedly, However, or omit."
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+from __future__ import annotations
+
+import io
+import tempfile
+from pathlib import Path
+from typing import Optional, Tuple
+
+
+def convert_to_markdown(file_bytes: bytes, filename: str) -> Tuple[str, str]:
+    """
+    Convert uploaded document bytes to Markdown string.
+    Returns (markdown_text, detected_format).
+    """
+    suffix = Path(filename).suffix.lower()
+
+    if suffix == ".pdf":
+        return _pdf_to_markdown(file_bytes), "PDF"
+    elif suffix in (".docx", ".doc"):
+        return _docx_to_markdown(file_bytes), "DOCX"
+    elif suffix == ".md":
+        return file_bytes.decode("utf-8", errors="replace"), "Markdown"
+    elif suffix == ".txt":
+        return file_bytes.decode("utf-8", errors="replace"), "Plain Text"
+    else:
+        # Best-effort UTF-8 decode for other text formats
+        return file_bytes.decode("utf-8", errors="replace"), f"Unknown ({suffix})"
+
+
+def _pdf_to_markdown(file_bytes: bytes) -> str:
+    """
+    Convert PDF bytes to Markdown using pymupdf4llm.
+    Preserves headings, lists, tables, and structure.
+    """
+    try:
+        import pymupdf4llm
+        import pymupdf
+
+        with tempfile.NamedTemporaryFile(suffix=".pdf", delete=False) as tmp:
+            tmp.write(file_bytes)
+            tmp_path = tmp.name
+
+        md = pymupdf4llm.to_markdown(tmp_path)
+        Path(tmp_path).unlink(missing_ok=True)
+        return md
+    except ImportError:
+        return "[Error: pymupdf4llm not installed. Run: pip install pymupdf4llm]"
+    except Exception as e:
+        return f"[PDF conversion error: {e}]"
+
+
+def _docx_to_markdown(file_bytes: bytes) -> str:
+    """
+    Convert DOCX bytes to Markdown using mammoth.
+    Preserves headings, bold/italic, lists, and tables.
+    """
+    try:
+        import mammoth
+
+        result = mammoth.convert_to_markdown(io.BytesIO(file_bytes))
+        md = result.value
+
+        if result.messages:
+            warnings = "\n".join(f"<!-- Warning: {m.message} -->" for m in result.messages)
+            md = warnings + "\n\n" + md
+
+        return md
+    except ImportError:
+        return "[Error: mammoth not installed. Run: pip install mammoth]"
+    except Exception as e:
+        return f"[DOCX conversion error: {e}]"

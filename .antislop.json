@@ -1,0 +1,31 @@
+{
+  "profile": "writing",
+  "unicode": {
+    "strip_zero_width": true,
+    "normalize_nfkc": true,
+    "replace_nbsp": true,
+    "filter_agent_tokens": true,
+    "fix_fullwidth_punct": true,
+    "preserve_emoji_zwj": true,
+    "preserve_arabic_indic_zwnj": true
+  },
+  "lexical": {
+    "enabled": true,
+    "banned_rulesets": ["gptslop_core", "sycophancy_hedging", "marketing_puffery", "deepseek_bilingual"],
+    "max_em_dashes_per_1000_words": 1.5
+  },
+  "wikipedia": {
+    "enabled": true,
+    "check_trailing_participles": true,
+    "check_false_dichotomies": true,
+    "check_vague_attributions": true,
+    "check_cliche_sections": true,
+    "check_rule_of_three": true
+  },
+  "stylometrics": {
+    "enabled": true,
+    "min_burstiness": 6.0,
+    "min_entropy": 0.65,
+    "min_type_token_ratio": 0.40
+  }
+}

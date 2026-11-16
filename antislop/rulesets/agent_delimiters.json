@@ -1,0 +1,89 @@
+{
+  "delimiters": [
+    {
+      "provider": "openai",
+      "tokens": [
+        "<|im_start|>",
+        "<|im_end|>",
+        "<|endoftext|>",
+        "<|fim_prefix|>",
+        "<|fim_middle|>",
+        "<|fim_suffix|>"
+      ]
+    },
+    {
+      "provider": "anthropic",
+      "tokens": [
+        "<antThinking>",
+        "</antThinking>",
+        "<thinking>",
+        "</thinking>",
+        "<antArtifact>",
+        "</antArtifact>",
+        "\\n\\nHuman:",
+        "\\n\\nAssistant:"
+      ]
+    },
+    {
+      "provider": "gemini",
+      "tokens": [
+        "<start_of_turn>",
+        "<end_of_turn>",
+        "model\\n",
+        "user\\n"
+      ]
+    },
+    {
+      "provider": "deepseek",
+      "tokens": [
+        "<|begin_of_thought|>",
+        "<|end_of_thought|>",
+        "<think>",
+        "</think>",
+        "<｜begin of sentence｜>",
+        "<｜end of sentence｜>",
+        "<｜User｜>",
+        "<｜Assistant｜>"
+      ]
+    }
+  ],
+  "fullwidth_punctuation": {
+    "：": ":",
+    "，": ",",
+    "。": ".",
+    "（": "(",
+    "）": ")",
+    "；": ";",
+    "！": "!",
+    "？": "?"
+  },
+  "invisible_characters": [
+    {
+      "code": "\\u200b",
+      "name": "Zero Width Space (ZWSP)",
+      "safe_to_strip": true
+    },
+    {
+      "code": "\\ufeff",
+      "name": "Byte Order Mark / Zero Width No-Break Space (BOM)",
+      "safe_to_strip": true
+    },
+    {
+      "code": "\\u2060",
+      "name": "Word Joiner",
+      "safe_to_strip": true
+    },
+    {
+      "code": "\\u00a0",
+      "name": "Non-Breaking Space (NBSP)",
+      "safe_to_strip": false,
+      "replacement": " "
+    },
+    {
+      "code": "\\u202f",
+      "name": "Narrow No-Break Space",
+      "safe_to_strip": false,
+      "replacement": " "
+    }
+  ]
+}

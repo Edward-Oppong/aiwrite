@@ -1,0 +1,91 @@
+{
+  "version": "1.0",
+  "name": "marketing_puffery",
+  "description": "Marketing puffery, corporate jargon, and hyperbolic promotional inflation.",
+  "entries": [
+    {
+      "pattern": "(?i)\\b(?:world-class|industry-leading|best-in-class)\\b",
+      "severity": "HIGH",
+      "category": "superlative_puffery",
+      "message": "Unsubstantiated marketing superlative.",
+      "suggestion": "Describe specific verifiable metrics, certifications, or performance stats."
+    },
+    {
+      "pattern": "(?i)\\b(?:cutting-edge|state-of-the-art|next-generation)\\b",
+      "severity": "MEDIUM",
+      "category": "tech_puffery",
+      "message": "Tech buzzword cliché.",
+      "suggestion": "Specify actual technological properties, tools, or versions used."
+    },
+    {
+      "pattern": "(?i)\\b(?:unparalleled|unprecedented|unrivaled)\\b",
+      "severity": "HIGH",
+      "category": "hyperbole",
+      "message": "Hyperbolic claim.",
+      "suggestion": "exceptional, distinct, or state quantifiable comparisons."
+    },
+    {
+      "pattern": "(?i)\\bleverage\\s+(?:our|your|the|their|its)\\s+\\w+\\b",
+      "severity": "MEDIUM",
+      "category": "buzzword_verb",
+      "message": "Corporate jargon verb 'leverage'.",
+      "suggestion": "use, apply, rely on, draw on"
+    },
+    {
+      "pattern": "(?i)\\b(?:synergy|synergies|synergiz(?:e|ed|ing))\\b",
+      "severity": "HIGH",
+      "category": "corporate_slop",
+      "message": "Corporate cliché 'synergy'.",
+      "suggestion": "coordination, combined benefits, joint effort"
+    },
+    {
+      "pattern": "(?i)\\bmove\\s+the\\s+needle\\b",
+      "severity": "HIGH",
+      "category": "idiom_cliche",
+      "message": "Overused corporate idiom 'move the needle'.",
+      "suggestion": "make a measurable difference, improve results"
+    },
+    {
+      "pattern": "(?i)\\blow-hanging\\s+fruit\\b",
+      "severity": "HIGH",
+      "category": "idiom_cliche",
+      "message": "Overused business cliché 'low-hanging fruit'.",
+      "suggestion": "immediate opportunities, quick wins, simple fixes"
+    },
+    {
+      "pattern": "(?i)\\b(?:circle\\s+back|touch\\s+base|loop\\s+in)\\b",
+      "severity": "MEDIUM",
+      "category": "corporate_idiom",
+      "message": "Formulaic corporate email phrase.",
+      "suggestion": "revisit, follow up, consult, include"
+    },
+    {
+      "pattern": "(?i)\\bat\\s+the\\s+end\\s+of\\s+the\\s+day,?\\b",
+      "severity": "HIGH",
+      "category": "cliche_idiom",
+      "message": "Verbal filler cliché 'at the end of the day'.",
+      "suggestion": "ultimately, fundamentally, in practice"
+    },
+    {
+      "pattern": "(?i)\\bgoing\\s+forward,?\\b",
+      "severity": "LOW",
+      "category": "filler_transition",
+      "message": "Corporate temporal filler 'going forward'.",
+      "suggestion": "in the future, from now on, next"
+    },
+    {
+      "pattern": "(?i)\\btake\\s+(?:it|this|things)\\s+to\\s+the\\s+next\\s+level\\b",
+      "severity": "HIGH",
+      "category": "hype_cliche",
+      "message": "Hype phrase 'take to the next level'.",
+      "suggestion": "advance, improve, expand, upgrade"
+    },
+    {
+      "pattern": "(?i)\\bvalue\\s+proposition\\b",
+      "severity": "MEDIUM",
+      "category": "corporate_jargon",
+      "message": "Corporate buzz-phrase 'value proposition'.",
+      "suggestion": "value, practical benefit, advantage"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+{
+  "version": "1.0",
+  "name": "esl_guard",
+  "description": "ESL false-positive guard: patterns that are legitimate in formal or non-native English writing and should NOT be penalized.",
+  "exemptions": [
+    {
+      "id": "ESL_FORMAL_TRANSITION",
+      "note": "Formal transition words are standard in academic and ESL writing. Do not penalize 'Furthermore', 'Moreover', 'Nevertheless' in long-form or academic content."
+    },
+    {
+      "id": "ESL_CONCLUSION_ACADEMIC",
+      "note": "'In conclusion' and 'To summarize' are legitimate in academic abstracts, essays, and educational content."
+    }
+  ],
+  "context_aware_rules": [
+    {
+      "id": "DEEPSEEK_FULLWIDTH_LEAK",
+      "description": "DeepSeek and other bilingual Chinese LLMs insert full-width punctuation in English text.",
+      "characters": ["：", "，", "。", "（", "）", "；", "！", "？", "　"],
+      "trigger": "fullwidth character in Latin-script context",
+      "action": "convert_to_ascii"
+    },
+    {
+      "id": "ESL_UNIFORM_SENTENCE_LENGTH",
+      "description": "ESL writers often write shorter, uniform sentences. Burstiness checks should use a lower threshold for short texts under 150 words.",
+      "short_text_burstiness_threshold": 3.0,
+      "normal_burstiness_threshold": 6.0,
+      "word_count_cutoff": 150
+    }
+  ]
+}

@@ -1,0 +1,105 @@
+{
+  "version": "1.0",
+  "name": "gptslop_core",
+  "description": "Lexical and phrase-level cliches over-indexed in LLM outputs.",
+  "entries": [
+    {
+      "pattern": "\\bdelve(?:s|d|ing)?\\s+into\\b",
+      "severity": "HIGH",
+      "category": "cliche_verb",
+      "message": "Overused AI metaphor 'delve into'.",
+      "suggestion": "explore, examine, investigate, look at"
+    },
+    {
+      "pattern": "\\b(?:a\\s+)?testament\\s+to\\b",
+      "severity": "HIGH",
+      "category": "empty_significance",
+      "message": "Formulaic flourish 'testament to'.",
+      "suggestion": "evidence of, demonstrates, shows"
+    },
+    {
+      "pattern": "\\b(?:a\\s+)?rich\\s+tapestry\\b",
+      "severity": "HIGH",
+      "category": "cliche_metaphor",
+      "message": "Classic AI cliché 'rich tapestry'.",
+      "suggestion": "complex mix, variety, combination"
+    },
+    {
+      "pattern": "\\bbeacon\\s+of\\b",
+      "severity": "HIGH",
+      "category": "empty_significance",
+      "message": "Overused dramatic flourish 'beacon of'.",
+      "suggestion": "example of, model for, guide"
+    },
+    {
+      "pattern": "\\bpivotal\\s+role\\b",
+      "severity": "MEDIUM",
+      "category": "empty_significance",
+      "message": "Inflated impact flourish 'pivotal role'.",
+      "suggestion": "key role, major part, helped"
+    },
+    {
+      "pattern": "\\bnavigat(?:e|ing|es|ed)\\s+the\\s+(?:complex|evolving|intricate)\\s+landscape\\b",
+      "severity": "HIGH",
+      "category": "throat_clearing",
+      "message": "Formulaic corporate/AI metaphor 'navigating the landscape'.",
+      "suggestion": "handling, managing, dealing with"
+    },
+    {
+      "pattern": "\\bin\\s+today'?s\\s+(?:fast-paced|rapidly\\s+evolving|interconnected|digital)\\s+world\\b",
+      "severity": "HIGH",
+      "category": "throat_clearing",
+      "message": "Standard AI throat-clearing opening cliché.",
+      "suggestion": "State the point directly without introductory framing."
+    },
+    {
+      "pattern": "\\bit(?:'s|\\s+is)\\s+(?:crucial|essential|paramount|imperative)\\s+to\\s+(?:note|remember|understand)\\b",
+      "severity": "MEDIUM",
+      "category": "hedging_filler",
+      "message": "Conversational hedge and filler 'it is crucial to note'.",
+      "suggestion": "Omit filler phrase and state the fact directly."
+    },
+    {
+      "pattern": "\\bmultifaceted\\b",
+      "severity": "MEDIUM",
+      "category": "jargon_inflation",
+      "message": "Vague academic flourish 'multifaceted'.",
+      "suggestion": "complex, diverse, having many parts"
+    },
+    {
+      "pattern": "\\bseamless(?:ly)?\\s+(?:integrat(?:e|ed|ion|ing)|blend(?:s|ed|ing)?)\\b",
+      "severity": "MEDIUM",
+      "category": "puffery",
+      "message": "Marketing puffery 'seamless integration'.",
+      "suggestion": "integrates smoothly, works with"
+    },
+    {
+      "pattern": "\\bfoster(?:s|ing|ed)?\\s+(?:a\\s+sense\\s+of|collaboration|growth|innovation)\\b",
+      "severity": "LOW",
+      "category": "cliche_verb",
+      "message": "Overused corporate/LLM verb 'foster'.",
+      "suggestion": "encourages, builds, supports"
+    },
+    {
+      "pattern": "\\bgame-changer\\b",
+      "severity": "HIGH",
+      "category": "buzzword",
+      "message": "Hype buzzword 'game-changer'.",
+      "suggestion": "major advance, significant improvement"
+    },
+    {
+      "pattern": "\\bin\\s+conclusion,?\\b",
+      "severity": "MEDIUM",
+      "category": "formulaic_conclusion",
+      "message": "School-essay conclusion marker 'in conclusion'.",
+      "suggestion": "Conclude naturally or remove transition marker."
+    },
+    {
+      "pattern": "\\bultimately,?\\s+as\\s+we\\s+(?:look|navigate)\\s+ahead\\b",
+      "severity": "HIGH",
+      "category": "formulaic_conclusion",
+      "message": "Formulaic predictive conclusion.",
+      "suggestion": "State concrete future steps or end without rhetoric."
+    }
+  ]
+}

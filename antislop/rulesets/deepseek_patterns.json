@@ -1,0 +1,70 @@
+{
+  "version": "1.0",
+  "name": "deepseek_bilingual",
+  "description": "Tokens, reasoning tags, and punctuation anomalies typical of DeepSeek and Chinese bilingual models.",
+  "entries": [
+    {
+      "pattern": "<think>|<\\/think>",
+      "severity": "CRITICAL",
+      "category": "reasoning_leak",
+      "message": "Leaked DeepSeek/R1 internal reasoning tag.",
+      "suggestion": "Remove internal reasoning block before publication."
+    },
+    {
+      "pattern": "<\\|begin_of_thought\\|>|<\\|end_of_thought\\|>",
+      "severity": "CRITICAL",
+      "category": "reasoning_leak",
+      "message": "Leaked thought delimiter token.",
+      "suggestion": "Purge raw token delimiter from output."
+    },
+    {
+      "pattern": "<｜begin of sentence｜>|<｜end of sentence｜>|<｜User｜>|<｜Assistant｜>",
+      "severity": "CRITICAL",
+      "category": "special_token_leak",
+      "message": "Leaked DeepSeek turn token.",
+      "suggestion": "Purge special token from output."
+    },
+    {
+      "pattern": "：",
+      "severity": "CRITICAL",
+      "category": "bilingual_punctuation",
+      "message": "Full-width colon (U+FF1A) leaked into English text from Chinese tokenizer.",
+      "suggestion": "Replace with standard ASCII colon ':'."
+    },
+    {
+      "pattern": "，",
+      "severity": "CRITICAL",
+      "category": "bilingual_punctuation",
+      "message": "Full-width comma (U+FF0C) leaked into English text from Chinese tokenizer.",
+      "suggestion": "Replace with standard ASCII comma ','."
+    },
+    {
+      "pattern": "。(?=[\\w\\s]|$)",
+      "severity": "CRITICAL",
+      "category": "bilingual_punctuation",
+      "message": "Full-width period (U+3002) leaked into English text.",
+      "suggestion": "Replace with standard ASCII period '.'."
+    },
+    {
+      "pattern": "\\u3000",
+      "severity": "HIGH",
+      "category": "bilingual_whitespace",
+      "message": "Full-width ideographic space (U+3000) found in Latin text.",
+      "suggestion": "Replace with standard ASCII space."
+    },
+    {
+      "pattern": "\\.{6,}",
+      "severity": "MEDIUM",
+      "category": "typographical_tell",
+      "message": "Six-dot Chinese-style ellipsis '......' in English text.",
+      "suggestion": "Replace with standard 3-dot ellipsis '...'."
+    },
+    {
+      "pattern": "(?<=[a-zA-Z0-9\\s])[\u4e00-\u9fff]{2,}(?=[a-zA-Z0-9\\s]|$)",
+      "severity": "HIGH",
+      "category": "language_bleed",
+      "message": "Unprompted Chinese character fragment leaked into English text.",
+      "suggestion": "Remove or translate unintended language fragments."
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+{
+  "version": "1.0",
+  "name": "wp_aisigns",
+  "description": "Wikipedia WikiProject AI Cleanup (WP:AISIGNS) editorial standards.",
+  "rules": [
+    {
+      "id": "WP_TRAILING_PARTICIPLE",
+      "severity": "HIGH",
+      "category": "syntax_tell",
+      "pattern": ",\\s+(?:highlighting|reflecting|underscoring|marking|demonstrating|showcasing|exemplifying|signaling|illustrating)\\s+(?:a|an|the|its|their)\\s+[^.\\n]+[.\\n]",
+      "message": "Wikipedia tell: Empty trailing present-participle clause restating obvious significance.",
+      "suggestion": "Split into a separate factual sentence or omit the trailing summary clause."
+    },
+    {
+      "id": "WP_FALSE_DICHOTOMY",
+      "severity": "HIGH",
+      "category": "rhetorical_tell",
+      "pattern": "\\b[Ii]t'?s\\s+not\\s+(?:just|only|simply)\\s+(?:about\\s+)?[^,;]+[,;]\\s+it'?s\\s+(?:about\\s+)?",
+      "message": "Faux-insight antithesis ('It is not just X, it is Y').",
+      "suggestion": "Express the proposition directly without artificial rhetorical contrast."
+    },
+    {
+      "id": "WP_VAGUE_ATTRIBUTION",
+      "severity": "MEDIUM",
+      "category": "weasel_words",
+      "pattern": "\\b(?:[Cc]ritics\\s+argue|[Ss]cholars\\s+emphasize|[Ee]xperts\\s+highlight|[Ii]ndustry\\s+leaders\\s+suggest|[Ii]t\\s+is\\s+widely\\s+acknowledged\\s+that)\\b",
+      "message": "Wikipedia weasel wording: Vague attribution without specific citations.",
+      "suggestion": "Attribute to specific named sources or citations."
+    },
+    {
+      "id": "WP_CLICHE_SECTION_TITLE",
+      "severity": "MEDIUM",
+      "category": "structural_tell",
+      "pattern": "(?m)^#{1,4}\\s+(?:Challenges\\s+and\\s+Future\\s+Outlook|Key\\s+Takeaways|Legacy\\s+and\\s+Impact|Navigating\\s+the\\s+Road\\s+Ahead|Looking\\s+Forward)\\s*$",
+      "message": "Generic AI-generated section heading.",
+      "suggestion": "Use specific, descriptive, encyclopedic section headings."
+    },
+    {
+      "id": "WP_RULE_OF_THREE_LISTICLE",
+      "severity": "LOW",
+      "category": "structural_tell",
+      "pattern": "\\*\\*([^*]+)\\*\\*:\\s+[^\\n]+(?:\\n\\s*\\*\\*([^*]+)\\*\\*:\\s+[^\\n]+){2,}",
+      "message": "Formulaic bold-colon symmetrical listicle structure.",
+      "suggestion": "Integrate into cohesive narrative prose."
+    }
+  ]
+}
