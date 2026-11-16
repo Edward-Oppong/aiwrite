@@ -1,0 +1,160 @@
+{
+  "version": "1.1",
+  "name": "french_llm_cliches",
+  "description": "French-language AI slop patterns: overused phrases, hedging constructions, and telltale clichés from French LLM outputs (GPT, Claude, Gemini, Mistral).",
+  "source": "Community-curated + Mistral model analysis",
+  "entries": [
+    {
+      "id": "fr_001",
+      "pattern": "(?i)\\bil est important de noter\\b",
+      "suggestion": "Reformuler directement",
+      "severity": "MEDIUM",
+      "category": "throat_clearing",
+      "note": "French equivalent of 'It is important to note' — classic LLM hedging opener"
+    },
+    {
+      "id": "fr_002",
+      "pattern": "(?i)\\bil convient de souligner\\b",
+      "suggestion": "Supprimer ou reformuler",
+      "severity": "MEDIUM",
+      "category": "throat_clearing",
+      "note": "It is worth noting — sycophantic academic filler"
+    },
+    {
+      "id": "fr_003",
+      "pattern": "(?i)\\ben conclusion\\b",
+      "suggestion": "Supprimer si évident",
+      "severity": "LOW",
+      "category": "conclusion_boilerplate",
+      "note": "LLM conclusion markers in French prose"
+    },
+    {
+      "id": "fr_004",
+      "pattern": "(?i)\\ben résumé\\b",
+      "suggestion": "Supprimer si déjà clair",
+      "severity": "LOW",
+      "category": "conclusion_boilerplate"
+    },
+    {
+      "id": "fr_005",
+      "pattern": "(?i)\\ben outre\\b",
+      "suggestion": "de plus, aussi",
+      "severity": "LOW",
+      "category": "connector_overuse",
+      "note": "Furthermore — machine-translated connector overused by LLMs"
+    },
+    {
+      "id": "fr_006",
+      "pattern": "(?i)\\bpar ailleurs\\b",
+      "suggestion": "aussi, de plus",
+      "severity": "LOW",
+      "category": "connector_overuse",
+      "note": "Moreover — rote connector in LLM French"
+    },
+    {
+      "id": "fr_007",
+      "pattern": "(?i)\\bil est crucial de\\b",
+      "suggestion": "il faut",
+      "severity": "MEDIUM",
+      "category": "puffery",
+      "note": "French 'it is crucial to' — inflated urgency typical of LLMs"
+    },
+    {
+      "id": "fr_008",
+      "pattern": "(?i)\\bil est essentiel de\\b",
+      "suggestion": "il faut",
+      "severity": "MEDIUM",
+      "category": "puffery"
+    },
+    {
+      "id": "fr_009",
+      "pattern": "(?i)\\bnotons que\\b",
+      "suggestion": "Supprimer ou reformuler",
+      "severity": "LOW",
+      "category": "throat_clearing",
+      "note": "Let us note that — throat-clearing opener"
+    },
+    {
+      "id": "fr_010",
+      "pattern": "(?i)\\bsoulignons que\\b",
+      "suggestion": "Supprimer ou reformuler",
+      "severity": "LOW",
+      "category": "throat_clearing"
+    },
+    {
+      "id": "fr_011",
+      "pattern": "(?i)\\bmettre en lumière\\b",
+      "suggestion": "montrer, révéler",
+      "severity": "MEDIUM",
+      "category": "cliche",
+      "note": "French 'shed light on' — visual metaphor cliché"
+    },
+    {
+      "id": "fr_012",
+      "pattern": "(?i)\\bmettre en exergue\\b",
+      "suggestion": "souligner, mentionner",
+      "severity": "MEDIUM",
+      "category": "cliche"
+    },
+    {
+      "id": "fr_013",
+      "pattern": "(?i)\\bla complexité de\\b",
+      "suggestion": "Reformuler avec précision",
+      "severity": "LOW",
+      "category": "vague_abstraction",
+      "note": "Vague complexity appeal — LLM filler in French academic writing"
+    },
+    {
+      "id": "fr_014",
+      "pattern": "(?i)\\bun large éventail de\\b",
+      "suggestion": "plusieurs, de nombreux",
+      "severity": "LOW",
+      "category": "vague_quantifier",
+      "note": "A wide range of — rote LLM quantifier"
+    },
+    {
+      "id": "fr_015",
+      "pattern": "(?i)\\bune multitude de\\b",
+      "suggestion": "beaucoup de, plusieurs",
+      "severity": "LOW",
+      "category": "vague_quantifier"
+    },
+    {
+      "id": "fr_016",
+      "pattern": "(?i)\\bla question se pose\\b",
+      "suggestion": "Poser la question directement",
+      "severity": "LOW",
+      "category": "throat_clearing"
+    },
+    {
+      "id": "fr_017",
+      "pattern": "(?i)\\bforce est de constater\\b",
+      "suggestion": "Reformuler directement",
+      "severity": "MEDIUM",
+      "category": "cliche",
+      "note": "One must acknowledge — overused journalistic/LLM cliché"
+    },
+    {
+      "id": "fr_018",
+      "pattern": "(?i)\\ben définitive\\b",
+      "suggestion": "finalement, au final",
+      "severity": "LOW",
+      "category": "conclusion_boilerplate"
+    },
+    {
+      "id": "fr_019",
+      "pattern": "(?i)\\bil va sans dire\\b",
+      "suggestion": "Supprimer — si évident, ne pas l'écrire",
+      "severity": "MEDIUM",
+      "category": "throat_clearing",
+      "note": "It goes without saying — LLMs use this before saying it anyway"
+    },
+    {
+      "id": "fr_020",
+      "pattern": "(?i)\\bà cet égard\\b",
+      "suggestion": "à ce sujet, sur ce point",
+      "severity": "LOW",
+      "category": "connector_overuse"
+    }
+  ]
+}

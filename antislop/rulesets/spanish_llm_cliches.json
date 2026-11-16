@@ -1,0 +1,194 @@
+{
+  "version": "1.1",
+  "name": "spanish_llm_cliches",
+  "description": "Spanish-language AI slop patterns: overused phrases, hedging constructions, and telltale clichés from Spanish LLM outputs (GPT, Claude, Gemini, Llama).",
+  "source": "Community-curated + Spanish academic corpus analysis",
+  "entries": [
+    {
+      "id": "es_001",
+      "pattern": "(?i)\\bes importante destacar\\b",
+      "suggestion": "Reformular directamente",
+      "severity": "MEDIUM",
+      "category": "throat_clearing",
+      "note": "It is important to highlight — standard LLM hedging opener in Spanish"
+    },
+    {
+      "id": "es_002",
+      "pattern": "(?i)\\bes importante señalar\\b",
+      "suggestion": "Reformular directamente",
+      "severity": "MEDIUM",
+      "category": "throat_clearing"
+    },
+    {
+      "id": "es_003",
+      "pattern": "(?i)\\bcabe destacar\\b",
+      "suggestion": "Eliminar o reformular",
+      "severity": "MEDIUM",
+      "category": "throat_clearing",
+      "note": "It is worth noting — extremely common in Spanish LLM outputs"
+    },
+    {
+      "id": "es_004",
+      "pattern": "(?i)\\bcabe mencionar\\b",
+      "suggestion": "Eliminar o reformular",
+      "severity": "MEDIUM",
+      "category": "throat_clearing"
+    },
+    {
+      "id": "es_005",
+      "pattern": "(?i)\\ben conclusión\\b",
+      "suggestion": "Eliminar si es obvio",
+      "severity": "LOW",
+      "category": "conclusion_boilerplate"
+    },
+    {
+      "id": "es_006",
+      "pattern": "(?i)\\ben resumen\\b",
+      "suggestion": "Eliminar si ya es claro",
+      "severity": "LOW",
+      "category": "conclusion_boilerplate"
+    },
+    {
+      "id": "es_007",
+      "pattern": "(?i)\\ben definitiva\\b",
+      "suggestion": "finalmente, en última instancia",
+      "severity": "LOW",
+      "category": "conclusion_boilerplate"
+    },
+    {
+      "id": "es_008",
+      "pattern": "(?i)\\bpor otro lado\\b",
+      "suggestion": "también, además",
+      "severity": "LOW",
+      "category": "connector_overuse",
+      "note": "On the other hand — overused transition by LLMs in Spanish"
+    },
+    {
+      "id": "es_009",
+      "pattern": "(?i)\\basimismo\\b",
+      "suggestion": "también, además",
+      "severity": "LOW",
+      "category": "connector_overuse",
+      "note": "Likewise — rote connector overused in machine-translated Spanish"
+    },
+    {
+      "id": "es_010",
+      "pattern": "(?i)\\bde igual manera\\b",
+      "suggestion": "también, del mismo modo",
+      "severity": "LOW",
+      "category": "connector_overuse"
+    },
+    {
+      "id": "es_011",
+      "pattern": "(?i)\\bes crucial\\b",
+      "suggestion": "es necesario, es fundamental",
+      "severity": "MEDIUM",
+      "category": "puffery",
+      "note": "It is crucial — inflated urgency marker from LLMs"
+    },
+    {
+      "id": "es_012",
+      "pattern": "(?i)\\bes esencial\\b",
+      "suggestion": "es necesario",
+      "severity": "MEDIUM",
+      "category": "puffery"
+    },
+    {
+      "id": "es_013",
+      "pattern": "(?i)\\bes fundamental\\b",
+      "suggestion": "es necesario, importa",
+      "severity": "LOW",
+      "category": "puffery"
+    },
+    {
+      "id": "es_014",
+      "pattern": "(?i)\\barrojar luz sobre\\b",
+      "suggestion": "explicar, mostrar",
+      "severity": "MEDIUM",
+      "category": "cliche",
+      "note": "Shed light on — Spanish visual metaphor cliché from LLMs"
+    },
+    {
+      "id": "es_015",
+      "pattern": "(?i)\\buna amplia gama de\\b",
+      "suggestion": "varios, muchos",
+      "severity": "LOW",
+      "category": "vague_quantifier",
+      "note": "A wide range of — rote LLM quantifier in Spanish"
+    },
+    {
+      "id": "es_016",
+      "pattern": "(?i)\\buna gran variedad de\\b",
+      "suggestion": "varios, muchos",
+      "severity": "LOW",
+      "category": "vague_quantifier"
+    },
+    {
+      "id": "es_017",
+      "pattern": "(?i)\\ben este sentido\\b",
+      "suggestion": "así, por eso",
+      "severity": "LOW",
+      "category": "connector_overuse",
+      "note": "In this sense — overused filler connector"
+    },
+    {
+      "id": "es_018",
+      "pattern": "(?i)\\ben este contexto\\b",
+      "suggestion": "aquí, en esta situación",
+      "severity": "LOW",
+      "category": "connector_overuse"
+    },
+    {
+      "id": "es_019",
+      "pattern": "(?i)\\bhuelga decir\\b",
+      "suggestion": "Eliminar — si es obvio, no escribirlo",
+      "severity": "MEDIUM",
+      "category": "throat_clearing",
+      "note": "It goes without saying — LLMs say it anyway"
+    },
+    {
+      "id": "es_020",
+      "pattern": "(?i)\\bno cabe duda de que\\b",
+      "suggestion": "Reformular directamente",
+      "severity": "MEDIUM",
+      "category": "throat_clearing",
+      "note": "There is no doubt that — LLM certainty-signaling opener"
+    },
+    {
+      "id": "es_021",
+      "pattern": "(?i)\\ben el marco de\\b",
+      "suggestion": "en, dentro de",
+      "severity": "LOW",
+      "category": "bureaucratic_jargon"
+    },
+    {
+      "id": "es_022",
+      "pattern": "(?i)\\ba lo largo de\\b",
+      "suggestion": "durante, en",
+      "severity": "LOW",
+      "category": "connector_overuse"
+    },
+    {
+      "id": "es_023",
+      "pattern": "(?i)\\ben aras de\\b",
+      "suggestion": "para, con el fin de",
+      "severity": "LOW",
+      "category": "bureaucratic_jargon",
+      "note": "In the interest of — formal bureaucratic filler from LLMs"
+    },
+    {
+      "id": "es_024",
+      "pattern": "(?i)\\bla complejidad de\\b",
+      "suggestion": "Reformular con precisión",
+      "severity": "LOW",
+      "category": "vague_abstraction"
+    },
+    {
+      "id": "es_025",
+      "pattern": "(?i)\\ben última instancia\\b",
+      "suggestion": "finalmente, al final",
+      "severity": "LOW",
+      "category": "conclusion_boilerplate"
+    }
+  ]
+}

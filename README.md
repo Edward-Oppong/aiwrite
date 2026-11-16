@@ -176,16 +176,55 @@ Rulesets in `antislop/rulesets/` are automatically loaded and hot-reloaded:
 * **`marketing_puffery`**: Jargon (*"world-class"*, *"industry-leading"*, *"synergy"*, *"move the needle"*, *"low-hanging fruit"*).
 * **`deepseek_bilingual`**: Reasoning tags (`<think>`, `<|begin_of_thought|>`), full-width colons (`：`), commas (`，`), and ideographic spaces (`\u3000`).
 * **`wp_aisigns`**: Wikipedia WikiProject AI Cleanup standards (trailing `-ing` participles, false dichotomies, weasel attributions).
+* **`academic_peer_review_tells`**: Stanford/Nature 2024 scientific peer review markers (*commendable*, *burgeoning*, *complex interplay*, *realm of*).
+* **`plain_language_guidelines`**: Statutory plain language compliance based on the Federal Plain Writing Act (*utilize* → *use*, *in order to* → *to*, *prior to* → *before*).
+* **`chinese_llm_cliches`**: Chinese LLM formulaic patterns (*值得注意的是*, *是一把双刃剑*, *不可否认*).
+* **`french_llm_cliches`**: French LLM hedging and clichés (*il est important de noter*, *mettre en lumière*, *force est de constater*).
+* **`spanish_llm_cliches`**: Spanish LLM formulaic markers (*es importante destacar*, *cabe destacar*, *arrojar luz sobre*).
 * **`esl_guard`**: Context guidelines and exemption rules preventing unfair penalties on non-native English writers.
+
+---
+
+## Streaming Interceptor (Real-time Token Filtering)
+
+Sanitize streaming AI responses on the fly before tokens reach client UI or terminal:
+
+```python
+from antislop import StreamInterceptor
+
+interceptor = StreamInterceptor(replace_slop=True)
+
+# Wrap any string iterator (or an OpenAI / Anthropic stream generator)
+for clean_chunk in interceptor.wrap(stream):
+    print(clean_chunk, end="", flush=True)
+
+# Convenience wrappers:
+for chunk in interceptor.wrap_openai(openai_client_response): ...
+for chunk in interceptor.wrap_anthropic(anthropic_stream_events): ...
+```
+
+---
+
+## GitHub Actions & Shields.io Badge
+
+AntiSlop includes a production-ready GitHub Actions workflow (`.github/workflows/antislop.yml`):
+- Runs `antislop --sarif` and uploads directly to **GitHub Code Scanning & Security**.
+- Posts automated quality reports as PR comments.
+- Emits Shields.io-compatible badge endpoints (`antislop --badge antislop_badge.json`).
+
+```bash
+# Generate quality badge JSON locally
+antislop -f README.md --badge ai-quality.json
+```
 
 ---
 
 ## Running Tests
 
-The test suite covers Unicode sanitization, lexical matching, Wikipedia rules, stylometrics, diff rendering, pre-commit integration, and closed-loop paraphrasing:
+The test suite covers Unicode sanitization, lexical matching, Wikipedia rules, stylometrics, diff rendering, pre-commit integration, closed-loop paraphrasing, multilingual detection, and stream interception (37 tests):
 
 ```bash
-python -m unittest tests/test_antislop.py -v
+python -m unittest discover -s tests -v
 ```
 
 ---

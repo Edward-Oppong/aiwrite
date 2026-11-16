@@ -23,6 +23,7 @@ def main() -> int:
     parser.add_argument("-c", "--config", help="Path to custom antislop.json configuration")
     parser.add_argument("--profile", choices=["academic", "technical-docs", "journalism", "balanced"], help="Select genre profile preset")
     parser.add_argument("--scan", help="Scan an entire directory recursively for repository-level health")
+    parser.add_argument("--badge", help="Generate a Shields.io compatible JSON badge endpoint (e.g. --badge antislop-badge.json)")
     parser.add_argument("--export-vale", help="Export AntiSlop rules as a native Vale style package (.vale/styles/AntiSlop)")
     parser.add_argument("--update", action="store_true", help="Sync latest community rulesets and AI slop patterns from remote feeds")
 
@@ -59,6 +60,19 @@ def main() -> int:
         if args.output:
             Path(args.output).write_text(batch_report.to_markdown(), encoding="utf-8")
             print(f"Report written to {args.output}")
+
+        if args.badge:
+            score = int(round(batch_report.average_score))
+            color = "brightgreen" if score >= 85 else ("yellow" if score >= 60 else "red")
+            badge_data = {
+                "schemaVersion": 1,
+                "label": "AI Quality",
+                "message": f"{score}/100",
+                "color": color,
+            }
+            Path(args.badge).write_text(json.dumps(badge_data, indent=2), encoding="utf-8")
+            print(f"✓ Shields.io badge JSON written to: {args.badge}")
+
         return 0 if batch_report.average_score >= 60 else 1
 
     # Handle explicit ruleset update
@@ -90,6 +104,19 @@ def main() -> int:
         return 1
 
     report = pipeline.analyze(text, auto_sanitize=args.fix)
+
+    # Handle badge generation
+    if args.badge:
+        score = int(round(report.score))
+        color = "brightgreen" if score >= 85 else ("yellow" if score >= 60 else "red")
+        badge_data = {
+            "schemaVersion": 1,
+            "label": "AI Quality",
+            "message": f"{score}/100",
+            "color": color,
+        }
+        Path(args.badge).write_text(json.dumps(badge_data, indent=2), encoding="utf-8")
+        print(f"✓ Shields.io badge JSON written to: {args.badge}")
 
     # JSON output
     if args.json:

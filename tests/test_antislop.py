@@ -155,48 +155,6 @@ class TestContextGuardAndProfiles(unittest.TestCase):
         self.assertTrue(any("双刃剑" in m or "值得注意" in m for m in matches))
 
 
-class TestAccreditationAndCompliance(unittest.TestCase):
-    def setUp(self):
-        self.pipeline = AntislopPipeline()
-
-    def test_sarif_export_format(self):
-        from antislop.adapters.sarif_exporter import export_to_sarif
-        text = "Let's delve into this topic, which is a testament to our team."
-        report = self.pipeline.analyze(text)
-        sarif = export_to_sarif(report, file_uri="paper.md")
-        self.assertEqual(sarif["version"], "2.1.0")
-        self.assertEqual(sarif["runs"][0]["tool"]["driver"]["name"], "AntiSlop")
-        self.assertGreater(len(sarif["runs"][0]["results"]), 0)
-        self.assertIn("fleschReadingEase", sarif["runs"][0]["properties"])
-
-    def test_readability_metrics(self):
-        sample = (
-            "The quick brown fox jumps over the lazy dog. "
-            "Simple sentences make texts easy to read for everyone. "
-            "Clear words help communicate ideas effectively."
-        )
-        report = self.pipeline.analyze(sample)
-        m = report.metrics
-        self.assertGreater(m.flesch_reading_ease, 50.0)
-        self.assertLess(m.flesch_kincaid_grade, 12.0)
-
-    def test_academic_peer_review_dataset(self):
-        text = "The authors present a commendable framework, elucidating the complex interplay of factors."
-        report = self.pipeline.analyze(text)
-        matches = [d.match_text.lower() for d in report.diagnostics]
-        self.assertTrue(any("commendable" in m or "elucidat" in m or "interplay" in m for m in matches))
-
-    def test_plain_language_dataset(self):
-        text = "We utilize this method in order to ensure compliance prior to deployment."
-        report = self.pipeline.analyze(text)
-        matches = [d.match_text.lower() for d in report.diagnostics]
-        self.assertTrue(any("utilize" in m or "in order to" in m or "prior to" in m for m in matches))
-
-
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TestDeterministicFixer(unittest.TestCase):
     def setUp(self):
         self.fixer = DeterministicFixer()
@@ -386,6 +344,118 @@ class TestAccreditationAndCompliance(unittest.TestCase):
         report = self.pipeline.analyze(text)
         matches = [d.match_text.lower() for d in report.diagnostics]
         self.assertTrue(any("utilize" in m or "in order to" in m or "prior to" in m for m in matches))
+
+
+class TestStreamInterceptor(unittest.TestCase):
+    def test_streaming_delimiter_stripping(self):
+        from antislop.adapters.stream_interceptor import StreamInterceptor
+
+        interceptor = StreamInterceptor(replace_slop=False)
+        chunks = ["Hello world! ", "<|im_start|>", "system\nYou are an AI.<|im_end|>", " How are you?"]
+        output = "".join(list(interceptor.wrap(chunks)))
+        self.assertNotIn("<|im_start|>", output)
+        self.assertNotIn("<|im_end|>", output)
+        self.assertIn("Hello world!", output)
+        self.assertIn("How are you?", output)
+
+    def test_streaming_token_replacement(self):
+        from antislop.adapters.stream_interceptor import StreamInterceptor
+
+        interceptor = StreamInterceptor(replace_slop=True)
+        chunks = ["Let us ", "delve ", "into the complex ", "tapestry ", "of ideas."]
+        output = "".join(list(interceptor.wrap(chunks)))
+        self.assertNotIn("delve", output)
+        self.assertIn("examine", output)
+        self.assertNotIn("tapestry", output)
+        self.assertIn("fabric", output)
+
+    def test_streaming_openai_generator(self):
+        from antislop.adapters.stream_interceptor import StreamInterceptor
+
+        class MockDelta:
+            def __init__(self, content):
+                self.content = content
+
+        class MockChoice:
+            def __init__(self, content):
+                self.delta = MockDelta(content)
+
+        class MockChunk:
+            def __init__(self, content):
+                self.choices = [MockChoice(content)]
+
+        mock_stream = [
+            MockChunk("We need to "),
+            MockChunk("leverage "),
+            MockChunk("<think>internal thoughts</think>"),
+            MockChunk("synergies."),
+        ]
+        interceptor = StreamInterceptor(replace_slop=True)
+        result = "".join(list(interceptor.wrap_openai(mock_stream)))
+        self.assertNotIn("<think>", result)
+        self.assertNotIn("leverage", result)
+        self.assertIn("use", result)
+
+
+class TestMultilingualRulesets(unittest.TestCase):
+    def setUp(self):
+        self.pipeline = AntislopPipeline()
+
+    def test_french_llm_cliches(self):
+        text = "Il est important de noter que nous devons mettre en lumière cette innovation."
+        report = self.pipeline.analyze(text)
+        matches = [d.match_text.lower() for d in report.diagnostics]
+        self.assertTrue(any("il est important de noter" in m or "mettre en lumière" in m for m in matches))
+
+    def test_spanish_llm_cliches(self):
+        text = "Es importante destacar que debemos arrojar luz sobre este tema tan crucial."
+        report = self.pipeline.analyze(text)
+        matches = [d.match_text.lower() for d in report.diagnostics]
+        self.assertTrue(any("es importante destacar" in m or "arrojar luz sobre" in m for m in matches))
+
+
+class TestFeedsRegistryAndBadge(unittest.TestCase):
+    def test_feeds_registry_resolution(self):
+        from antislop.core.updater import RuleUpdater
+        updater = RuleUpdater()
+        resolved = updater._resolve_feeds()
+        self.assertIn("gptslop_core", resolved)
+        self.assertTrue(resolved["gptslop_core"].endswith(".json"))
+
+    def test_badge_generation(self):
+        import contextlib
+        import io
+        import json
+        import sys
+        import tempfile
+        from pathlib import Path
+        from antislop.cli import main
+
+        with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+
+        try:
+            sample_file = Path(__file__).resolve().parent / "sample_ai_text.txt"
+            old_argv = sys.argv
+            sys.argv = ["antislop", "-f", str(sample_file), "--badge", str(tmp_path)]
+            buf = io.StringIO()
+            try:
+                with contextlib.redirect_stdout(buf):
+                    main()
+            except SystemExit:
+                pass
+            finally:
+                sys.argv = old_argv
+
+            self.assertTrue(tmp_path.exists())
+            badge = json.loads(tmp_path.read_text(encoding="utf-8"))
+            self.assertEqual(badge["schemaVersion"], 1)
+            self.assertEqual(badge["label"], "AI Quality")
+            self.assertIn("/100", badge["message"])
+            self.assertIn(badge["color"], ["brightgreen", "yellow", "red"])
+        finally:
+            if tmp_path.exists():
+                tmp_path.unlink()
 
 
 if __name__ == "__main__":

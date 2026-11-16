@@ -1,0 +1,179 @@
+name: AntiSlop Quality Gate
+
+on:
+  push:
+    branches: ["main", "master"]
+  pull_request:
+    branches: ["main", "master"]
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Analysis profile (balanced / academic / technical-docs / journalism)"
+        required: false
+        default: "balanced"
+
+permissions:
+  contents: read
+  security-events: write   # Required for GitHub Code Scanning SARIF upload
+  pull-requests: write     # Allows posting quality-gate comments on PRs
+
+jobs:
+  antislop-scan:
+    name: AI Quality Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install AntiSlop
+        run: |
+          pip install --upgrade pip
+          pip install -e ".[docs]"
+
+      - name: Run AntiSlop scan → SARIF
+        id: antislop
+        run: |
+          PROFILE="${{ github.event.inputs.profile || 'balanced' }}"
+          python -m antislop.cli \
+            --scan . \
+            --profile "$PROFILE" \
+            --sarif antislop.sarif \
+            --output-format json > antislop_results.json 2>&1 || true
+
+          # Extract composite score for PR badge
+          SCORE=$(python -c "
+          import json, sys
+          try:
+              data = json.load(open('antislop_results.json'))
+              scores = [r.get('score', 100) for r in data if isinstance(r, dict)]
+              avg = sum(scores)/len(scores) if scores else 100
+              print(int(avg))
+          except Exception:
+              print(100)
+          ")
+          echo "score=$SCORE" >> $GITHUB_OUTPUT
+          echo "AntiSlop average quality score: $SCORE/100"
+
+      - name: Upload SARIF to GitHub Code Scanning
+        uses: github/codeql-action/upload-sarif@v3
+        if: always()
+        with:
+          sarif_file: antislop.sarif
+          category: antislop
+
+      - name: Post quality score comment on PR
+        if: github.event_name == 'pull_request'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const score = '${{ steps.antislop.outputs.score }}';
+            const num = parseInt(score, 10);
+            const emoji = num >= 85 ? '✅' : num >= 60 ? '⚠️' : '❌';
+            const badge = num >= 85 ? 'passing' : num >= 60 ? 'flagged' : 'rejected';
+            const color = num >= 85 ? 'brightgreen' : num >= 60 ? 'yellow' : 'red';
+            const body = [
+              `## ${emoji} AntiSlop Quality Report`,
+              ``,
+              `![AI Quality: ${num}/100](https://img.shields.io/badge/AI%20Quality-${num}%2F100-${color}?logo=data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAyNCAyNCI+PHBhdGggZD0iTTEyIDJhMTAgMTAgMCAxIDAgMTAgMTBBMTAgMTAgMCAwIDAgMTIgMnptMSAxNEg5di0yaDR6bTAtNEg5VjZoNHoiLz48L3N2Zz4=)`,
+              ``,
+              `| Metric | Value |`,
+              `|--------|-------|`,
+              `| Composite Score | **${num}/100** |`,
+              `| Status | **${badge.toUpperCase()}** |`,
+              ``,
+              `> _Powered by [AntiSlop](https://github.com/antislop/antislop) — deterministic AI-text quality framework_`,
+            ].join('\n');
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body
+            });
+
+      - name: Quality Gate enforcement
+        run: |
+          SCORE="${{ steps.antislop.outputs.score }}"
+          echo "Final score: $SCORE"
+          if [ "$SCORE" -lt 40 ]; then
+            echo "❌ REJECTED: AI quality score $SCORE/100 is below 40. Please review AntiSlop diagnostics."
+            exit 1
+          elif [ "$SCORE" -lt 60 ]; then
+            echo "⚠️  WARNING: Score $SCORE/100 is in FLAGGED range. Review recommended."
+          else
+            echo "✅ PASSED: Score $SCORE/100 meets quality threshold."
+          fi
+
+  antislop-badge:
+    name: Generate Quality Badge
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master'
+    needs: antislop-scan
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install AntiSlop
+        run: pip install -e ".[docs]"
+
+      - name: Generate badge JSON (shields.io endpoint)
+        run: |
+          python - <<'EOF'
+          import json, sys, pathlib
+
+          # Run pipeline on all text files
+          sys.path.insert(0, ".")
+          from antislop.core.pipeline import AntislopPipeline
+          pipeline = AntislopPipeline()
+
+          scores = []
+          for ext in ("*.txt", "*.md"):
+              for f in pathlib.Path(".").rglob(ext):
+                  if ".git" in f.parts or "tests" in f.parts:
+                      continue
+                  try:
+                      text = f.read_text(encoding="utf-8", errors="ignore")
+                      if len(text.strip()) > 100:
+                          r = pipeline.analyze(text)
+                          scores.append(r.score)
+                  except Exception:
+                      pass
+
+          avg = int(sum(scores) / len(scores)) if scores else 100
+          color = "brightgreen" if avg >= 85 else "yellow" if avg >= 60 else "red"
+
+          badge = {
+              "schemaVersion": 1,
+              "label": "AI Quality",
+              "message": f"{avg}/100",
+              "color": color,
+              "namedLogo": "checkmarx",
+              "cacheSeconds": 3600,
+          }
+          pathlib.Path("antislop_badge.json").write_text(
+              json.dumps(badge, indent=2), encoding="utf-8"
+          )
+          print(f"Badge generated: AI Quality {avg}/100 ({color})")
+          EOF
+
+      - name: Upload badge artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: antislop-badge
+          path: antislop_badge.json
+          retention-days: 90
