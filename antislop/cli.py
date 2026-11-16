@@ -18,6 +18,7 @@ def main() -> int:
     parser.add_argument("-f", "--file", help="Path to input text or markdown file")
     parser.add_argument("--fix", action="store_true", help="Auto-fix deterministic Unicode, punctuation, and delimiter issues")
     parser.add_argument("--json", action="store_true", help="Output results in JSON format")
+    parser.add_argument("--sarif", action="store_true", help="Output results in OASIS SARIF v2.1.0 format (ISO/IEC 5338 standard for CI/CD & GitHub Security)")
     parser.add_argument("-o", "--output", help="Write cleaned output or scan report to file")
     parser.add_argument("-c", "--config", help="Path to custom antislop.json configuration")
     parser.add_argument("--profile", choices=["academic", "technical-docs", "journalism", "balanced"], help="Select genre profile preset")
@@ -95,6 +96,13 @@ def main() -> int:
         print(json.dumps(report.to_dict(), indent=2))
         return 0 if report.status != "REJECTED" else 2
 
+    # SARIF output (ISO/IEC 5338 standard)
+    if args.sarif:
+        from antislop.adapters.sarif_exporter import export_to_sarif
+        sarif_data = export_to_sarif(report, file_uri=str(file_path or "input.txt"))
+        print(json.dumps(sarif_data, indent=2))
+        return 0 if report.status != "REJECTED" else 2
+
     # Human-readable CLI formatting
     status_symbol = "✓" if report.status == "PASSED" else ("⚠" if report.status == "FLAGGED" else "✖")
     print("\n" + "=" * 65)
@@ -102,12 +110,14 @@ def main() -> int:
     print("=" * 65)
 
     m = report.metrics
-    print(f"\n[Metrics]")
-    print(f"  • Total Words:         {m.total_words}")
-    print(f"  • Burstiness (Cadence):{m.burstiness} (Sentence-length StdDev)")
-    print(f"  • Lexical Entropy:     {m.lexical_entropy} (0.0 to 1.0)")
-    print(f"  • Em-Dash Rate:        {m.em_dash_rate} per 1k words")
-    print(f"  • Slop Density:        {m.slop_density:.1f}%")
+    print(f"\n[Metrics & Readability Compliance]")
+    print(f"  • Total Words:          {m.total_words}")
+    print(f"  • Burstiness (Cadence): {m.burstiness} (Sentence-length StdDev)")
+    print(f"  • Lexical Entropy:      {m.lexical_entropy} (0.0 to 1.0)")
+    print(f"  • Flesch Reading Ease:  {m.flesch_reading_ease}/100 (Plain Writing Act)")
+    print(f"  • Grade Level Equivalent: Grade {m.flesch_kincaid_grade} (Target: Grade 8-12)")
+    print(f"  • Em-Dash Rate:         {m.em_dash_rate} per 1k words")
+    print(f"  • Slop Density:         {m.slop_density:.1f}%")
 
     if report.diagnostics:
         print(f"\n[Diagnostics: {len(report.diagnostics)} issue(s) detected]")

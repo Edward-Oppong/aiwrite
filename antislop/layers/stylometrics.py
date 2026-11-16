@@ -9,10 +9,22 @@ from antislop.core.config import StylometricsConfig
 from antislop.core.types import Diagnostic, DiagnosticSeverity, MetricResult
 
 
+def count_syllables(word: str) -> int:
+    """Fast, deterministic English syllable estimation."""
+    w = word.lower().strip()
+    if len(w) <= 3:
+        return 1
+    count = len(re.findall(r"[aeiouy]+", w))
+    if w.endswith("e") and not w.endswith("le") and count > 1:
+        count -= 1
+    return max(1, count)
+
+
 class StylometricsEngine:
     """
-    Layer 2: Stylometrics & Entropy Engine.
-    Computes burstiness (sentence variance), lexical entropy, and vocabulary richness.
+    Layer 2: Stylometrics, Readability & Entropy Engine.
+    Computes burstiness, lexical entropy, vocabulary richness,
+    and Flesch-Kincaid readability compliance metrics (Plain Writing Act).
     """
 
     def __init__(self, config: StylometricsConfig | None = None):
@@ -59,12 +71,27 @@ class StylometricsEngine:
         em_dashes = len(re.findall(r"—|--", text))
         em_dash_rate = (em_dashes / total_words) * 1000 if total_words > 0 else 0.0
 
+        # 6. Readability & Plain Language Metrics (Plain Writing Act & Board Accreditation)
+        total_syllables = sum(count_syllables(w) for w in words)
+        words_per_sentence = total_words / total_sentences
+        syllables_per_word = total_syllables / total_words
+
+        # Flesch Reading Ease (0-100: higher = easier)
+        flesch_reading_ease = 206.835 - (1.015 * words_per_sentence) - (84.6 * syllables_per_word)
+        flesch_reading_ease = max(0.0, min(100.0, flesch_reading_ease))
+
+        # Flesch-Kincaid Grade Level
+        flesch_kincaid_grade = (0.39 * words_per_sentence) + (11.8 * syllables_per_word) - 15.59
+        flesch_kincaid_grade = max(0.0, flesch_kincaid_grade)
+
         metrics = MetricResult(
             burstiness=burstiness,
             lexical_entropy=normalized_entropy,
             type_token_ratio=ttr,
             slop_density=slop_density,
             em_dash_rate=em_dash_rate,
+            flesch_reading_ease=flesch_reading_ease,
+            flesch_kincaid_grade=flesch_kincaid_grade,
             total_words=total_words,
             total_sentences=total_sentences,
         )

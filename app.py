@@ -280,6 +280,16 @@ if raw_text.strip():
 
         st.caption(f"Analysis completed in {elapsed*1000:.0f} ms  ·  {m.total_words:,} words  ·  {m.total_sentences} sentences  ·  {len(report.diagnostics)} diagnostic(s)")
 
+        # Readability & Compliance row
+        rc1, rc2, rc3 = st.columns(3)
+        with rc1:
+            st.metric("📖 Flesch Reading Ease", f"{m.flesch_reading_ease:.1f}/100", help="Higher is easier to read (US Plain Writing standard: 60-70 = normal, 80+ = conversational)")
+        with rc2:
+            st.metric("🎓 Grade Level Equivalent", f"Grade {m.flesch_kincaid_grade:.1f}", help="Flesch-Kincaid Grade Level (Grade 8 to 11 is typical for broad audiences)")
+        with rc3:
+            plain_status = "✓ Compliant" if m.flesch_kincaid_grade <= 12.0 else "⚠ Heavy Bloat"
+            st.metric("📜 Plain Language Act Status", plain_status, help="Evaluated against Federal Plain Writing Guidelines")
+
         # ── Diagnostics ───────────────────────────────────────────────────────
 
         st.markdown("---")
@@ -450,15 +460,28 @@ if raw_text.strip():
                     mime="text/plain",
                 )
 
-        # ── JSON Export ───────────────────────────────────────────────────────
+        # ── JSON & SARIF Compliance Export ───────────────────────────────────
 
-        with st.expander("📋 Raw JSON Report", expanded=False):
-            st.download_button(
-                "⬇ Download full JSON report",
-                data=json.dumps(report.to_dict(), indent=2).encode("utf-8"),
-                file_name="antislop_report.json",
-                mime="application/json",
-            )
+        with st.expander("📋 Compliance Exports (JSON & OASIS SARIF v2.1.0)", expanded=False):
+            col_json, col_sarif = st.columns(2)
+            with col_json:
+                st.download_button(
+                    "⬇ Download JSON Report",
+                    data=json.dumps(report.to_dict(), indent=2).encode("utf-8"),
+                    file_name="antislop_report.json",
+                    mime="application/json",
+                    use_container_width=True,
+                )
+            with col_sarif:
+                from antislop.adapters.sarif_exporter import export_to_sarif
+                sarif_json = export_to_sarif(report, file_uri=source_format)
+                st.download_button(
+                    "⬇ Download OASIS SARIF v2.1.0 (ISO/IEC 5338)",
+                    data=json.dumps(sarif_json, indent=2).encode("utf-8"),
+                    file_name="antislop.sarif",
+                    mime="application/json",
+                    use_container_width=True,
+                )
             st.json(report.to_dict())
 
 else:

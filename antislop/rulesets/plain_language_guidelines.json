@@ -1,0 +1,56 @@
+{
+  "version": "1.0",
+  "name": "plain_language_guidelines",
+  "description": "Bureaucratic bloat and archaic legalese flagged by Federal Plain Language Guidelines (Plain Writing Act of 2010).",
+  "entries": [
+    {
+      "pattern": "(?i)\\butiliz(?:e|es|ed|ing)\\b",
+      "severity": "LOW",
+      "category": "plain_language",
+      "message": "Archaic/inflated verb 'utilize'. Plain Language Act guidelines recommend 'use'.",
+      "suggestion": "use"
+    },
+    {
+      "pattern": "(?i)\\bin\\s+order\\s+to\\b",
+      "severity": "LOW",
+      "category": "wordiness",
+      "message": "Wordy connector 'in order to'. Plain Language guidelines recommend 'to'.",
+      "suggestion": "to"
+    },
+    {
+      "pattern": "(?i)\\bprior\\s+to\\b",
+      "severity": "LOW",
+      "category": "plain_language",
+      "message": "Stilted temporal connector 'prior to'.",
+      "suggestion": "before"
+    },
+    {
+      "pattern": "(?i)\\bsubsequent\\s+to\\b",
+      "severity": "LOW",
+      "category": "plain_language",
+      "message": "Stilted temporal connector 'subsequent to'.",
+      "suggestion": "after"
+    },
+    {
+      "pattern": "(?i)\\b(?:notwithstanding|heretofore|pursuant\\s+to)\\b",
+      "severity": "MEDIUM",
+      "category": "legalese",
+      "message": "Archaic legalese / bureaucratic boilerplate.",
+      "suggestion": "despite, previously, under, according to"
+    },
+    {
+      "pattern": "(?i)\\ba\\s+sufficient\\s+number\\s+of\\b",
+      "severity": "LOW",
+      "category": "wordiness",
+      "message": "Wordy phrase 'a sufficient number of'.",
+      "suggestion": "enough"
+    },
+    {
+      "pattern": "(?i)\\bin\\s+the\\s+event\\s+that\\b",
+      "severity": "LOW",
+      "category": "wordiness",
+      "message": "Wordy conditional 'in the event that'.",
+      "suggestion": "if"
+    }
+  ]
+}

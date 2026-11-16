@@ -44,6 +44,8 @@ class MetricResult:
     type_token_ratio: float = 0.0    # Unique words / total words
     slop_density: float = 0.0        # Violations per 100 words
     em_dash_rate: float = 0.0        # Em-dashes per 1,000 words
+    flesch_reading_ease: float = 0.0 # 0-100: Higher is easier to read (US Plain Writing standard)
+    flesch_kincaid_grade: float = 0.0# Grade level equivalent (e.g. 8.0 = 8th grade)
     total_words: int = 0
     total_sentences: int = 0
 
@@ -54,6 +56,8 @@ class MetricResult:
             "type_token_ratio": round(self.type_token_ratio, 3),
             "slop_density": round(self.slop_density, 3),
             "em_dash_rate": round(self.em_dash_rate, 2),
+            "flesch_reading_ease": round(self.flesch_reading_ease, 1),
+            "flesch_kincaid_grade": round(self.flesch_kincaid_grade, 1),
             "total_words": self.total_words,
             "total_sentences": self.total_sentences,
         }

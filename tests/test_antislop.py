@@ -155,6 +155,44 @@ class TestContextGuardAndProfiles(unittest.TestCase):
         self.assertTrue(any("双刃剑" in m or "值得注意" in m for m in matches))
 
 
+class TestAccreditationAndCompliance(unittest.TestCase):
+    def setUp(self):
+        self.pipeline = AntislopPipeline()
+
+    def test_sarif_export_format(self):
+        from antislop.adapters.sarif_exporter import export_to_sarif
+        text = "Let's delve into this topic, which is a testament to our team."
+        report = self.pipeline.analyze(text)
+        sarif = export_to_sarif(report, file_uri="paper.md")
+        self.assertEqual(sarif["version"], "2.1.0")
+        self.assertEqual(sarif["runs"][0]["tool"]["driver"]["name"], "AntiSlop")
+        self.assertGreater(len(sarif["runs"][0]["results"]), 0)
+        self.assertIn("fleschReadingEase", sarif["runs"][0]["properties"])
+
+    def test_readability_metrics(self):
+        sample = (
+            "The quick brown fox jumps over the lazy dog. "
+            "Simple sentences make texts easy to read for everyone. "
+            "Clear words help communicate ideas effectively."
+        )
+        report = self.pipeline.analyze(sample)
+        m = report.metrics
+        self.assertGreater(m.flesch_reading_ease, 50.0)
+        self.assertLess(m.flesch_kincaid_grade, 12.0)
+
+    def test_academic_peer_review_dataset(self):
+        text = "The authors present a commendable framework, elucidating the complex interplay of factors."
+        report = self.pipeline.analyze(text)
+        matches = [d.match_text.lower() for d in report.diagnostics]
+        self.assertTrue(any("commendable" in m or "elucidat" in m or "interplay" in m for m in matches))
+
+    def test_plain_language_dataset(self):
+        text = "We utilize this method in order to ensure compliance prior to deployment."
+        report = self.pipeline.analyze(text)
+        matches = [d.match_text.lower() for d in report.diagnostics]
+        self.assertTrue(any("utilize" in m or "in order to" in m or "prior to" in m for m in matches))
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -310,6 +348,44 @@ class TestContextGuardAndProfiles(unittest.TestCase):
         report = self.pipeline.analyze(text)
         matches = [d.match_text for d in report.diagnostics]
         self.assertTrue(any("双刃剑" in m or "值得注意" in m for m in matches))
+
+
+class TestAccreditationAndCompliance(unittest.TestCase):
+    def setUp(self):
+        self.pipeline = AntislopPipeline()
+
+    def test_sarif_export_format(self):
+        from antislop.adapters.sarif_exporter import export_to_sarif
+        text = "Let's delve into this topic, which is a testament to our team."
+        report = self.pipeline.analyze(text)
+        sarif = export_to_sarif(report, file_uri="paper.md")
+        self.assertEqual(sarif["version"], "2.1.0")
+        self.assertEqual(sarif["runs"][0]["tool"]["driver"]["name"], "AntiSlop")
+        self.assertGreater(len(sarif["runs"][0]["results"]), 0)
+        self.assertIn("fleschReadingEase", sarif["runs"][0]["properties"])
+
+    def test_readability_metrics(self):
+        sample = (
+            "The quick brown fox jumps over the lazy dog. "
+            "Simple sentences make texts easy to read for everyone. "
+            "Clear words help communicate ideas effectively."
+        )
+        report = self.pipeline.analyze(sample)
+        m = report.metrics
+        self.assertGreater(m.flesch_reading_ease, 50.0)
+        self.assertLess(m.flesch_kincaid_grade, 12.0)
+
+    def test_academic_peer_review_dataset(self):
+        text = "The authors present a commendable framework, elucidating the complex interplay of factors."
+        report = self.pipeline.analyze(text)
+        matches = [d.match_text.lower() for d in report.diagnostics]
+        self.assertTrue(any("commendable" in m or "elucidat" in m or "interplay" in m for m in matches))
+
+    def test_plain_language_dataset(self):
+        text = "We utilize this method in order to ensure compliance prior to deployment."
+        report = self.pipeline.analyze(text)
+        matches = [d.match_text.lower() for d in report.diagnostics]
+        self.assertTrue(any("utilize" in m or "in order to" in m or "prior to" in m for m in matches))
 
 
 if __name__ == "__main__":

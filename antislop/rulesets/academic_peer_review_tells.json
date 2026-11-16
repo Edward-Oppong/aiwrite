@@ -1,0 +1,70 @@
+{
+  "version": "1.0",
+  "name": "academic_peer_review_tells",
+  "description": "Vocabulary and rhetorical markers identified by Stanford/Nature studies as statistically surging in post-2023 scientific literature and peer reviews.",
+  "entries": [
+    {
+      "pattern": "(?i)\\bcommendable\\b",
+      "severity": "HIGH",
+      "category": "academic_review_flourish",
+      "message": "Peer-review tell 'commendable' (identified by Stanford 2024 study as heavily surging in AI reviews).",
+      "suggestion": "Describe specific strengths or empirical rigor directly."
+    },
+    {
+      "pattern": "(?i)\\bmeticulous(?:ly)?\\b",
+      "severity": "MEDIUM",
+      "category": "academic_flourish",
+      "message": "Overused academic qualifier 'meticulous(ly)'.",
+      "suggestion": "thorough, detailed, precise"
+    },
+    {
+      "pattern": "(?i)\\bburgeoning\\b",
+      "severity": "HIGH",
+      "category": "academic_flourish",
+      "message": "AI literature-review favorite 'burgeoning'.",
+      "suggestion": "growing, expanding, emerging"
+    },
+    {
+      "pattern": "(?i)\\bintricate\\s+(?:mechanisms?|details?|patterns?|interplay)\\b",
+      "severity": "MEDIUM",
+      "category": "academic_metaphor",
+      "message": "Formulaic scientific descriptor 'intricate'.",
+      "suggestion": "complex, specific, distinct"
+    },
+    {
+      "pattern": "(?i)\\belucidat(?:e|es|ed|ing)\\b",
+      "severity": "MEDIUM",
+      "category": "jargon_inflation",
+      "message": "Over-indexed scholarly verb 'elucidate'.",
+      "suggestion": "clarify, explain, demonstrate, show"
+    },
+    {
+      "pattern": "(?i)\\b(?:in|into)\\s+the\\s+realm\\s+of\\b",
+      "severity": "HIGH",
+      "category": "empty_metaphor",
+      "message": "AI scholarly cliché 'into the realm of'.",
+      "suggestion": "in the area of, in the field of, regarding"
+    },
+    {
+      "pattern": "(?i)\\bholistic\\s+(?:approach|perspective|understanding|framework)\\b",
+      "severity": "MEDIUM",
+      "category": "academic_buzzword",
+      "message": "Vague academic buzzword 'holistic approach'.",
+      "suggestion": "comprehensive, integrated, full"
+    },
+    {
+      "pattern": "(?i)\\bunderscore(?:s|d|ing)?\\s+the\\s+(?:need|importance|critical)\\b",
+      "severity": "MEDIUM",
+      "category": "academic_filler",
+      "message": "Over-indexed transition 'underscores the importance'.",
+      "suggestion": "emphasizes, highlights, shows"
+    },
+    {
+      "pattern": "(?i)\\bcomplex\\s+interplay\\b",
+      "severity": "HIGH",
+      "category": "academic_cliche",
+      "message": "Formulaic academic phrase 'complex interplay'.",
+      "suggestion": "interaction, relationship, connection"
+    }
+  ]
+}

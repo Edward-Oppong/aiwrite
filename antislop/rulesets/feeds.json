@@ -1,0 +1,39 @@
+{
+  "version": "1.0",
+  "name": "antislop_community_feeds",
+  "description": "Registry of verified upstream datasets and community rulesets.",
+  "feeds": [
+    {
+      "id": "gptslop_core",
+      "name": "GPT Slop Community Dictionary",
+      "maintainer": "AlpinDale / Community",
+      "source_url": "https://raw.githubusercontent.com/AlpinDale/gptslop/main/gptslop.json",
+      "category": "lexical_cliches",
+      "update_frequency": "daily"
+    },
+    {
+      "id": "wp_aisigns",
+      "name": "Wikipedia WikiProject AI Cleanup",
+      "maintainer": "Wikipedia Volunteer Editors",
+      "source_url": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI-generated_text",
+      "category": "editorial_standards",
+      "update_frequency": "weekly"
+    },
+    {
+      "id": "stanford_nature_2024",
+      "name": "Surge of AI Text in Scientific Peer Review",
+      "maintainer": "Stanford University & Nature",
+      "source_url": "https://www.nature.com/articles/d41586-024-00918-0",
+      "category": "academic_peer_review",
+      "update_frequency": "quarterly"
+    },
+    {
+      "id": "us_plain_language",
+      "name": "Federal Plain Language Guidelines",
+      "maintainer": "Plain Language Action and Information Network (PLAIN)",
+      "source_url": "https://www.plainlanguage.gov/guidelines/words/words-to-avoid/",
+      "category": "statutory_compliance",
+      "update_frequency": "annual"
+    }
+  ]
+}
