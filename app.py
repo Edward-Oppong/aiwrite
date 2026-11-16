@@ -358,6 +358,75 @@ if raw_text.strip():
                 for fix in report.fix_log:
                     st.markdown(f"- ✅ {fix}")
 
+        # ── Closed-Loop Paraphraser Section ──────────────────────────────────
+        st.markdown("---")
+        st.subheader("🪄 Closed-Loop Paraphraser & Reworder")
+        st.caption("Rewrite this text and immediately verify the output through AntiSlop to guarantee zero residual slop.")
+
+        para_col1, para_col2 = st.columns([1, 2])
+        with para_col1:
+            para_mode = st.radio(
+                "Rewording Engine",
+                [
+                    "⚡ Deterministic Synonym Reword (Instant, $0, Offline)",
+                    "🦙 Local Ollama (Private, Free, localhost:11434)",
+                    "🔑 API Gateway (OpenAI / Gemini / Custom)",
+                ],
+            )
+
+            ollama_model = "llama3.2:latest"
+            api_key = ""
+            api_base = "https://api.openai.com/v1"
+            api_model = "gpt-4o-mini"
+
+            if "Local Ollama" in para_mode:
+                ollama_model = st.text_input("Ollama Model", value="llama3.2:latest")
+            elif "API Gateway" in para_mode:
+                api_key = st.text_input("API Key", type="password")
+                api_base = st.text_input("Base URL", value="https://api.openai.com/v1")
+                api_model = st.text_input("Model Name", value="gpt-4o-mini")
+
+            btn_paraphrase = st.button("🚀 Paraphrase & Verify Output", type="primary", use_container_width=True)
+
+        with para_col2:
+            if btn_paraphrase:
+                from antislop.layers.paraphraser import ClosedLoopParaphraser
+                paraphraser = ClosedLoopParaphraser(pipeline)
+                with st.spinner("Paraphrasing and running closed-loop AntiSlop verification..."):
+                    try:
+                        res = None
+                        if "Deterministic" in para_mode:
+                            res = paraphraser.reword_deterministic(raw_text)
+                        elif "Local Ollama" in para_mode:
+                            res = paraphraser.paraphrase_ollama(raw_text, model=ollama_model)
+                        else:
+                            if not api_key:
+                                st.error("Please provide an API key.")
+                            else:
+                                res = paraphraser.paraphrase_openai_compatible(raw_text, api_key=api_key, base_url=api_base, model=api_model)
+
+                        if res:
+                            delta_sign = "+" if res.score_delta >= 0 else ""
+                            st.markdown(
+                                f'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:0.8rem 1rem;margin-bottom:0.8rem">'
+                                f'<strong style="color:#166534">Quality Verified!</strong> '
+                                f'Original Score: <strong>{res.original_report.score:.0f}</strong> ➔ '
+                                f'Verified Score: <strong style="color:#15803d">{res.verification_report.score:.0f}/100</strong> '
+                                f'(<span style="color:#16a34a;font-weight:600">{delta_sign}{res.score_delta:.0f} pts</span>) '
+                                f'· Latency: {res.latency_ms:.0f} ms'
+                                f'</div>',
+                                unsafe_allow_html=True,
+                            )
+                            st.text_area("Clean Rewritten Text", value=res.rewritten_text, height=200)
+                            st.download_button(
+                                "⬇ Download Verified Prose",
+                                data=res.rewritten_text.encode("utf-8"),
+                                file_name="antislop_verified_prose.txt",
+                                mime="text/plain",
+                            )
+                    except Exception as e:
+                        st.error(f"Paraphrase failed: {e}")
+
         # ── Remediated Output ─────────────────────────────────────────────────
 
         if show_rem and report.remediated_text and report.remediated_text != raw_text:

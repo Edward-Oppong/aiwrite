@@ -95,6 +95,22 @@ class TestRuleUpdater(unittest.TestCase):
         self.assertIsNotNone(updater.get_last_updated())
 
 
+class TestClosedLoopParaphraser(unittest.TestCase):
+    def test_deterministic_reword_and_verification(self):
+        from antislop.layers.paraphraser import ClosedLoopParaphraser
+        paraphraser = ClosedLoopParaphraser()
+        dirty = "The engineers delve into the system logs. It is a testament to our team's cutting-edge work."
+        res = paraphraser.reword_deterministic(dirty)
+        self.assertNotIn("delve into", res.rewritten_text)
+        self.assertIn("examine", res.rewritten_text)
+        self.assertNotIn("testament to", res.rewritten_text)
+        self.assertIn("evidence of", res.rewritten_text)
+        self.assertNotIn("cutting-edge", res.rewritten_text)
+        self.assertIn("modern", res.rewritten_text)
+        self.assertGreaterEqual(res.verification_report.score, res.original_report.score)
+        self.assertGreaterEqual(res.score_delta, 0.0)
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -190,6 +206,22 @@ class TestRuleUpdater(unittest.TestCase):
         self.assertTrue("Offline or unreachable" in logs[0] or "skipped" in logs[0])
         # Verify it updated the timestamp
         self.assertIsNotNone(updater.get_last_updated())
+
+
+class TestClosedLoopParaphraser(unittest.TestCase):
+    def test_deterministic_reword_and_verification(self):
+        from antislop.layers.paraphraser import ClosedLoopParaphraser
+        paraphraser = ClosedLoopParaphraser()
+        dirty = "The engineers delve into the system logs. It is a testament to our team's cutting-edge work."
+        res = paraphraser.reword_deterministic(dirty)
+        self.assertNotIn("delve into", res.rewritten_text)
+        self.assertIn("examine", res.rewritten_text)
+        self.assertNotIn("testament to", res.rewritten_text)
+        self.assertIn("evidence of", res.rewritten_text)
+        self.assertNotIn("cutting-edge", res.rewritten_text)
+        self.assertIn("modern", res.rewritten_text)
+        self.assertGreaterEqual(res.verification_report.score, res.original_report.score)
+        self.assertGreaterEqual(res.score_delta, 0.0)
 
 
 if __name__ == "__main__":
