@@ -124,14 +124,26 @@ with st.sidebar:
     show_rem = st.toggle("Show remediated text output", value=True)
 
     st.markdown("---")
-    st.subheader("🌐 Community Feeds")
-    st.caption("Sync latest AI slop vocabulary & model tokens.")
-    if st.button("🔄 Sync Rulesets", use_container_width=True):
-        with st.spinner("Connecting to feeds..."):
-            sync_logs = pipeline.update_rulesets()
-            for msg in sync_logs:
-                st.caption(msg)
-            st.success(f"Sync complete. {len(pipeline.lexical_layer.rules)} active rules loaded.")
+    st.subheader("🌐 Verifiable Multi-Layer Feeds")
+    st.caption("Sync tokens, clichés, and corpus baselines across all layers.")
+    from antislop.core.updater import MultiLayerFeedEngine
+    feed_engine = MultiLayerFeedEngine()
+    catalog = feed_engine.get_feed_catalog()
+
+    with st.expander(f"📡 Feed Registry ({len(catalog)} sources)", expanded=False):
+        for f in catalog:
+            layer_tag = f.get("target_layer", "").replace("_", " ").upper()
+            st.markdown(f"**{f['name']}**  \n`{layer_tag}` · *{f.get('category','')}*  \nMaintainer: {f.get('maintainer','')}")
+
+    if st.button("🔄 Sync All Layers Now", use_container_width=True):
+        with st.spinner("Connecting to primary endpoints & fallback mirrors..."):
+            all_logs = feed_engine.update_all()
+            for layer, msgs in all_logs.items():
+                st.caption(f"**{layer.upper()}:**")
+                for m in msgs:
+                    st.caption(f"• {m}")
+            pipeline.lexical_layer.rules = pipeline.lexical_layer._load_rules()
+            st.success(f"Multi-layer sync complete. {len(pipeline.lexical_layer.rules)} active rules loaded.")
 
     st.markdown("---")
     st.subheader("🎯 Custom Team Rules")
@@ -177,7 +189,7 @@ with st.sidebar:
                 st.caption(f"• `{pat}` → *{ce['suggestion']}* ({ce['severity']})")
 
     st.markdown("---")
-    st.caption("AntiSlop v1.0.0 — Zero-LLM. Offline-first.")
+    st.caption("AntiSlop v1.1.0 — Zero-LLM. Offline-first.")
 
 
 # ─────────────────────────── Build Config ─────────────────────────────────────

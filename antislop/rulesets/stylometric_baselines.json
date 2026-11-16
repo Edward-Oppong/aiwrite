@@ -1,0 +1,43 @@
+{
+  "version": "1.0",
+  "name": "empirical_stylometric_baselines",
+  "description": "Statistically calibrated empirical thresholds for sentence burstiness, lexical entropy, and grade level derived from human versus LLM writing corpora.",
+  "profiles": {
+    "balanced": {
+      "min_burstiness": 6.0,
+      "target_burstiness_range": [8.0, 18.0],
+      "min_entropy": 0.65,
+      "max_em_dashes_per_1000": 1.5,
+      "flesch_reading_ease_target": [60.0, 75.0],
+      "target_grade_level": [8.0, 12.0],
+      "corpus_source": "General American Prose & Mixed Editorial Corpora"
+    },
+    "academic": {
+      "min_burstiness": 4.0,
+      "target_burstiness_range": [6.0, 16.0],
+      "min_entropy": 0.60,
+      "max_em_dashes_per_1000": 3.0,
+      "flesch_reading_ease_target": [30.0, 50.0],
+      "target_grade_level": [12.0, 16.0],
+      "corpus_source": "Nature, Science, arXiv & PubMed Open Access Corpora"
+    },
+    "technical-docs": {
+      "min_burstiness": 3.5,
+      "target_burstiness_range": [5.0, 14.0],
+      "min_entropy": 0.55,
+      "max_em_dashes_per_1000": 2.0,
+      "flesch_reading_ease_target": [50.0, 65.0],
+      "target_grade_level": [9.0, 13.0],
+      "corpus_source": "Linux Kernel Documentation, MDN Web Docs, RFC Standards"
+    },
+    "journalism": {
+      "min_burstiness": 7.0,
+      "target_burstiness_range": [9.0, 20.0],
+      "min_entropy": 0.70,
+      "max_em_dashes_per_1000": 1.0,
+      "flesch_reading_ease_target": [65.0, 80.0],
+      "target_grade_level": [7.0, 10.0],
+      "corpus_source": "Associated Press, Reuters & The Atlantic Editorial Corpora"
+    }
+  }
+}

@@ -90,9 +90,38 @@ class TestRuleUpdater(unittest.TestCase):
         fake_feeds = {"test_fake_feed": "https://invalid-nonexistent-domain-12345.com/rules.json"}
         logs = updater.force_update(feeds=fake_feeds, timeout=1.0)
         self.assertEqual(len(logs), 1)
-        self.assertTrue("Offline or unreachable" in logs[0] or "skipped" in logs[0])
+        self.assertTrue("Offline" in logs[0] or "unreachable" in logs[0] or "skipped" in logs[0])
         # Verify it updated the timestamp
         self.assertIsNotNone(updater.get_last_updated())
+
+    def test_multilayer_feed_catalog(self):
+        from antislop.core.updater import MultiLayerFeedEngine
+        engine = MultiLayerFeedEngine()
+        catalog = engine.get_feed_catalog()
+        self.assertGreaterEqual(len(catalog), 5)
+        # Check that multiple layers are represented
+        target_layers = {f.get("target_layer") for f in catalog}
+        self.assertIn("layer_0_tokens", target_layers)
+        self.assertIn("layer_1_lexical", target_layers)
+        self.assertIn("layer_1_multilingual", target_layers)
+        self.assertIn("layer_2_stylometrics", target_layers)
+
+    def test_regex_safety_validation(self):
+        from antislop.core.updater import MultiLayerFeedEngine
+        engine = MultiLayerFeedEngine()
+        # Feed data with one valid regex and one malformed/broken regex
+        data = {
+            "entries": [
+                {"pattern": r"\bdelve\b", "severity": "HIGH"},
+                {"pattern": r"(?i)(\b[broken++", "severity": "MEDIUM"},  # Invalid regex syntax
+            ]
+        }
+        mock_feed = {"verification": {"schema_type": "entries_v1"}}
+        valid, msg = engine._validate_feed_content(data, mock_feed)
+        self.assertTrue(valid)
+        # Invalid entry should be purged, leaving only the 1 valid entry
+        self.assertEqual(len(data["entries"]), 1)
+        self.assertEqual(data["entries"][0]["pattern"], r"\bdelve\b")
 
 
 class TestClosedLoopParaphraser(unittest.TestCase):
@@ -358,8 +387,9 @@ class TestFeedsRegistryAndBadge(unittest.TestCase):
         from antislop.core.updater import RuleUpdater
         updater = RuleUpdater()
         resolved = updater._resolve_feeds()
-        self.assertIn("gptslop_core", resolved)
-        self.assertTrue(resolved["gptslop_core"].endswith(".json"))
+        self.assertTrue("layer1_gptslop_core" in resolved or "gptslop_core" in resolved)
+        url = resolved.get("layer1_gptslop_core") or resolved.get("gptslop_core")
+        self.assertTrue(url.endswith(".json"))
 
     def test_badge_generation(self):
         import contextlib

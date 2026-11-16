@@ -76,6 +76,30 @@ def health_check():
     )
 
 
+@app.get("/api/v1/feeds")
+def get_feeds():
+    """Returns catalog of verified multi-layer feeds across all diagnostic layers."""
+    from antislop.core.updater import MultiLayerFeedEngine
+    engine = MultiLayerFeedEngine()
+    return {
+        "count": len(engine.get_feed_catalog()),
+        "feeds": engine.get_feed_catalog(),
+        "last_updated": engine.get_last_updated(),
+    }
+
+
+@app.post("/api/v1/feeds/sync")
+def sync_feeds(layer: Optional[str] = None):
+    """Triggers verifiable synchronization for all layers or a specific target layer."""
+    from antislop.core.updater import MultiLayerFeedEngine
+    engine = MultiLayerFeedEngine()
+    if layer:
+        logs = engine.update_layer(layer)
+        return {"layer": layer, "logs": logs}
+    logs = engine.update_all()
+    return {"results": logs}
+
+
 @app.post("/api/v1/analyze")
 def analyze_text(req: AnalyzeRequest) -> Dict[str, Any]:
     """

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "antislop"
-version = "1.0.0"
-description = "Deterministic AI-Text Quality Framework, Cadence Inspector, and Compliance Standard"
+version = "1.1.0"
+description = "Deterministic AI-Text Quality Framework, Multi-Layer Verifiable Feed Engine, and Compliance Standard"
 readme = "README.md"
 authors = [{ name = "AntiSlop Contributors" }]
 license = { text = "MIT" }

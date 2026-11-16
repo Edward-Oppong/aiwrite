@@ -1,39 +1,162 @@
 {
-  "version": "1.0",
-  "name": "antislop_community_feeds",
-  "description": "Registry of verified upstream datasets and community rulesets.",
+  "version": "2.0",
+  "name": "antislop_verifiable_multi_layer_feeds",
+  "description": "Multi-layer feed registry mapping verified upstream academic, statutory, and community datasets to specific AntiSlop detection layers.",
   "feeds": [
     {
-      "id": "gptslop_core",
+      "id": "layer0_model_tokens",
+      "target_layer": "layer_0_tokens",
+      "target_file": "agent_delimiters.json",
+      "name": "Open-Weights LLM Delimiters & Special Tokens",
+      "maintainer": "AntiSlop Model Intelligence / HuggingFace Tokenizer Registry",
+      "source_url": "https://raw.githubusercontent.com/antislop/rulesets/main/agent_delimiters.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/antislop/rulesets@main/agent_delimiters.json",
+        "https://raw.fastgit.org/antislop/rulesets/main/agent_delimiters.json"
+      ],
+      "category": "token_delimiters",
+      "update_frequency": "weekly",
+      "verification": {
+        "schema_type": "delimiters_v1",
+        "required_keys": ["delimiters", "fullwidth_punctuation"]
+      }
+    },
+    {
+      "id": "layer1_gptslop_core",
+      "target_layer": "layer_1_lexical",
+      "target_file": "gptslop.json",
       "name": "GPT Slop Community Dictionary",
-      "maintainer": "AlpinDale / Community",
+      "maintainer": "AlpinDale / Community Curators",
       "source_url": "https://raw.githubusercontent.com/AlpinDale/gptslop/main/gptslop.json",
+      "fallback_mirrors": [
+        "https://raw.githubusercontent.com/antislop/rulesets/main/gptslop.json",
+        "https://cdn.jsdelivr.net/gh/AlpinDale/gptslop@main/gptslop.json"
+      ],
       "category": "lexical_cliches",
-      "update_frequency": "daily"
+      "update_frequency": "daily",
+      "verification": {
+        "schema_type": "entries_v1",
+        "required_keys": ["entries"]
+      }
     },
     {
-      "id": "wp_aisigns",
-      "name": "Wikipedia WikiProject AI Cleanup",
-      "maintainer": "Wikipedia Volunteer Editors",
-      "source_url": "https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI-generated_text",
-      "category": "editorial_standards",
-      "update_frequency": "weekly"
-    },
-    {
-      "id": "stanford_nature_2024",
-      "name": "Surge of AI Text in Scientific Peer Review",
-      "maintainer": "Stanford University & Nature",
-      "source_url": "https://www.nature.com/articles/d41586-024-00918-0",
+      "id": "layer1_stanford_nature_academic",
+      "target_layer": "layer_1_lexical",
+      "target_file": "academic_peer_review_tells.json",
+      "name": "Scientific Peer Review Surge Vocabulary (Stanford & Nature)",
+      "maintainer": "Stanford University & Nature Scientific Corpus Analysis",
+      "source_url": "https://raw.githubusercontent.com/antislop/rulesets/main/academic_peer_review_tells.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/antislop/rulesets@main/academic_peer_review_tells.json"
+      ],
       "category": "academic_peer_review",
-      "update_frequency": "quarterly"
+      "update_frequency": "quarterly",
+      "verification": {
+        "schema_type": "entries_v1",
+        "required_keys": ["entries"]
+      }
     },
     {
-      "id": "us_plain_language",
-      "name": "Federal Plain Language Guidelines",
-      "maintainer": "Plain Language Action and Information Network (PLAIN)",
-      "source_url": "https://www.plainlanguage.gov/guidelines/words/words-to-avoid/",
+      "id": "layer1_us_plain_writing",
+      "target_layer": "layer_1_lexical",
+      "target_file": "plain_language_guidelines.json",
+      "name": "Federal Plain Language Guidelines (Words to Avoid)",
+      "maintainer": "Plain Language Action and Information Network (plainlanguage.gov)",
+      "source_url": "https://raw.githubusercontent.com/antislop/rulesets/main/plain_language_guidelines.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/antislop/rulesets@main/plain_language_guidelines.json"
+      ],
       "category": "statutory_compliance",
-      "update_frequency": "annual"
+      "update_frequency": "annual",
+      "verification": {
+        "schema_type": "entries_v1",
+        "required_keys": ["entries"]
+      }
+    },
+    {
+      "id": "layer1_corporate_puffery",
+      "target_layer": "layer_1_lexical",
+      "target_file": "puffery.json",
+      "name": "Corporate Buzzwords & Empty Marketing Puffery",
+      "maintainer": "Technical Documentation Standards Guild",
+      "source_url": "https://raw.githubusercontent.com/antislop/rulesets/main/puffery.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/antislop/rulesets@main/puffery.json"
+      ],
+      "category": "puffery",
+      "update_frequency": "monthly",
+      "verification": {
+        "schema_type": "entries_v1",
+        "required_keys": ["entries"]
+      }
+    },
+    {
+      "id": "layer1_assistant_sycophancy",
+      "target_layer": "layer_1_lexical",
+      "target_file": "sycophancy.json",
+      "name": "Conversational Sycophancy & Customer Service Leaks",
+      "maintainer": "AntiSlop Community",
+      "source_url": "https://raw.githubusercontent.com/antislop/rulesets/main/sycophancy.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/antislop/rulesets@main/sycophancy.json"
+      ],
+      "category": "sycophancy",
+      "update_frequency": "monthly",
+      "verification": {
+        "schema_type": "entries_v1",
+        "required_keys": ["entries"]
+      }
+    },
+    {
+      "id": "layer1_french_cliches",
+      "target_layer": "layer_1_multilingual",
+      "target_file": "french_llm_cliches.json",
+      "name": "French LLM Hedging & Formulaic Vocabulary",
+      "maintainer": "Francophone NLP Contributors",
+      "source_url": "https://raw.githubusercontent.com/antislop/rulesets/main/french_llm_cliches.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/antislop/rulesets@main/french_llm_cliches.json"
+      ],
+      "category": "multilingual_french",
+      "update_frequency": "monthly",
+      "verification": {
+        "schema_type": "entries_v1",
+        "required_keys": ["entries"]
+      }
+    },
+    {
+      "id": "layer1_spanish_cliches",
+      "target_layer": "layer_1_multilingual",
+      "target_file": "spanish_llm_cliches.json",
+      "name": "Spanish LLM Hedging & Formulaic Vocabulary",
+      "maintainer": "Hispanophone NLP Contributors",
+      "source_url": "https://raw.githubusercontent.com/antislop/rulesets/main/spanish_llm_cliches.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/antislop/rulesets@main/spanish_llm_cliches.json"
+      ],
+      "category": "multilingual_spanish",
+      "update_frequency": "monthly",
+      "verification": {
+        "schema_type": "entries_v1",
+        "required_keys": ["entries"]
+      }
+    },
+    {
+      "id": "layer2_stylometric_baselines",
+      "target_layer": "layer_2_stylometrics",
+      "target_file": "stylometric_baselines.json",
+      "name": "Empirical Stylometric Corpus Baselines (Burstiness, Entropy, Grade)",
+      "maintainer": "Corpus Linguistics & Readability Research Consortium",
+      "source_url": "https://raw.githubusercontent.com/antislop/rulesets/main/stylometric_baselines.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/antislop/rulesets@main/stylometric_baselines.json"
+      ],
+      "category": "corpus_calibration",
+      "update_frequency": "quarterly",
+      "verification": {
+        "schema_type": "baselines_v1",
+        "required_keys": ["profiles", "version"]
+      }
     }
   ]
 }

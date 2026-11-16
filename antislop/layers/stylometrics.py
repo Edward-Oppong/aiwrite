@@ -3,7 +3,8 @@ from __future__ import annotations
 import math
 import re
 from collections import Counter
-from typing import List, Tuple
+from pathlib import Path
+from typing import Any, Dict, List, Tuple
 
 from antislop.core.config import StylometricsConfig
 from antislop.core.types import Diagnostic, DiagnosticSeverity, MetricResult
@@ -29,6 +30,18 @@ class StylometricsEngine:
 
     def __init__(self, config: StylometricsConfig | None = None):
         self.config = config or StylometricsConfig()
+        self.baselines = self._load_baselines()
+
+    def _load_baselines(self) -> Dict[str, Any]:
+        """Loads dynamically updated empirical stylometric baselines."""
+        base_path = Path(__file__).resolve().parent.parent / "rulesets" / "stylometric_baselines.json"
+        if base_path.exists():
+            try:
+                import json
+                return json.loads(base_path.read_text(encoding="utf-8"))
+            except Exception:
+                return {}
+        return {}
 
     def analyze(self, text: str, diagnostic_count: int = 0) -> Tuple[MetricResult, List[Diagnostic]]:
         diagnostics: List[Diagnostic] = []

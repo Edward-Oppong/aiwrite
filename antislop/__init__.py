@@ -6,14 +6,15 @@ from antislop.adapters.stream_interceptor import StreamInterceptor
 from antislop.core.config import AntislopConfig
 from antislop.core.pipeline import AntislopPipeline
 from antislop.core.types import Diagnostic, DiagnosticSeverity, MetricResult, SlopReport
-from antislop.core.updater import RuleUpdater
+from antislop.core.updater import MultiLayerFeedEngine, RuleUpdater
 from antislop.layers.deterministic_fixer import DeterministicFixer
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 __all__ = [
     "AntislopConfig",
     "AntislopPipeline",
     "DeterministicFixer",
+    "MultiLayerFeedEngine",
     "RuleUpdater",
     "StreamInterceptor",
     "Diagnostic",
