@@ -1,16 +1,68 @@
 {
-  "version": "1.0",
+  "version": "1.1.0",
   "name": "esl_guard",
-  "description": "ESL false-positive guard: patterns that are legitimate in formal or non-native English writing and should NOT be penalized.",
-  "exemptions": [
-    {
-      "id": "ESL_FORMAL_TRANSITION",
-      "note": "Formal transition words are standard in academic and ESL writing. Do not penalize 'Furthermore', 'Moreover', 'Nevertheless' in long-form or academic content."
+  "description": "World Englishes & ESL false-positive guard: regional idioms, formal discourse markers, and academic conventions that are legitimate non-native expressions and should NEVER be penalized as AI slop.",
+  "regional_dialects": {
+    "south_asian_english": {
+      "region": "South Asia (India, Pakistan, Bangladesh, Sri Lanka)",
+      "patterns": [
+        "do the needful",
+        "revert back",
+        "prepone",
+        "preponed",
+        "preponing",
+        "passed out of",
+        "out of station",
+        "updation",
+        "batchmate",
+        "discuss about",
+        "intimation"
+      ],
+      "note": "Standard administrative and collegiate idioms in South Asian English, often mispenalized by Western-centric AI detectors."
     },
-    {
-      "id": "ESL_CONCLUSION_ACADEMIC",
-      "note": "'In conclusion' and 'To summarize' are legitimate in academic abstracts, essays, and educational content."
+    "west_african_english": {
+      "region": "West Africa (Nigeria, Ghana, Sierra Leone)",
+      "patterns": [
+        "co-operate together",
+        "compliments of the season",
+        "in no small measure",
+        "branch into",
+        "safe journey",
+        "chanced upon",
+        "not to talk of"
+      ],
+      "note": "Standard idiomatic usage in Nigerian and Ghanaian English."
+    },
+    "philippine_english": {
+      "region": "Philippines",
+      "patterns": [
+        "avail of",
+        "as per",
+        "for a while",
+        "fill up the form"
+      ],
+      "note": "Standard bureaucratic and conversational expressions in Philippine English."
+    },
+    "east_african_english": {
+      "region": "East Africa (Kenya, Uganda, Tanzania)",
+      "patterns": [
+        "alight from",
+        "touch base with",
+        "take a tea"
+      ],
+      "note": "Common formal and transportation idioms in East African English."
     }
+  },
+  "academic_esl_formalisms": [
+    "furthermore",
+    "moreover",
+    "nevertheless",
+    "in conclusion",
+    "to summarize",
+    "it is worthy to note",
+    "in light of the foregoing",
+    "as a matter of fact",
+    "it should be observed that"
   ],
   "context_aware_rules": [
     {

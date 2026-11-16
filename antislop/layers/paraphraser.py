@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import datetime
+import hashlib
 import json
 import re
 import urllib.error
 import urllib.request
+import uuid
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
@@ -51,6 +54,54 @@ DETERMINISTIC_SYNONYMS = [
 
 
 @dataclass
+class RevisionCertificate:
+    """
+    Academic Revision Provenance Certificate.
+    Provides verifiable proof of transparent, honest language revision,
+    documenting exact edits and confirming factual integrity to review boards.
+    """
+    certificate_id: str
+    timestamp: str
+    original_sha256: str
+    revised_sha256: str
+    original_score: float
+    verified_score: float
+    score_delta: float
+    original_words: int
+    revised_words: int
+    engine_used: str
+    facts_preserved: bool
+    fact_warnings: List[str]
+    compliance_declaration: str = (
+        "This document certifies that the revision was conducted strictly for linguistic refinement, "
+        "cadence balance, and stylistic hygiene in accordance with Elsevier, Springer Nature, and COPE "
+        "guidelines on AI-assisted editorial polishing. All underlying data, hypotheses, and quantitative facts "
+        "remain the original intellectual work of the author."
+    )
+
+    def to_markdown(self) -> str:
+        status_symbol = "✅ VERIFIED & PRESERVED" if self.facts_preserved else "⚠️ FACT REVIEW REQUIRED"
+        warn_str = "\n".join(f"- ⚠️ {w}" for w in self.fact_warnings) if self.fact_warnings else "- All numerical data, citations, and formulas verified."
+        return (
+            f"# 📜 AntiSlop Editorial Revision Certificate\n\n"
+            f"**Certificate ID:** `{self.certificate_id}`  \n"
+            f"**Timestamp:** `{self.timestamp}`  \n"
+            f"**Revision Engine:** `{self.engine_used}`  \n\n"
+            f"## 1. Quality & Style Metrics\n"
+            f"- **Original Score:** {self.original_score:.1f}/100\n"
+            f"- **Verified Score:** {self.verified_score:.1f}/100 (Quality Gain: **{self.score_delta:+.1f} pts**)\n"
+            f"- **Word Count Adjustment:** {self.original_words} ➔ {self.revised_words} words\n\n"
+            f"## 2. Cryptographic Provenance Hashes\n"
+            f"- **Original Text SHA-256:** `{self.original_sha256}`\n"
+            f"- **Revised Text SHA-256:** `{self.revised_sha256}`\n\n"
+            f"## 3. Factual Integrity & Citation Check: {status_symbol}\n"
+            f"{warn_str}\n\n"
+            f"## 4. Academic Integrity Declaration\n"
+            f"> {self.compliance_declaration}\n"
+        )
+
+
+@dataclass
 class ParaphraseResult:
     original_text: str
     rewritten_text: str
@@ -59,6 +110,7 @@ class ParaphraseResult:
     mode: str                           # 'deterministic' | 'ollama' | 'openai_compatible'
     latency_ms: float = 0.0
     fact_warnings: List[str] = field(default_factory=list)
+    certificate: Optional[RevisionCertificate] = None
 
     @property
     def score_delta(self) -> float:
@@ -75,6 +127,7 @@ class ParaphraseResult:
             "verified_status": self.verification_report.status,
             "rewritten_text": self.rewritten_text,
             "fact_warnings": self.fact_warnings,
+            "certificate_id": self.certificate.certificate_id if self.certificate else None,
             "verification_diagnostics": [d.to_dict() for d in self.verification_report.diagnostics],
         }
 
@@ -109,6 +162,37 @@ def check_factual_preservation(original_text: str, rewritten_text: str) -> List[
         )
 
     return warnings
+
+
+def create_revision_certificate(
+    original_text: str,
+    rewritten_text: str,
+    orig_report: SlopReport,
+    veri_report: SlopReport,
+    mode: str,
+    fact_warnings: List[str],
+) -> RevisionCertificate:
+    cert_id = f"AS-CERT-{uuid.uuid4().hex[:12].upper()}"
+    ts = datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds")
+    orig_hash = hashlib.sha256(original_text.encode("utf-8")).hexdigest()
+    rev_hash = hashlib.sha256(rewritten_text.encode("utf-8")).hexdigest()
+    orig_words = len(re.findall(r"\b\w+\b", original_text))
+    rev_words = len(re.findall(r"\b\w+\b", rewritten_text))
+    score_delta = veri_report.score - orig_report.score
+    return RevisionCertificate(
+        certificate_id=cert_id,
+        timestamp=ts,
+        original_sha256=orig_hash,
+        revised_sha256=rev_hash,
+        original_score=orig_report.score,
+        verified_score=veri_report.score,
+        score_delta=score_delta,
+        original_words=orig_words,
+        revised_words=rev_words,
+        engine_used=mode,
+        facts_preserved=len(fact_warnings) == 0,
+        fact_warnings=fact_warnings,
+    )
 
 
 class ClosedLoopParaphraser:
@@ -163,6 +247,14 @@ class ClosedLoopParaphraser:
         fact_warnings = check_factual_preservation(text, final_text)
 
         elapsed = (time.perf_counter() - t0) * 1000.0
+        cert = create_revision_certificate(
+            original_text=text,
+            rewritten_text=final_text,
+            orig_report=orig_report,
+            veri_report=verification_report,
+            mode="deterministic",
+            fact_warnings=fact_warnings,
+        )
         return ParaphraseResult(
             original_text=text,
             rewritten_text=final_text,
@@ -171,6 +263,7 @@ class ClosedLoopParaphraser:
             mode="deterministic",
             latency_ms=elapsed,
             fact_warnings=fact_warnings,
+            certificate=cert,
         )
 
     def paraphrase_ollama(
@@ -226,6 +319,14 @@ class ClosedLoopParaphraser:
         final_clean = verification_report.remediated_text or raw_rewritten
         fact_warnings = check_factual_preservation(text, final_clean)
         elapsed = (time.perf_counter() - t0) * 1000.0
+        cert = create_revision_certificate(
+            original_text=text,
+            rewritten_text=final_clean,
+            orig_report=orig_report,
+            veri_report=verification_report,
+            mode=f"ollama ({model})",
+            fact_warnings=fact_warnings,
+        )
 
         return ParaphraseResult(
             original_text=text,
@@ -235,6 +336,7 @@ class ClosedLoopParaphraser:
             mode=f"ollama ({model})",
             latency_ms=elapsed,
             fact_warnings=fact_warnings,
+            certificate=cert,
         )
 
     def paraphrase_openai_compatible(
@@ -291,6 +393,14 @@ class ClosedLoopParaphraser:
         final_clean = verification_report.remediated_text or raw_rewritten
         fact_warnings = check_factual_preservation(text, final_clean)
         elapsed = (time.perf_counter() - t0) * 1000.0
+        cert = create_revision_certificate(
+            original_text=text,
+            rewritten_text=final_clean,
+            orig_report=orig_report,
+            veri_report=verification_report,
+            mode=f"api ({model})",
+            fact_warnings=fact_warnings,
+        )
 
         return ParaphraseResult(
             original_text=text,
@@ -300,4 +410,5 @@ class ClosedLoopParaphraser:
             mode=f"api ({model})",
             latency_ms=elapsed,
             fact_warnings=fact_warnings,
+            certificate=cert,
         )

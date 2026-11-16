@@ -17,6 +17,30 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
+# Protected core scientific & general English vocabulary.
+# Community feeds attempting to ban or flag these essential words are quarantined
+# to protect against upstream supply-chain poisoning or accidental over-broad rules.
+PROTECTED_CORE_VOCABULARY = {
+    "the", "be", "to", "of", "and", "a", "in", "that", "have", "i", "it", "for", "not",
+    "on", "with", "he", "as", "you", "do", "at", "this", "but", "his", "by", "from",
+    "they", "we", "say", "her", "she", "or", "an", "will", "my", "one", "all", "would",
+    "there", "their", "what", "so", "up", "out", "if", "about", "who", "get", "which",
+    "go", "me", "when", "make", "can", "like", "time", "no", "just", "him", "know",
+    "take", "people", "into", "year", "your", "good", "some", "could", "them", "see",
+    "other", "than", "then", "now", "look", "only", "come", "its", "over", "think",
+    "also", "back", "after", "use", "two", "how", "our", "work", "first", "well", "way",
+    "even", "new", "want", "because", "any", "these", "give", "day", "most", "us",
+    "data", "research", "analysis", "model", "study", "patient", "patients", "method",
+    "methods", "system", "systems", "result", "results", "sample", "samples", "test",
+    "tests", "table", "figure", "number", "numbers", "user", "users", "group", "groups",
+    "case", "cases", "paper", "papers", "process", "information", "state", "effect",
+    "effects", "area", "level", "levels", "order", "value", "values", "rate", "rates",
+    "factor", "factors", "change", "development", "evidence", "activity", "function",
+    "performance", "cell", "cells", "gene", "genes", "protein", "proteins", "disease",
+    "population", "approach", "framework", "measure", "scale", "treatment", "control",
+}
+
+
 class MultiLayerFeedEngine:
     """
     Multi-Layer Verifiable Feed Engine.
@@ -219,10 +243,19 @@ class MultiLayerFeedEngine:
                     continue
                 try:
                     re.compile(pat)
-                    valid_entries.append(entry)
                 except re.error:
                     # Reject malformed regex pattern silently
                     continue
+
+                # Supply-chain poisoning guard: reject attempts to ban essential core English vocabulary
+                # Strip regex escape codes like \b, \s, flags like (?i)
+                clean_pat = re.sub(r"\\b|\\B|\\s|\(\?[a-zA-Z]+\)", "", pat)
+                word_tokens = re.findall(r"[a-zA-Z]+", clean_pat)
+                if len(word_tokens) == 1 and word_tokens[0].lower() in PROTECTED_CORE_VOCABULARY:
+                    # Quarantine poisoning attempt!
+                    continue
+
+                valid_entries.append(entry)
             data["entries"] = valid_entries
             return True, "OK"
 

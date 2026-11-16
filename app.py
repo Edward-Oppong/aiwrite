@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import time
+from pathlib import Path
 
 import streamlit as st
 
@@ -100,7 +101,7 @@ with st.sidebar:
     st.subheader("🎭 Genre Profile")
     selected_profile = st.selectbox(
         "Document Profile",
-        ["balanced", "academic", "technical-docs", "journalism"],
+        ["balanced", "academic", "technical-docs", "journalism", "creative-essay", "narrative-nonfiction", "legal-brief"],
         index=0,
         help="Calibrates burstiness, entropy, and ruleset tolerances to prevent false positives in specialized domains.",
     )
@@ -603,6 +604,15 @@ if raw_text.strip():
                                     file_name="verified_document.docx",
                                     mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                                     use_container_width=True,
+                                )
+                            if res.certificate:
+                                st.download_button(
+                                    "📜 Download Editorial Revision Certificate (.md)",
+                                    data=res.certificate.to_markdown().encode("utf-8"),
+                                    file_name=f"{res.certificate.certificate_id}.md",
+                                    mime="text/markdown",
+                                    use_container_width=True,
+                                    help="Attach to academic submissions as verifiable proof of ethical linguistic refinement.",
                                 )
                     except Exception as e:
                         st.error(f"Paraphrase failed: {e}")

@@ -71,6 +71,21 @@ PROFILE_PRESETS: Dict[str, Dict[str, Any]] = {
         "lexical": {"max_em_dashes_per_1000_words": 1.5},
         "wikipedia": {"check_trailing_participles": True, "check_false_dichotomies": True},
     },
+    "creative-essay": {
+        "stylometrics": {"min_burstiness": 9.0, "min_entropy": 0.72, "min_type_token_ratio": 0.45},
+        "lexical": {"max_em_dashes_per_1000_words": 6.0},
+        "wikipedia": {"check_trailing_participles": False, "check_cliche_sections": False},
+    },
+    "narrative-nonfiction": {
+        "stylometrics": {"min_burstiness": 7.5, "min_entropy": 0.68, "min_type_token_ratio": 0.42},
+        "lexical": {"max_em_dashes_per_1000_words": 4.0},
+        "wikipedia": {"check_trailing_participles": False, "check_rule_of_three": True},
+    },
+    "legal-brief": {
+        "stylometrics": {"min_burstiness": 3.0, "min_entropy": 0.52, "min_type_token_ratio": 0.32},
+        "lexical": {"max_em_dashes_per_1000_words": 1.0},
+        "wikipedia": {"check_vague_attributions": False, "check_false_dichotomies": False, "check_rule_of_three": False},
+    },
 }
 
 

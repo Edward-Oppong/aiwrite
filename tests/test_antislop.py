@@ -606,5 +606,101 @@ class TestValidityReliabilityAndBudget(unittest.TestCase):
         self.assertNotIn("prior to", res.rewritten_text)
 
 
+class TestAcademicRevisionCertificate(unittest.TestCase):
+    def test_certificate_generation_and_provenance(self):
+        from antislop.layers.paraphraser import ClosedLoopParaphraser
+        paraphraser = ClosedLoopParaphraser()
+        text = "Furthermore, in this modern digital landscape, the model fosters synergy and delves deep into the data."
+        res = paraphraser.reword_deterministic(text)
+        
+        self.assertIsNotNone(res.certificate)
+        cert = res.certificate
+        self.assertTrue(cert.certificate_id.startswith("AS-CERT-"))
+        self.assertEqual(len(cert.original_sha256), 64)
+        self.assertEqual(len(cert.revised_sha256), 64)
+        self.assertTrue(cert.facts_preserved)
+        
+        md = cert.to_markdown()
+        self.assertIn("AntiSlop Editorial Revision Certificate", md)
+        self.assertIn("Certificate ID", md)
+        self.assertIn(cert.original_sha256, md)
+        self.assertIn("Elsevier, Springer Nature, and COPE", md)
+
+
+class TestSupplyChainPoisoningQuarantine(unittest.TestCase):
+    def test_core_vocabulary_quarantine(self):
+        from antislop.core.updater import MultiLayerFeedEngine, PROTECTED_CORE_VOCABULARY
+        import json
+        
+        self.assertIn("research", PROTECTED_CORE_VOCABULARY)
+        self.assertIn("data", PROTECTED_CORE_VOCABULARY)
+        self.assertIn("patients", PROTECTED_CORE_VOCABULARY)
+        
+        engine = MultiLayerFeedEngine()
+        feed_config = {"verification": {"schema_type": "entries_v1"}}
+        
+        # Feed payload attempting to ban common words "data" and "analysis" along with legitimate slop "tapestry"
+        poisoned_data = {
+            "entries": [
+                {"pattern": r"\bdata\b", "severity": "HIGH"},
+                {"pattern": r"\banalysis\b", "severity": "HIGH"},
+                {"pattern": r"\btapestry\b", "severity": "MEDIUM"}
+            ]
+        }
+        
+        ok, msg = engine._validate_feed_content(poisoned_data, feed_config)
+        self.assertTrue(ok)
+        
+        # Valid entries should have quarantined "data" and "analysis", keeping only "tapestry"
+        remaining_patterns = [e["pattern"] for e in poisoned_data["entries"]]
+        self.assertIn(r"\btapestry\b", remaining_patterns)
+        self.assertNotIn(r"\bdata\b", remaining_patterns)
+        self.assertNotIn(r"\banalysis\b", remaining_patterns)
+
+
+class TestGenreProfiles(unittest.TestCase):
+    def test_creative_and_legal_profiles(self):
+        from antislop.core.config import AntislopConfig, PROFILE_PRESETS
+        
+        self.assertIn("creative-essay", PROFILE_PRESETS)
+        self.assertIn("legal-brief", PROFILE_PRESETS)
+        self.assertIn("narrative-nonfiction", PROFILE_PRESETS)
+        
+        cfg_creative = AntislopConfig.from_dict({"profile": "creative-essay"})
+        self.assertEqual(cfg_creative.stylometrics.min_burstiness, 9.0)
+        self.assertFalse(cfg_creative.wikipedia.check_trailing_participles)
+        
+        cfg_legal = AntislopConfig.from_dict({"profile": "legal-brief"})
+        self.assertEqual(cfg_legal.stylometrics.min_burstiness, 3.0)
+        self.assertFalse(cfg_legal.wikipedia.check_vague_attributions)
+
+
+class TestWorldEnglishesAndContextGuard(unittest.TestCase):
+    def test_regional_dialect_preservation(self):
+        from antislop.layers.context_guard import ContextGuard
+        guard = ContextGuard()
+        
+        # South Asian English idiom
+        sa_text = "Please do the needful and revert back to our team once verified."
+        sa_detected = guard.detect_world_englishes(sa_text)
+        self.assertTrue(len(sa_detected) >= 2)
+        phrases = [d["phrase"].lower() for d in sa_detected]
+        self.assertIn("do the needful", phrases)
+        self.assertIn("revert back", phrases)
+        
+        # West African English idiom
+        wa_text = "We will co-operate together and extend our compliments of the season."
+        wa_detected = guard.detect_world_englishes(wa_text)
+        self.assertTrue(len(wa_detected) >= 2)
+        wa_phrases = [d["phrase"].lower() for d in wa_detected]
+        self.assertIn("co-operate together", wa_phrases)
+        self.assertIn("compliments of the season", wa_phrases)
+        
+        # Literal archaeology exemption
+        archaeo_text = "The team will delve into the cave to collect sediment samples."
+        match_idx = archaeo_text.index("delve")
+        self.assertTrue(guard.is_exempt(archaeo_text, (match_idx, match_idx + 5)))
+
+
 if __name__ == "__main__":
     unittest.main()

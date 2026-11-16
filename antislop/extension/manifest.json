@@ -1,0 +1,27 @@
+{
+  "manifest_version": 3,
+  "name": "AntiSlop — Writing Quality & Slop Linter",
+  "version": "1.1.0",
+  "description": "Real-time AI writing quality audits, sentence cadence checks, and de-slopping inside Overleaf, Google Docs, and web editors.",
+  "permissions": ["activeTab", "storage"],
+  "host_permissions": [
+    "http://localhost:8000/*",
+    "http://127.0.0.1:8000/*",
+    "https://www.overleaf.com/*",
+    "https://docs.google.com/*"
+  ],
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.overleaf.com/*",
+        "https://docs.google.com/document/*",
+        "http://localhost:8501/*"
+      ],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ],
+  "action": {
+    "default_title": "AntiSlop Inspector"
+  }
+}
