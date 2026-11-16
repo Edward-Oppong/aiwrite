@@ -25,9 +25,19 @@ def main() -> int:
     parser.add_argument("--scan", help="Scan an entire directory recursively for repository-level health")
     parser.add_argument("--badge", help="Generate a Shields.io compatible JSON badge endpoint (e.g. --badge antislop-badge.json)")
     parser.add_argument("--export-vale", help="Export AntiSlop rules as a native Vale style package (.vale/styles/AntiSlop)")
+    parser.add_argument("--export-vscode", action="store_true", help="Generate .vscode/settings.json and tasks for real-time editor diagnostics")
     parser.add_argument("--update", action="store_true", help="Sync latest community rulesets and AI slop patterns from remote feeds")
+    parser.add_argument("--serve", action="store_true", help="Start the headless REST API microservice (FastAPI + OpenAPI docs)")
+    parser.add_argument("--port", type=int, default=8000, help="Port for REST API server (default: 8000)")
+    parser.add_argument("--host", default="0.0.0.0", help="Host interface for REST API server (default: 0.0.0.0)")
 
     args = parser.parse_args()
+
+    # Handle Headless REST API server
+    if args.serve or (args.input == "serve"):
+        from antislop.server import start_server
+        start_server(host=args.host, port=args.port)
+        return 0
 
     # Handle Vale style export
     if args.export_vale:
@@ -36,6 +46,14 @@ def main() -> int:
         out_dir = exporter.export(args.export_vale)
         print(f"\n✓ Exported native Vale style package to: {out_dir}")
         print(f"✓ Created sample .vale.ini at: {Path(args.export_vale) / '.vale.ini'}\n")
+        return 0
+
+    # Handle VS Code configuration export
+    if args.export_vscode:
+        from antislop.adapters.vscode_generator import generate_vscode_config
+        target = generate_vscode_config(".")
+        print(f"\n✓ Generated VS Code / Cursor workspace configurations in: {target}")
+        print(f"✓ Configured tasks: 'AntiSlop: Scan Current File' & 'AntiSlop: Auto-Fix Current File'\n")
         return 0
 
     # Load configuration

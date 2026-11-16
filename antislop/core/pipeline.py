@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from typing import List, Optional
 
+from antislop.adapters.latex_adapter import mask_latex_and_typst
 from antislop.adapters.text_adapter import mask_markdown_code_spans
 from antislop.core.config import AntislopConfig
 from antislop.core.types import Diagnostic, DiagnosticSeverity, SlopReport
@@ -66,8 +67,9 @@ class AntislopPipeline:
         # Target text for analysis: analyze cleaned text to avoid double-penalizing stripped artifacts
         target_text = sanitized_text if auto_sanitize else text
 
-        # Mask code blocks and inline backticks so code snippets are not penalized as prose slop
+        # Mask code blocks, inline backticks, and LaTeX/Typst math so non-prose is not penalized as slop
         prose_text = mask_markdown_code_spans(target_text)
+        prose_text = mask_latex_and_typst(prose_text)
 
         # Layer 1A: Lexical Cliches
         lexical_diags = self.lexical_layer.scan(prose_text)

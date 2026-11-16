@@ -134,7 +134,50 @@ with st.sidebar:
             st.success(f"Sync complete. {len(pipeline.lexical_layer.rules)} active rules loaded.")
 
     st.markdown("---")
-    st.caption("AntiSlop v0.1.0 — Zero-LLM. Offline-first.")
+    st.subheader("🎯 Custom Team Rules")
+    with st.expander("Add Custom Banned Phrase", expanded=False):
+        custom_rule_file = Path(__file__).resolve().parent / "antislop" / "rulesets" / "custom_team_rules.json"
+        
+        custom_entries = []
+        if custom_rule_file.exists():
+            try:
+                cdata = json.loads(custom_rule_file.read_text(encoding="utf-8"))
+                custom_entries = cdata.get("entries", [])
+            except Exception:
+                custom_entries = []
+
+        new_term = st.text_input("Banned Word or Phrase", placeholder="e.g. synergistic")
+        new_suggestion = st.text_input("Suggested Replacement", placeholder="e.g. collaborative")
+        new_sev = st.selectbox("Severity", ["LOW", "MEDIUM", "HIGH", "CRITICAL"], index=1)
+        new_note = st.text_input("Reason / Note", placeholder="e.g. Team banned jargon")
+
+        if st.button("Save Custom Rule", use_container_width=True):
+            if new_term.strip():
+                clean_term = new_term.strip()
+                custom_entries.append({
+                    "id": f"custom_{len(custom_entries)+1:03d}",
+                    "pattern": f"(?i)\\b{re.escape(clean_term)}\\b",
+                    "suggestion": new_suggestion.strip() or "Remove or rephrase",
+                    "severity": new_sev,
+                    "category": "team_custom",
+                    "note": new_note.strip() or "Custom team rule"
+                })
+                custom_rule_file.write_text(
+                    json.dumps({"version": "1.0", "name": "custom_team_rules", "entries": custom_entries}, indent=2),
+                    encoding="utf-8"
+                )
+                pipeline.lexical_layer.rules = pipeline.lexical_layer._load_rules()
+                st.success(f"Saved custom rule for '{clean_term}'!")
+                st.rerun()
+
+        if custom_entries:
+            st.caption(f"Active custom rules ({len(custom_entries)}):")
+            for ce in custom_entries[-4:]:
+                pat = ce['pattern'].replace('(?i)\\b', '').replace('\\b', '')
+                st.caption(f"• `{pat}` → *{ce['suggestion']}* ({ce['severity']})")
+
+    st.markdown("---")
+    st.caption("AntiSlop v1.0.0 — Zero-LLM. Offline-first.")
 
 
 # ─────────────────────────── Build Config ─────────────────────────────────────
@@ -188,9 +231,9 @@ converted_md = ""
 
 with tab_upload:
     uploaded = st.file_uploader(
-        "Drop a file here (PDF, DOCX, TXT, MD)",
-        type=["pdf", "docx", "doc", "txt", "md"],
-        help="PDF and DOCX files are automatically converted to Markdown before analysis.",
+        "Drop a file here (PDF, DOCX, TXT, MD, LaTeX, Typst)",
+        type=["pdf", "docx", "doc", "txt", "md", "tex", "typ"],
+        help="PDF, DOCX, LaTeX (.tex), and Typst (.typ) files are automatically converted/masked before analysis.",
     )
 
     if uploaded:
@@ -289,6 +332,30 @@ if raw_text.strip():
         with rc3:
             plain_status = "✓ Compliant" if m.flesch_kincaid_grade <= 12.0 else "⚠ Heavy Bloat"
             st.metric("📜 Plain Language Act Status", plain_status, help="Evaluated against Federal Plain Writing Guidelines")
+
+        # ── Sentence Rhythm & Cadence Visualizer ─────────────────────────────
+        from antislop.adapters.cadence_analyzer import analyze_sentence_cadence
+        cadence = analyze_sentence_cadence(raw_text)
+
+        if len(cadence.sentence_lengths) >= 3:
+            with st.expander(f"🌊 Sentence Rhythm & Cadence Histogram · {cadence.variance_rating}", expanded=False):
+                st.markdown(
+                    f"**Cadence Rating:** `{cadence.variance_rating}`  ·  "
+                    f"**Avg Length:** `{cadence.mean_length:.1f} words`  ·  "
+                    f"**StdDev:** `{cadence.std_dev:.1f}`"
+                )
+                if cadence.robotic_zones:
+                    zones_str = ", ".join(f"Sentences {start+1}–{end+1}" for start, end in cadence.robotic_zones)
+                    st.warning(f"⚠️ **Robotic Zones Detected:** {zones_str} (consecutive sentences with nearly identical word counts). Consider varying sentence lengths.")
+                else:
+                    st.success("✅ **Natural Cadence:** No monotonic sentence clusters detected. Prose has good rhythmic variance.")
+
+                import pandas as pd
+                df_cadence = pd.DataFrame(
+                    {"Word Count": cadence.sentence_lengths},
+                    index=[f"S{i+1}" for i in range(len(cadence.sentence_lengths))]
+                )
+                st.bar_chart(df_cadence)
 
         # ── Diagnostics ───────────────────────────────────────────────────────
 

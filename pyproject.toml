@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "antislop"
-version = "0.1.0"
-description = "Unified Multimodal Anti-Slop Framework: Detecting AI cliches, Wikipedia tells, and Unicode artifacts."
+version = "1.0.0"
+description = "Deterministic AI-Text Quality Framework, Cadence Inspector, and Compliance Standard"
 readme = "README.md"
 authors = [{ name = "AntiSlop Contributors" }]
 license = { text = "MIT" }

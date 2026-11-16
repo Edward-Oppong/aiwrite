@@ -417,5 +417,116 @@ class TestFeedsRegistryAndBadge(unittest.TestCase):
         self.assertGreaterEqual(len(doc.paragraphs), 4)
 
 
+class TestLatexAndTypstAdapter(unittest.TestCase):
+    def test_latex_equation_and_citation_masking(self):
+        from antislop.adapters.latex_adapter import mask_latex_and_typst
+        raw_tex = (
+            "We analyze the data using the following model:\n"
+            "\\begin{equation}\n"
+            "E = mc^2 + \\int_0^\\infty f(x) dx\n"
+            "\\end{equation}\n"
+            "As demonstrated in \\cite{smith2024}, this formulation is valid."
+        )
+        masked = mask_latex_and_typst(raw_tex)
+        # Equations and citations should be replaced by spaces
+        self.assertNotIn("E = mc^2", masked)
+        self.assertNotIn("\\cite{smith2024}", masked)
+        # Prose words must be preserved
+        self.assertIn("analyze", masked)
+        self.assertIn("demonstrated", masked)
+        # Character length preserved
+        self.assertEqual(len(masked), len(raw_tex))
+
+    def test_pipeline_latex_integration(self):
+        pipeline = AntislopPipeline()
+        tex_text = (
+            "The authors present a new framework for evaluation.\n"
+            "\\[ \\nabla \\times \\mathbf{B} = \\mu_0 \\mathbf{J} \\]\n"
+            "The experimental results match the predicted values."
+        )
+        report = pipeline.analyze(tex_text)
+        self.assertEqual(report.status, "PASSED")
+        self.assertLess(report.metrics.total_words, 25)
+
+
+class TestCadenceAnalyzer(unittest.TestCase):
+    def test_robotic_monotony_detection(self):
+        from antislop.adapters.cadence_analyzer import analyze_sentence_cadence
+        # 5 consecutive sentences with exactly 10 words each
+        monotone = (
+            "The quick brown fox jumps over the lazy dog now. "
+            "The bright red car drives down the quiet street today. "
+            "The small black cat sleeps on the warm soft bed. "
+            "The tall green tree stands in the large open park. "
+            "The young smart boy reads from the heavy blue book."
+        )
+        res = analyze_sentence_cadence(monotone)
+        self.assertGreaterEqual(len(res.robotic_zones), 1)
+        self.assertEqual(res.variance_rating, "Robotic Monotony (Machine-like)")
+        self.assertLess(res.std_dev, 2.0)
+
+    def test_natural_dynamic_cadence(self):
+        from antislop.adapters.cadence_analyzer import analyze_sentence_cadence
+        dynamic = (
+            "We stopped immediately. "
+            "The entire multi-stage experimental apparatus had completely malfunctioned during the third high-temperature compression cycle yesterday afternoon, causing catastrophic structural failure across all internal pressure chambers and valves. "
+            "Nobody was injured. "
+            "However, the subsequent investigation took four months to complete."
+        )
+        res = analyze_sentence_cadence(dynamic)
+        self.assertEqual(len(res.robotic_zones), 0)
+        self.assertGreater(res.std_dev, 6.0)
+        self.assertEqual(res.variance_rating, "Dynamic Rhythm (Human-like)")
+
+
+class TestFastAPIServer(unittest.TestCase):
+    def test_server_endpoints(self):
+        from fastapi.testclient import TestClient
+        from antislop.server import app
+
+        client = TestClient(app)
+        
+        # Health check
+        r_health = client.get("/health")
+        self.assertEqual(r_health.status_code, 200)
+        self.assertEqual(r_health.json()["status"], "ok")
+
+        # Analyze endpoint
+        r_analyze = client.post("/api/v1/analyze", json={
+            "text": "The engineers examine the system logs carefully.",
+            "profile": "balanced"
+        })
+        self.assertEqual(r_analyze.status_code, 200)
+        self.assertEqual(r_analyze.json()["status"], "PASSED")
+
+        # Remediate endpoint
+        r_rem = client.post("/api/v1/remediate", json={
+            "text": "In today's fast-paced digital world, the team shipped code.",
+            "deep_fix": True
+        })
+        self.assertEqual(r_rem.status_code, 200)
+        self.assertNotIn("In today's fast-paced", r_rem.json()["remediated_text"])
+
+        # Badge endpoint
+        r_badge = client.get("/api/v1/badge?score=95")
+        self.assertEqual(r_badge.status_code, 200)
+        self.assertEqual(r_badge.json()["color"], "brightgreen")
+
+
+class TestVSCodeGenerator(unittest.TestCase):
+    def test_generate_vscode_config(self):
+        import shutil
+        import tempfile
+        from antislop.adapters.vscode_generator import generate_vscode_config
+
+        tmp_dir = tempfile.mkdtemp()
+        try:
+            out_path = generate_vscode_config(tmp_dir)
+            self.assertTrue((out_path / "settings.json").exists())
+            self.assertTrue((out_path / "tasks.json").exists())
+        finally:
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+
+
 if __name__ == "__main__":
     unittest.main()

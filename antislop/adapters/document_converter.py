@@ -21,6 +21,10 @@ def convert_to_markdown(file_bytes: bytes, filename: str) -> Tuple[str, str]:
         return file_bytes.decode("utf-8", errors="replace"), "Markdown"
     elif suffix == ".txt":
         return file_bytes.decode("utf-8", errors="replace"), "Plain Text"
+    elif suffix in (".tex", ".latex"):
+        return file_bytes.decode("utf-8", errors="replace"), "LaTeX"
+    elif suffix == ".typ":
+        return file_bytes.decode("utf-8", errors="replace"), "Typst"
     else:
         # Best-effort UTF-8 decode for other text formats
         return file_bytes.decode("utf-8", errors="replace"), f"Unknown ({suffix})"

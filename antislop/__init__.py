@@ -9,7 +9,7 @@ from antislop.core.types import Diagnostic, DiagnosticSeverity, MetricResult, Sl
 from antislop.core.updater import RuleUpdater
 from antislop.layers.deterministic_fixer import DeterministicFixer
 
-__version__ = "0.2.0"
+__version__ = "1.0.0"
 __all__ = [
     "AntislopConfig",
     "AntislopPipeline",
