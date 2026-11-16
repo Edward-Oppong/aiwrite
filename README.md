@@ -107,6 +107,78 @@ Open **`http://localhost:8501`** to:
 - Reword text using the **Closed-Loop Paraphraser** (Deterministic or Local Ollama).
 - Sync the latest community rulesets with one click.
 
+---
+
+## 📖 Feature Guide: How to Use AntiSlop
+
+### 1. Document Ingestion & Exporting
+- **Supported File Types:** PDF, Word (`.docx`), Markdown (`.md`), Plain Text (`.txt`), LaTeX (`.tex`), and Typst (`.typ`).
+- **Semantic Preservation:** Headings, markdown tables, LaTeX math formulas (`$...$`), and citations are preserved during conversion.
+- **Exporting Options:** 
+  - **⬇ Download Cleaned Text (.md)**: Exports clean Markdown.
+  - **📄 Download Formatted Word Doc (.docx)**: Produces a styled Word document with proper heading hierarchy.
+  - **📜 Download Editorial Revision Certificate (.md)**: Produces an academic provenance certificate for journal submissions.
+
+### 2. Calibrating Genre Profiles & Thresholds
+Set the appropriate document profile in the sidebar to prevent false positives in specialized fields:
+| Profile | Target Burstiness | Target Entropy | Key Exemptions |
+|---|---|---|---|
+| **`balanced`** | 6.0 | 0.65 | Standard general non-fiction rules |
+| **`academic`** | 4.0 | 0.60 | Exempts formal transitions (*furthermore*, *moreover*) |
+| **`technical-docs`** | 4.5 | 0.58 | Allows procedural lists and repetition |
+| **`journalism`** | 8.0 | 0.70 | Enforces sharp, punchy sentence rhythm |
+| **`creative-essay`** | 9.0 | 0.72 | Allows em-dashes and stylistic participles |
+| **`narrative-nonfiction`** | 7.5 | 0.68 | Balances narrative pacing with lexical variety |
+| **`legal-brief`** | 3.0 | 0.52 | Relaxes burstiness and weasel warnings for legal citations |
+
+- **Burstiness Slider:** Standard deviation of sentence lengths. Low burstiness (< 4.0) indicates monotone AI pacing; high burstiness (> 6.0) indicates dynamic human rhythm.
+- **Shannon Entropy Slider:** Vocabulary diversity. AI prose tends to cluster at low entropy (< 0.60).
+- **Em-Dash Threshold:** Limits excessive em-dash usage (`—`), a common AI crutch.
+
+### 3. Cadence & Sentence Rhythm Visualizer
+- Visualizes every sentence length in chronological sequence as an interactive bar chart.
+- Highlights **AI flatlines** where consecutive sentences hover around 16–22 words with zero rhythmic variation.
+- Helps you identify where to break long compound sentences or add punchy fragments.
+
+### 4. Word Budget, Construct Validity & Stylistic Reliability
+- **Word Budget Pacing:** Set a target word count; AntiSlop tracks your progress with real-time word deltas and actionable trimming or expansion advice.
+- **Construct Validity (Information Density Index):** Measures the proportion of content words (nouns, verbs, adjectives) versus grammatical glue. Low density (< 40%) flags hollow, filler-ridden writing.
+- **Stylistic Reliability (Split-Half Section Consistency):** Analyzes vocabulary diversity and sentence-length stability between document halves to ensure your tone doesn't drift.
+
+### 5. Deterministic Deep Fix (Instant Mechanical Cleanup)
+- Runs in **< 10ms**, 100% offline at $0 cost.
+- **What it fixes:**
+  - Strips opening throat-clearing sentences (*"In today's fast-paced digital world..."*).
+  - Prunes trailing present-participle flourishes (*", highlighting a critical milestone..."*).
+  - Normalizes cliché conclusion headers (*"In conclusion, it is clear that..."*).
+  - Collapses false dichotomies (*"It's not just about X; it's about Y"* → *"It is about Y"*).
+- Review all mechanical edits in the **⚡ Before / After Diff** view before saving.
+
+### 6. Closed-Loop Paraphraser & Reworder
+Rewrite text without the risk of adding new AI slop:
+- **Rewording Engines:**
+  - **⚡ Deterministic Synonym Reworder:** Instant dictionary lookup, 100% private, $0 token cost.
+  - **🦙 Local Ollama:** Fully private local neural rewriting via `localhost:11434` (e.g. `llama3.2`, `mistral`).
+  - **🔑 API Gateway:** External cloud LLMs (OpenAI, Gemini).
+- **Pacing Strategies:** Choose **Balanced**, **Condense** (trims fluff by 15–25%), or **Expand**.
+- **Factual Preservation Guard:** Verifies numbers, percentages, p-values, dates, and citations before delivering output. Any dropped or altered data triggers an immediate warning banner.
+
+### 7. Academic Provenance & Revision Certificate
+- Generates cryptographic SHA-256 digests of your original draft and revised manuscript.
+- Adheres to **Elsevier, Springer Nature, and COPE** guidelines on ethical AI-assisted language polishing.
+- Verifies that all underlying scientific findings and data remain the authentic work of the author.
+
+### 8. Browser Extension (Overleaf & Google Docs)
+- Audit manuscripts directly inside **Overleaf (LaTeX)** and **Google Docs**.
+- **Install:** Load unpacked extension from `antislop/extension/` in `chrome://extensions/` and run `python -m uvicorn antislop.server:app --port 8000`.
+- **Hotkey:** Highlight any paragraph and press **`Ctrl+Shift+S`** to scan in real time.
+
+### 9. Custom Team Rules & Safe Feed Updates
+- **Custom Rules:** Add proprietary team jargon or banned competitor mentions in the sidebar.
+- **Safe Daily Sync:** Pull the latest community clichés with built-in **Core Vocabulary Quarantine** to prevent upstream supply-chain poisoning.
+
+---
+
 ### 2. Git Pre-Commit Hook
 Block AI slop or leaked prompt tokens from being committed to your repository.
 

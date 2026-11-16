@@ -245,7 +245,7 @@ st.markdown(
     "Upload a **PDF / DOCX / TXT / MD** or paste text directly below."
 )
 
-tab_upload, tab_type = st.tabs(["📂 Upload Document", "✏️ Paste / Type Text"])
+tab_upload, tab_type, tab_guide = st.tabs(["📂 Upload Document", "✏️ Paste / Type Text", "📖 Feature Guide & User Manual"])
 
 raw_text = ""
 source_format = "Plain Text"
@@ -291,6 +291,145 @@ with tab_type:
     if pasted.strip():
         raw_text = pasted
         source_format = "Typed / Pasted"
+
+# ── Tab 3: Feature Guide & Documentation ────────────────────────────────────
+
+with tab_guide:
+    st.markdown("### 📚 AntiSlop Feature Guide & User Manual")
+    st.markdown(
+        "Welcome to AntiSlop! This interactive manual explains how each diagnostic layer, "
+        "remediation tool, and cadence analyzer works, and how to integrate them into your writing workflows."
+    )
+
+    with st.expander("🚀 1. Quick Start: 3-Step Workflow", expanded=True):
+        st.markdown("""
+1. **Input Your Text:** Upload a **PDF, DOCX, TXT, MD, LaTeX (.tex)** file or paste text directly in the *Paste / Type Text* tab.
+2. **Review Diagnostics:** Click **▶ Analyze** to view your overall Quality Score, Cadence Variance, Lexical Clichés, and Wikipedia WP:AISIGNS tells.
+3. **De-Slop & Export:**
+   - Use **⚡ Deep Fix** for instantaneous mechanical edits (opening throat-clearing, trailing participles).
+   - Use the **✨ Closed-Loop Paraphraser** to reword complex sentences with verified zero residual slop.
+   - Download the clean output as formatted **Word (.docx)**, **Markdown (.md)**, or an **Academic Provenance Certificate**.
+""")
+
+    with st.expander("🎭 2. Genre Profiles & Tuning Thresholds", expanded=False):
+        st.markdown("""
+#### Selecting the Right Genre Profile
+LLMs generate monotone sentence structures and repetitive clichés regardless of genre. AntiSlop provides 7 genre presets in the sidebar:
+- **`balanced` (Default):** General non-fiction, blog posts, and articles (`min_burstiness=6.0`, `min_entropy=0.65`).
+- **`academic`:** Research papers and dissertations (`min_burstiness=4.0`). Relaxes penalties on formal transitions like *furthermore* and *moreover*.
+- **`technical-docs`:** API manuals and specifications (`min_burstiness=4.5`). Allows repetitive naming and numbered lists without penalty.
+- **`journalism`:** News and editorial reporting (`min_burstiness=8.0`). Enforces punchy, diverse sentence lengths.
+- **`creative-essay`:** Literary and narrative essays (`min_burstiness=9.0`). Disarms trailing participle penalties and allows stylistic em-dashes.
+- **`narrative-nonfiction`:** Long-form journalism and memoirs (`min_burstiness=7.5`).
+- **`legal-brief`:** Contracts and legal pleadings (`min_burstiness=3.0`). Exempts statutory jargon and citation formulas.
+
+#### How to Play with Thresholds in the Sidebar
+- **Min Burstiness (Sentence Length StdDev):**
+  - **What it is:** Measures standard deviation of sentence lengths.
+  - **Rule of thumb:** Human writing naturally varies between short punchy sentences (4–8 words) and complex compound thoughts (25–35 words), yielding burstiness > 6.0. AI writing clusters uniformly around 16–22 words (burstiness < 4.0).
+  - *Raise this slider* if you want more dramatic rhythmic pacing; *lower it* if your document has uniform technical requirements.
+- **Min Lexical Shannon Entropy:**
+  - **What it is:** Measures vocabulary diversity and unpredictability.
+  - **Rule of thumb:** Typical human prose scores 0.65–0.78. Repetitive AI outputs score < 0.60.
+- **Max Em-Dashes per 1,000 words:**
+  - AI models frequently rely on em-dashes (`—`) to create synthetic drama. Set to `1.5` for standard writing, or raise to `4.0–6.0` for creative prose.
+""")
+
+    with st.expander("🎼 3. Sentence Cadence & Rhythm Visualizer", expanded=False):
+        st.markdown("""
+The **Cadence & Sentence Flow Inspector** plots sentence lengths in chronological order:
+- **Green Bars (10–25 words):** Standard readability zone.
+- **Blue Bars (< 10 words):** Punchy, emphatic sentences.
+- **Red / Yellow Bars (> 30 words):** Extended complex thoughts.
+- **Warning: AI Monotone Cadence:** If 4 or more consecutive sentences have almost identical lengths (e.g. 18, 19, 18, 20 words), the engine flags a pacing warning. Human prose breathes with rhythmic variation.
+""")
+
+    with st.expander("📐 4. Word Budget, Construct Validity & Reliability", expanded=False):
+        st.markdown("""
+Located in the sidebar, these metrics keep your document focused and substantive:
+- **Target Word Budget:** Enter your journal or assignment word limit (e.g., 2,500 words). AntiSlop calculates real-time delta and pacing status (Under Budget, On Track, or Over Budget).
+- **Construct Validity (Information Density Index):**
+  - Measures the percentage of **content words** (nouns, verbs, adjectives) versus function words (filler prepositions and conjunctions).
+  - High density (> 50%) indicates dense, informative prose. Low density (< 40%) flags filler-heavy writing.
+- **Stylistic Reliability (Split-Half Section Consistency):**
+  - Splits your text into halves and calculates correlation between vocabulary diversity and sentence length across sections.
+  - A high score (> 80%) ensures your introduction, body, and conclusion maintain a consistent, cohesive voice.
+""")
+
+    with st.expander("⚡ 5. Deterministic Deep Fix: Instant Mechanical Cleanup", expanded=False):
+        st.markdown("""
+#### What happens when you apply Deep Fix?
+Deep Fix is a **100% deterministic, zero-AI, zero-latency ($0 cost)** mechanical repair engine:
+1. **Throat-Clearing Stripper:** Removes preamble fluff (*"In today's fast-paced digital world..."*, *"It is important to remember that..."*).
+2. **Trailing Participle Pruner:** Trims synthetic summary clauses at the end of sentences (*", highlighting a critical milestone for humanity."*).
+3. **Conclusion Normalizer:** Cleans redundant conclusion markers (*"In summary, it's clear that..."*).
+4. **False Dichotomy Collapser:** Rewrites synthetic contrasts (*"It's not just about speed; it's about accuracy"* → *"It is about accuracy"*).
+
+#### Reviewing the Changes
+- Navigate to the **⚡ Before / After Diff** tab to inspect an exact side-by-side colorized diff showing what was removed, inserted, or condensed.
+- Download the cleaned text with one click via **⬇ Download Cleaned Text (.md)** or **📄 Download Formatted Word Doc (.docx)**.
+""")
+
+    with st.expander("✨ 6. Closed-Loop Paraphraser & Reworder", expanded=False):
+        st.markdown("""
+The Closed-Loop Paraphraser rephrases slop while guaranteeing that the new text does not introduce new AI artifacts:
+
+#### 1. Rewording Engines
+- **⚡ Deterministic Synonym Reword (Instant, $0, Offline):**
+  - Replaces overused clichés with clean synonyms using a deterministic lookup table (e.g., *delve into* → *examine*, *testament to* → *evidence of*, *rich tapestry* → *complex variety*).
+  - Zero hallucination risk, works completely offline.
+- **🦙 Local Ollama (Private, Free, localhost:11434):**
+  - Uses your locally installed Ollama instance (e.g., `llama3.2`, `mistral`, `qwen2.5`).
+  - Text never leaves your computer; fully private.
+- **🔑 API Gateway (OpenAI / Gemini / Custom):**
+  - Connects to OpenAI-compatible endpoints or Google Gemini using your API key.
+
+#### 2. Length & Pacing Strategies
+- **Balanced:** Preserves original length while improving sentence cadence.
+- **Condense:** Aggressively trims wordiness, reducing fluff by 15–25% to fit strict word limits.
+- **Expand:** Elaborates on key concepts with descriptive detail.
+
+#### 3. Closed-Loop Verification Guarantee
+Whenever candidate text is generated, AntiSlop **automatically re-analyzes it** through Layers 0, 1, and 2. If the score does not improve, it applies fallback sanitization before delivering the result.
+
+#### 4. Strict Factual Preservation Guard
+AntiSlop scans both the original and rewritten text for **numbers, percentages, p-values, dates, and citations**. If a rewrite accidentally drops or alters factual data (e.g., changing *95.4%* to *high*), AntiSlop raises a visible warning banner so you never publish corrupted data.
+""")
+
+    with st.expander("📜 7. Academic Provenance & Revision Certificate", expanded=False):
+        st.markdown("""
+#### Why do we need a Certificate?
+Probabilistic "AI Detectors" (Turnitin, GPTZero) produce high false-positive rates on formal academic writing and non-native English. Submitting text that was secretly rewritten can trigger academic integrity accusations.
+
+AntiSlop takes the opposite approach: **Radical Transparency**.
+- Generates a cryptographically hashed **Editorial Revision Certificate (.md)**.
+- Records SHA-256 digests of the original draft and final revision.
+- Verifies that all data, citations, and quantitative findings were preserved intact.
+- Pre-formats an integrity disclosure adhering to **Elsevier, Springer Nature, and COPE** ethical guidelines on AI-assisted linguistic polishing.
+- Download the certificate via **📜 Download Editorial Revision Certificate (.md)** and submit it alongside your manuscript.
+""")
+
+    with st.expander("🌐 8. Browser Extension (Overleaf & Google Docs)", expanded=False):
+        st.markdown("""
+Audit documents directly inside your writing environment without switching tabs!
+- **Supported Platforms:** Overleaf (LaTeX) and Google Docs.
+- **Installation:**
+  1. Open `chrome://extensions/` (or `edge://extensions/`) and enable **Developer Mode**.
+  2. Click **Load Unpacked** and select `C:\\Users\\user\\Desktop\\aiwrite\\antislop\\extension`.
+  3. Start the local AntiSlop microservice in your terminal:
+     ```bash
+     python -m uvicorn antislop.server:app --port 8000
+     ```
+  4. Open Overleaf or Google Docs. A floating `🛡️ AntiSlop` badge will appear.
+- **Hotkey:** Select any paragraph and press **`Ctrl+Shift+S`** to lint in real time!
+""")
+
+    with st.expander("🛡️ 9. Custom Team Rules & Safe Feed Updates", expanded=False):
+        st.markdown("""
+- **Custom Team Rules:** In the sidebar under **🎯 Custom Team Rules**, you can add internal company or team prohibited phrases with custom replacement suggestions.
+- **Safe Daily Feed Sync:** Click **🔄 Sync Multi-Layer Feeds** to fetch the latest community cliché dictionaries.
+- **Supply-Chain Quarantine:** AntiSlop's built-in **Core Vocabulary Quarantine** blocks community feeds from accidentally or maliciously banning essential words like *data*, *research*, *analysis*, or *patients*.
+""")
 
 # ─────────────────────────── Analysis Trigger ────────────────────────────────
 
