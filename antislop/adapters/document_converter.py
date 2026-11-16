@@ -52,11 +52,21 @@ def _docx_to_markdown(file_bytes: bytes) -> str:
     """
     Convert DOCX bytes to Markdown using mammoth.
     Preserves headings, bold/italic, lists, and tables.
+    Suppresses raw inline Base64 data URIs so embedded images/crests
+    do not inject millions of characters of binary gibberish into prose.
     """
     try:
         import mammoth
 
-        result = mammoth.convert_to_markdown(io.BytesIO(file_bytes))
+        def _clean_image(image):
+            # Replace embedded image with a clean Markdown placeholder, avoiding Base64 dumps
+            alt = image.alt_text or "image"
+            return [mammoth.html.element("p", {}, [mammoth.html.text(f"<!-- Image: {alt} -->")])]
+
+        result = mammoth.convert_to_markdown(
+            io.BytesIO(file_bytes),
+            convert_image=_clean_image,
+        )
         md = result.value
 
         if result.messages:

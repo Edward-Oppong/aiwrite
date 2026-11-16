@@ -143,6 +143,18 @@ class TestContextGuardAndProfiles(unittest.TestCase):
         cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
         self.assertEqual(len(cliches), 0)
 
+    def test_image_base64_masking(self):
+        # Base64 image dumps from DOCX/PDF should not inflate word count or skew readability
+        dirty_doc = (
+            "This is a clear summary of our findings.\n\n"
+            "![crest](data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAZgAAAHqCAIAAAAc2s8/IAADMOKlEQVR4nOy9eXhUx5X3f6ru2puE2o02kEBI7GAZMAhsjME2trGN7RjHjpO8yTiLs73JeCa/yWQmM5kk78zZjJvEk/mTeLJ5onHiWPHOwbbyBVMyNaw2BctIIHWpqVwb3ev3x8lGiF1317U6kW6nydpHGytvvce3frWqVOnzkGEEMgWr7zy3he//POSWLWrmhhYZF9/APq45+9+Uf/+mTWroizdiULCwulMclSMgsLi4LHEjIlC4uCxxlyCwulGscSMgsLi4LHEjIlC4uCxxlyCwulGscSssSoOqh9mIEDNFVSfy0qsLm+mJCUmfFBlb5strxuqdw2gHJ9O)\n\n"
+            "The system works smoothly and produces clean reports."
+        )
+        report = self.pipeline.analyze(dirty_doc)
+        # Should not count the base64 string as hundreds of words
+        self.assertLess(report.metrics.total_words, 25)
+        self.assertGreater(report.metrics.flesch_reading_ease, 40.0)
+
     def test_academic_profile_presets(self):
         cfg = AntislopConfig.from_dict({"profile": "academic"})
         self.assertEqual(cfg.stylometrics.min_burstiness, 4.0)
@@ -233,79 +245,6 @@ class TestDiffRenderer(unittest.TestCase):
         diff_html = render_diff(orig, fixed)
         self.assertIn("<del", diff_html)
         self.assertIn("fast-paced", diff_html)
-
-
-class TestRuleUpdater(unittest.TestCase):
-    def test_updater_graceful_offline_fallback(self):
-        from antislop.core.updater import RuleUpdater
-        updater = RuleUpdater()
-        # Test with a fake/unreachable feed URL
-        fake_feeds = {"test_fake_feed": "https://invalid-nonexistent-domain-12345.com/rules.json"}
-        logs = updater.force_update(feeds=fake_feeds, timeout=1.0)
-        self.assertEqual(len(logs), 1)
-        self.assertTrue("Offline or unreachable" in logs[0] or "skipped" in logs[0])
-        # Verify it updated the timestamp
-        self.assertIsNotNone(updater.get_last_updated())
-
-
-class TestClosedLoopParaphraser(unittest.TestCase):
-    def test_deterministic_reword_and_verification(self):
-        from antislop.layers.paraphraser import ClosedLoopParaphraser
-        paraphraser = ClosedLoopParaphraser()
-        dirty = "The engineers delve into the system logs. It is a testament to our team's cutting-edge work."
-        res = paraphraser.reword_deterministic(dirty)
-        self.assertNotIn("delve into", res.rewritten_text)
-        self.assertIn("examine", res.rewritten_text)
-        self.assertNotIn("testament to", res.rewritten_text)
-        self.assertIn("evidence of", res.rewritten_text)
-        self.assertNotIn("cutting-edge", res.rewritten_text)
-        self.assertIn("modern", res.rewritten_text)
-        self.assertGreaterEqual(res.verification_report.score, res.original_report.score)
-        self.assertGreaterEqual(res.score_delta, 0.0)
-
-
-class TestContextGuardAndProfiles(unittest.TestCase):
-    def setUp(self):
-        self.pipeline = AntislopPipeline()
-
-    def test_literal_delve_exempted(self):
-        # Physical digging: should NOT be flagged
-        literal_text = "The archaeologists had to delve into the cave to uncover artifacts."
-        report = self.pipeline.analyze(literal_text)
-        lexical_cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
-        self.assertNotIn("delve into", lexical_cliches)
-
-    def test_abstract_delve_flagged(self):
-        # Abstract metaphor: SHOULD be flagged
-        abstract_text = "Let us delve into this topic to understand SaaS marketing."
-        report = self.pipeline.analyze(abstract_text)
-        lexical_cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
-        self.assertIn("delve into", lexical_cliches)
-
-    def test_legal_testament_exempted(self):
-        # Legal phrasing: should NOT be flagged
-        legal_text = "This document represents his last will and testament signed in 1985."
-        report = self.pipeline.analyze(legal_text)
-        cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
-        self.assertNotIn("testament", " ".join(cliches))
-
-    def test_markdown_code_spans_masked(self):
-        # Code backtick quoting: should NOT be flagged as prose slop
-        doc_text = "We ensure developers never use `delve into` or `a rich tapestry` in production."
-        report = self.pipeline.analyze(doc_text)
-        cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
-        self.assertEqual(len(cliches), 0)
-
-    def test_academic_profile_presets(self):
-        cfg = AntislopConfig.from_dict({"profile": "academic"})
-        self.assertEqual(cfg.stylometrics.min_burstiness, 4.0)
-        self.assertEqual(cfg.lexical.max_em_dashes_per_1000_words, 3.0)
-
-    def test_chinese_llm_cliches(self):
-        text = "值得注意的是，这项技术是一把双刃剑。"
-        report = self.pipeline.analyze(text)
-        matches = [d.match_text for d in report.diagnostics]
-        self.assertTrue(any("双刃剑" in m or "值得注意" in m for m in matches))
 
 
 class TestAccreditationAndCompliance(unittest.TestCase):
@@ -456,6 +395,26 @@ class TestFeedsRegistryAndBadge(unittest.TestCase):
         finally:
             if tmp_path.exists():
                 tmp_path.unlink()
+
+    def test_markdown_to_docx_bytes(self):
+        from antislop.adapters.docx_exporter import markdown_to_docx_bytes
+        sample_md = (
+            "# Research Overview\n\n"
+            "This is a **bold claim** and an *italic note*.\n\n"
+            "- First finding\n"
+            "- Second finding\n\n"
+            "1. Step one\n"
+            "2. Step two\n\n"
+            "> A notable quote here.\n"
+        )
+        docx_bytes = markdown_to_docx_bytes(sample_md, title="Test Report")
+        self.assertIsInstance(docx_bytes, bytes)
+        self.assertGreater(len(docx_bytes), 1000)
+        # Verify it can be loaded back by python-docx
+        import docx
+        import io
+        doc = docx.Document(io.BytesIO(docx_bytes))
+        self.assertGreaterEqual(len(doc.paragraphs), 4)
 
 
 if __name__ == "__main__":

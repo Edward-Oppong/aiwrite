@@ -438,12 +438,25 @@ if raw_text.strip():
                                 unsafe_allow_html=True,
                             )
                             st.text_area("Clean Rewritten Text", value=res.rewritten_text, height=200)
-                            st.download_button(
-                                "⬇ Download Verified Prose",
-                                data=res.rewritten_text.encode("utf-8"),
-                                file_name="antislop_verified_prose.txt",
-                                mime="text/plain",
-                            )
+                            col_dl1, col_dl2 = st.columns(2)
+                            with col_dl1:
+                                st.download_button(
+                                    "⬇ Download as Markdown (.md)",
+                                    data=res.rewritten_text.encode("utf-8"),
+                                    file_name="verified_document.md",
+                                    mime="text/markdown",
+                                    use_container_width=True,
+                                )
+                            with col_dl2:
+                                from antislop.adapters.docx_exporter import markdown_to_docx_bytes
+                                docx_bytes = markdown_to_docx_bytes(res.rewritten_text, title="Verified Clean Document")
+                                st.download_button(
+                                    "⬇ Download as Word (.docx)",
+                                    data=docx_bytes,
+                                    file_name="verified_document.docx",
+                                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                                    use_container_width=True,
+                                )
                     except Exception as e:
                         st.error(f"Paraphrase failed: {e}")
 
@@ -451,14 +464,27 @@ if raw_text.strip():
 
         if show_rem and report.remediated_text and report.remediated_text != raw_text:
             st.markdown("---")
-            with st.expander("🧹 Auto-Sanitized Output (Unicode & Delimiter Fixes Applied)", expanded=False):
+            with st.expander("🧹 Auto-Sanitized Output (Unicode, Delimiters & Deep Fixes Applied)", expanded=False):
                 st.text_area("Remediated Text", value=report.remediated_text, height=250)
-                st.download_button(
-                    "⬇ Download cleaned text",
-                    data=(report.remediated_text or "").encode("utf-8"),
-                    file_name="antislop_cleaned.txt",
-                    mime="text/plain",
-                )
+                col_rem1, col_rem2 = st.columns(2)
+                with col_rem1:
+                    st.download_button(
+                        "⬇ Download as Text (.txt)",
+                        data=(report.remediated_text or "").encode("utf-8"),
+                        file_name="antislop_cleaned.txt",
+                        mime="text/plain",
+                        use_container_width=True,
+                    )
+                with col_rem2:
+                    from antislop.adapters.docx_exporter import markdown_to_docx_bytes
+                    rem_docx = markdown_to_docx_bytes(report.remediated_text or "", title="AntiSlop Remediated Document")
+                    st.download_button(
+                        "⬇ Download as Word (.docx)",
+                        data=rem_docx,
+                        file_name="antislop_cleaned.docx",
+                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        use_container_width=True,
+                    )
 
         # ── JSON & SARIF Compliance Export ───────────────────────────────────
 

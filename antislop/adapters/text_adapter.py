@@ -5,11 +5,12 @@ import re
 
 def mask_markdown_code_spans(text: str) -> str:
     """
-    Masks code blocks (```...```) and inline code spans (`...`) in Markdown
+    Masks code blocks (```...```), inline code (`...`), and image data URIs
     by replacing them with blank whitespace while strictly preserving character offsets.
     
     This ensures documentation quoting AI words (e.g. 'We block `delve`')
-    is not falsely penalized, while maintaining exact span offsets for diagnostics.
+    and documents with embedded diagrams/images are not falsely penalized,
+    while maintaining exact span offsets for diagnostics.
     """
     # 1. Mask fenced code blocks: ```...```
     def _mask_fenced(match: re.Match) -> str:
@@ -23,5 +24,10 @@ def mask_markdown_code_spans(text: str) -> str:
 
     # 2. Mask inline code: `...`
     masked = re.sub(r"`[^`\n]+`", lambda m: " " * len(m.group(0)), masked)
+
+    # 3. Mask Markdown images and Base64 URIs: ![...](...) or <img ...>
+    masked = re.sub(r"!\[.*?\]\([^\)]+\)", lambda m: " " * len(m.group(0)), masked)
+    masked = re.sub(r"<img\b[^>]*>", lambda m: " " * len(m.group(0)), masked)
+    masked = re.sub(r"data:image\/[a-zA-Z0-9.+_-]+;base64,[A-Za-z0-9+/=\s]+", lambda m: " " * len(m.group(0)), masked)
 
     return masked
