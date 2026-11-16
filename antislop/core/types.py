@@ -48,6 +48,8 @@ class MetricResult:
     flesch_kincaid_grade: float = 0.0# Grade level equivalent (e.g. 8.0 = 8th grade)
     total_words: int = 0
     total_sentences: int = 0
+    content_density_pct: float = 0.0 # Construct validity: Content words / total words * 100
+    reliability_score: float = 100.0 # Intra-document stylistic consistency (0-100)
 
     def to_dict(self) -> Dict[str, Any]:
         return {
@@ -58,6 +60,8 @@ class MetricResult:
             "em_dash_rate": round(self.em_dash_rate, 2),
             "flesch_reading_ease": round(self.flesch_reading_ease, 1),
             "flesch_kincaid_grade": round(self.flesch_kincaid_grade, 1),
+            "content_density_pct": round(self.content_density_pct, 1),
+            "reliability_score": round(self.reliability_score, 1),
             "total_words": self.total_words,
             "total_sentences": self.total_sentences,
         }

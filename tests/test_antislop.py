@@ -575,5 +575,36 @@ class TestFactualPreservationGuard(unittest.TestCase):
         self.assertEqual(len(warnings), 0)
 
 
+class TestValidityReliabilityAndBudget(unittest.TestCase):
+    def test_word_budget_tracking(self):
+        from antislop.layers.validity_reliability import evaluate_validity_and_reliability
+        sample = "The researchers examined the genomic sequence of the organism thoroughly."
+        rep = evaluate_validity_and_reliability(sample, target_words=10)
+        self.assertEqual(rep.total_words, 10)
+        self.assertIn("Within Target Budget", rep.budget_status)
+
+        rep_over = evaluate_validity_and_reliability(sample, target_words=5)
+        self.assertIn("Over Budget", rep_over.budget_status)
+        self.assertGreater(rep_over.budget_delta_words, 0)
+
+    def test_content_density_and_validity(self):
+        from antislop.layers.validity_reliability import evaluate_validity_and_reliability
+        # Dense scientific prose
+        dense_sample = "CRISPR-Cas9 endonuclease catalyzes double-stranded genomic cleavages at targeted protospacer adjacent motifs."
+        rep = evaluate_validity_and_reliability(dense_sample)
+        self.assertGreaterEqual(rep.content_density_pct, 50.0)
+        self.assertEqual(rep.validity_rating, "High Informational Density (Substantive)")
+
+    def test_paraphraser_condense_strategy(self):
+        from antislop.layers.paraphraser import ClosedLoopParaphraser
+        paraphraser = ClosedLoopParaphraser()
+        verbose = "The engineers examine the system logs in order to identify bugs prior to release."
+        res = paraphraser.reword_deterministic(verbose, length_strategy="condense")
+        self.assertIn(" to identify bugs", res.rewritten_text)
+        self.assertIn("before release", res.rewritten_text)
+        self.assertNotIn("in order to", res.rewritten_text)
+        self.assertNotIn("prior to", res.rewritten_text)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -5,9 +5,11 @@ import re
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Tuple
 
-from antislop.core.pipeline import AntislopPipeline
+if TYPE_CHECKING:
+    from antislop.core.pipeline import AntislopPipeline
+
 from antislop.core.types import SlopReport
 
 
@@ -120,9 +122,12 @@ class ClosedLoopParaphraser:
     """
 
     def __init__(self, pipeline: Optional[AntislopPipeline] = None):
-        self.pipeline = pipeline or AntislopPipeline()
+        if pipeline is None:
+            from antislop.core.pipeline import AntislopPipeline
+            pipeline = AntislopPipeline()
+        self.pipeline = pipeline
 
-    def reword_deterministic(self, text: str) -> ParaphraseResult:
+    def reword_deterministic(self, text: str, length_strategy: str = "balanced") -> ParaphraseResult:
         """
         Tier 1: Fast, offline, zero-AI cliché rewording using dictionary substitutions
         combined with the deterministic fixer.
@@ -140,6 +145,18 @@ class ClosedLoopParaphraser:
 
         # 3. Apply structural cleanup (throat-clearing, trailing participles)
         final_text, _ = self.pipeline.fixer.fix(rewritten)
+
+        # If condense strategy, also strip redundant connectors
+        if length_strategy == "condense":
+            redundant_patterns = [
+                (r"\b(?:in order to|with a view to)\b", "to"),
+                (r"\b(?:prior to|in advance of)\b", "before"),
+                (r"\b(?:subsequent to)\b", "after"),
+                (r"\b(?:at this point in time)\b", "now"),
+                (r"\b(?:due to the fact that)\b", "because"),
+            ]
+            for p, r in redundant_patterns:
+                final_text = re.sub(p, r, final_text, flags=re.IGNORECASE)
 
         # 4. CLOSED-LOOP VERIFICATION: Re-run through pipeline
         verification_report = self.pipeline.analyze(final_text, auto_sanitize=True, deep_fix=True)
@@ -161,6 +178,7 @@ class ClosedLoopParaphraser:
         text: str,
         model: str = "llama3.2:latest",
         endpoint: str = "http://localhost:11434",
+        length_strategy: str = "balanced",
         timeout: float = 30.0,
     ) -> ParaphraseResult:
         """
@@ -172,11 +190,17 @@ class ClosedLoopParaphraser:
 
         orig_report = self.pipeline.analyze(text, auto_sanitize=True)
 
+        system_prompt = SYSTEM_PROMPT_HUMANIZER
+        if length_strategy == "condense":
+            system_prompt += "\n8. WORD BUDGET: Be extremely concise. Compress length by ~20% by cutting redundant filler while retaining every single factual number, entity, and citation."
+        elif length_strategy == "expand":
+            system_prompt += "\n8. WORD BUDGET: Elaborate with clear, substantive, multi-sentence explanations. Do not use filler or slop."
+
         prompt = f"Please rewrite this text to remove all AI cliches, increase sentence variety, and make it read like natural human prose:\n\n{text}"
         payload = {
             "model": model,
             "prompt": prompt,
-            "system": SYSTEM_PROMPT_HUMANIZER,
+            "system": system_prompt,
             "stream": False,
             "options": {"temperature": 0.7, "top_p": 0.9},
         }
@@ -219,6 +243,7 @@ class ClosedLoopParaphraser:
         api_key: str,
         base_url: str = "https://api.openai.com/v1",
         model: str = "gpt-4o-mini",
+        length_strategy: str = "balanced",
         timeout: float = 30.0,
     ) -> ParaphraseResult:
         """
@@ -230,10 +255,16 @@ class ClosedLoopParaphraser:
 
         orig_report = self.pipeline.analyze(text, auto_sanitize=True)
 
+        system_prompt = SYSTEM_PROMPT_HUMANIZER
+        if length_strategy == "condense":
+            system_prompt += "\n8. WORD BUDGET: Be extremely concise. Compress length by ~20% by cutting redundant filler while retaining every single factual number, entity, and citation."
+        elif length_strategy == "expand":
+            system_prompt += "\n8. WORD BUDGET: Elaborate with clear, substantive, multi-sentence explanations. Do not use filler or slop."
+
         payload = {
             "model": model,
             "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT_HUMANIZER},
+                {"role": "system", "content": system_prompt},
                 {"role": "user", "content": f"Rewrite this text to be clear, natural, and free of AI cliches:\n\n{text}"},
             ],
             "temperature": 0.7,

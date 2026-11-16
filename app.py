@@ -118,6 +118,17 @@ with st.sidebar:
     max_em    = st.slider("Max em-dashes per 1k words", 0.0, 10.0, 1.5, 0.5)
 
     st.markdown("---")
+    st.subheader("📏 Word Budget & Target")
+    target_words_input = st.number_input(
+        "Target Word Limit (0 = unconstrained)",
+        min_value=0,
+        max_value=100000,
+        value=0,
+        step=100,
+        help="Tracks your target assignment length (e.g. 1,500 words) and advises on trimming or expansion.",
+    )
+
+    st.markdown("---")
     auto_fix = st.toggle("Auto-sanitize Unicode on upload", value=True)
     deep_fix = st.toggle("🔧 Deep Fix (strip throat-clearing & participles)", value=False)
     show_md  = st.toggle("Show Markdown preview of converted file", value=True)
@@ -345,6 +356,37 @@ if raw_text.strip():
             plain_status = "✓ Compliant" if m.flesch_kincaid_grade <= 12.0 else "⚠ Heavy Bloat"
             st.metric("📜 Plain Language Act Status", plain_status, help="Evaluated against Federal Plain Writing Guidelines")
 
+        # ── Word Budget, Construct Validity & Stylistic Reliability ─────────
+        from antislop.layers.validity_reliability import evaluate_validity_and_reliability
+        val_rep = evaluate_validity_and_reliability(
+            raw_text,
+            target_words=int(target_words_input) if target_words_input > 0 else None
+        )
+
+        vr1, vr2, vr3 = st.columns(3)
+        with vr1:
+            st.metric(
+                "🎯 Word Budget Tracking",
+                f"{val_rep.total_words:,} words",
+                delta=f"{val_rep.budget_delta_pct:+.1f}%" if val_rep.target_words else None,
+                help=val_rep.suggested_budget_action
+            )
+            st.caption(f"{val_rep.budget_status}")
+        with vr2:
+            st.metric(
+                "🧬 Construct Validity",
+                f"{val_rep.content_density_pct:.1f}%",
+                help="Information Density Ratio (Content words / total words). Higher means substantive prose; lower means filler padding."
+            )
+            st.caption(f"{val_rep.validity_rating}")
+        with vr3:
+            st.metric(
+                "⚖️ Stylistic Reliability",
+                f"{val_rep.reliability_score:.1f}%",
+                help="Intra-document cadence & density consistency across sections. Low score flags erratic patchwork authorship."
+            )
+            st.caption(f"{val_rep.reliability_rating}")
+
         # ── Sentence Rhythm & Cadence Visualizer ─────────────────────────────
         from antislop.adapters.cadence_analyzer import analyze_sentence_cadence
         cadence = analyze_sentence_cadence(raw_text)
@@ -485,6 +527,21 @@ if raw_text.strip():
                 api_base = st.text_input("Base URL", value="https://api.openai.com/v1")
                 api_model = st.text_input("Model Name", value="gpt-4o-mini")
 
+            length_choice = st.radio(
+                "Word Budget Strategy",
+                [
+                    "Balanced (Maintain ~100% length)",
+                    "Condense (~80% length to fit tight limits)",
+                    "Expand (Substantive elaboration)",
+                ],
+            )
+            strat_map = {
+                "Balanced (Maintain ~100% length)": "balanced",
+                "Condense (~80% length to fit tight limits)": "condense",
+                "Expand (Substantive elaboration)": "expand",
+            }
+            selected_strat = strat_map[length_choice]
+
             btn_paraphrase = st.button("🚀 Paraphrase & Verify Output", type="primary", use_container_width=True)
 
         with para_col2:
@@ -495,14 +552,20 @@ if raw_text.strip():
                     try:
                         res = None
                         if "Deterministic" in para_mode:
-                            res = paraphraser.reword_deterministic(raw_text)
+                            res = paraphraser.reword_deterministic(raw_text, length_strategy=selected_strat)
                         elif "Local Ollama" in para_mode:
-                            res = paraphraser.paraphrase_ollama(raw_text, model=ollama_model)
+                            res = paraphraser.paraphrase_ollama(raw_text, model=ollama_model, length_strategy=selected_strat)
                         else:
                             if not api_key:
                                 st.error("Please provide an API key.")
                             else:
-                                res = paraphraser.paraphrase_openai_compatible(raw_text, api_key=api_key, base_url=api_base, model=api_model)
+                                res = paraphraser.paraphrase_openai_compatible(
+                                    raw_text,
+                                    api_key=api_key,
+                                    base_url=api_base,
+                                    model=api_model,
+                                    length_strategy=selected_strat,
+                                )
 
                         if res:
                             delta_sign = "+" if res.score_delta >= 0 else ""

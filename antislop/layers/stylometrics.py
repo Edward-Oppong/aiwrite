@@ -97,6 +97,10 @@ class StylometricsEngine:
         flesch_kincaid_grade = (0.39 * words_per_sentence) + (11.8 * syllables_per_word) - 15.59
         flesch_kincaid_grade = max(0.0, flesch_kincaid_grade)
 
+        # 7. Construct Validity & Stylistic Reliability
+        from antislop.layers.validity_reliability import evaluate_validity_and_reliability
+        val_rel = evaluate_validity_and_reliability(text)
+
         metrics = MetricResult(
             burstiness=burstiness,
             lexical_entropy=normalized_entropy,
@@ -105,6 +109,8 @@ class StylometricsEngine:
             em_dash_rate=em_dash_rate,
             flesch_reading_ease=flesch_reading_ease,
             flesch_kincaid_grade=flesch_kincaid_grade,
+            content_density_pct=val_rel.content_density_pct,
+            reliability_score=val_rel.reliability_score,
             total_words=total_words,
             total_sentences=total_sentences,
         )
