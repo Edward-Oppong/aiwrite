@@ -528,5 +528,22 @@ class TestVSCodeGenerator(unittest.TestCase):
             shutil.rmtree(tmp_dir, ignore_errors=True)
 
 
+class TestFactualPreservationGuard(unittest.TestCase):
+    def test_missing_number_detection(self):
+        from antislop.layers.paraphraser import check_factual_preservation
+        orig = "The cohort tested 1,540 patients and recorded a 95.4% survival rate."
+        rewritten = "The cohort tested patients and recorded high survival rates."
+        warnings = check_factual_preservation(orig, rewritten)
+        self.assertTrue(len(warnings) > 0)
+        self.assertTrue(any("1,540" in w or "95.4%" in w for w in warnings))
+
+    def test_preserved_numbers_pass_clean(self):
+        from antislop.layers.paraphraser import check_factual_preservation
+        orig = "The cohort tested 1,540 patients and recorded a 95.4% survival rate in 2024."
+        rewritten = "In 2024, our researchers examined 1,540 patients, observing a 95.4% survival rate."
+        warnings = check_factual_preservation(orig, rewritten)
+        self.assertEqual(len(warnings), 0)
+
+
 if __name__ == "__main__":
     unittest.main()

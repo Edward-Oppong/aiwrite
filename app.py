@@ -504,6 +504,11 @@ if raw_text.strip():
                                 f'</div>',
                                 unsafe_allow_html=True,
                             )
+                            if res.fact_warnings:
+                                for fw in res.fact_warnings:
+                                    st.warning(f"⚠️ **Factual Integrity Warning:** {fw}")
+                            else:
+                                st.caption("🛡️ **Factual Consistency:** All numerical figures, percentages, and citations are preserved.")
                             st.text_area("Clean Rewritten Text", value=res.rewritten_text, height=200)
                             col_dl1, col_dl2 = st.columns(2)
                             with col_dl1:
@@ -579,3 +584,14 @@ if raw_text.strip():
 
 else:
     st.info("👆 Upload a document or type/paste text in the tabs above, then click **Analyze**.")
+
+st.markdown("---")
+st.markdown(
+    '<div style="text-align:center;font-size:0.78rem;color:#6b7280;padding:1rem 0;line-height:1.4">'
+    '<strong>⚖️ AntiSlop Quality & Ethics Notice:</strong> '
+    'AntiSlop measures mechanical style, informational density, and sentence cadence. '
+    'A low score indicates formulaic, bureaucratic, or low-variety prose—it is <strong>NOT</strong> probabilistic proof of AI authorship '
+    'and must never be used as sole evidence for academic integrity or disciplinary proceedings.'
+    '</div>',
+    unsafe_allow_html=True,
+)

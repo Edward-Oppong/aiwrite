@@ -56,6 +56,7 @@ class ParaphraseResult:
     verification_report: SlopReport     # The rewritten text run through the AntiSlop pipeline
     mode: str                           # 'deterministic' | 'ollama' | 'openai_compatible'
     latency_ms: float = 0.0
+    fact_warnings: List[str] = field(default_factory=list)
 
     @property
     def score_delta(self) -> float:
@@ -71,8 +72,41 @@ class ParaphraseResult:
             "original_status": self.original_report.status,
             "verified_status": self.verification_report.status,
             "rewritten_text": self.rewritten_text,
+            "fact_warnings": self.fact_warnings,
             "verification_diagnostics": [d.to_dict() for d in self.verification_report.diagnostics],
         }
+
+
+def check_factual_preservation(original_text: str, rewritten_text: str) -> List[str]:
+    """
+    Factual Integrity & Entity Preservation Guard.
+    Compares numbers, percentages, p-values, and citations between original and rewritten text.
+    Warns if the paraphraser altered or erased critical scientific or quantitative facts.
+    """
+    warnings: List[str] = []
+
+    # 1. Check numbers & percentages: e.g. 14.2%, 0.05, 1,540
+    num_pattern = r"\b\d+(?:[\.,]\d+)?%?\b"
+    orig_nums = set(re.findall(num_pattern, original_text))
+    rewr_nums = set(re.findall(num_pattern, rewritten_text))
+    missing_nums = orig_nums - rewr_nums
+    if missing_nums:
+        sample_missing = sorted(list(missing_nums))[:5]
+        warnings.append(
+            f"Quantitative mismatch: {len(missing_nums)} number(s) present in original were omitted or altered in rewrite ({', '.join(sample_missing)})."
+        )
+
+    # 2. Check academic citations: e.g. [1], \cite{...}
+    cite_pattern = r"\\cite\{[^\}]+\}|\[\d+\]|\[[A-Za-z\s]+,\s*\d{4}\]"
+    orig_cites = set(re.findall(cite_pattern, original_text))
+    rewr_cites = set(re.findall(cite_pattern, rewritten_text))
+    missing_cites = orig_cites - rewr_cites
+    if missing_cites:
+        warnings.append(
+            f"Citation omission: {len(missing_cites)} citation(s) missing in rewrite ({', '.join(sorted(list(missing_cites))[:3])})."
+        )
+
+    return warnings
 
 
 class ClosedLoopParaphraser:
@@ -109,6 +143,7 @@ class ClosedLoopParaphraser:
 
         # 4. CLOSED-LOOP VERIFICATION: Re-run through pipeline
         verification_report = self.pipeline.analyze(final_text, auto_sanitize=True, deep_fix=True)
+        fact_warnings = check_factual_preservation(text, final_text)
 
         elapsed = (time.perf_counter() - t0) * 1000.0
         return ParaphraseResult(
@@ -118,6 +153,7 @@ class ClosedLoopParaphraser:
             verification_report=verification_report,
             mode="deterministic",
             latency_ms=elapsed,
+            fact_warnings=fact_warnings,
         )
 
     def paraphrase_ollama(
@@ -163,16 +199,18 @@ class ClosedLoopParaphraser:
             )
 
         # CLOSED-LOOP VERIFICATION: Re-ingest the AI output into our pipeline!
-        verification_report = self.pipeline.analyze(raw_rewritten, auto_sanitize=True, deep_fix=True)
+        final_clean = verification_report.remediated_text or raw_rewritten
+        fact_warnings = check_factual_preservation(text, final_clean)
         elapsed = (time.perf_counter() - t0) * 1000.0
 
         return ParaphraseResult(
             original_text=text,
-            rewritten_text=verification_report.remediated_text or raw_rewritten,
+            rewritten_text=final_clean,
             original_report=orig_report,
             verification_report=verification_report,
             mode=f"ollama ({model})",
             latency_ms=elapsed,
+            fact_warnings=fact_warnings,
         )
 
     def paraphrase_openai_compatible(
@@ -219,14 +257,16 @@ class ClosedLoopParaphraser:
             raise RuntimeError(f"API request failed: {e}")
 
         # CLOSED-LOOP VERIFICATION: Re-ingest the AI output into our pipeline!
-        verification_report = self.pipeline.analyze(raw_rewritten, auto_sanitize=True, deep_fix=True)
+        final_clean = verification_report.remediated_text or raw_rewritten
+        fact_warnings = check_factual_preservation(text, final_clean)
         elapsed = (time.perf_counter() - t0) * 1000.0
 
         return ParaphraseResult(
             original_text=text,
-            rewritten_text=verification_report.remediated_text or raw_rewritten,
+            rewritten_text=final_clean,
             original_report=orig_report,
             verification_report=verification_report,
             mode=f"api ({model})",
             latency_ms=elapsed,
+            fact_warnings=fact_warnings,
         )

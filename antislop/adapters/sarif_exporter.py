@@ -67,7 +67,7 @@ def export_to_sarif(report: SlopReport, file_uri: str = "document.md") -> Dict[s
                 "tool": {
                     "driver": {
                         "name": "AntiSlop",
-                        "version": "0.1.0",
+                        "version": "1.0.0",
                         "informationUri": "https://github.com/antislop/antislop",
                         "rules": list(rules_dict.values()),
                     }
@@ -80,6 +80,7 @@ def export_to_sarif(report: SlopReport, file_uri: str = "document.md") -> Dict[s
                     "fleschKincaidGrade": report.metrics.flesch_kincaid_grade,
                     "burstiness": report.metrics.burstiness,
                     "entropy": report.metrics.lexical_entropy,
+                    "complianceNotice": "AntiSlop measures stylistic hygiene, informational density, and sentence cadence. Not probabilistic proof of AI generation.",
                 },
             }
         ],
