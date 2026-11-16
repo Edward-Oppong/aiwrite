@@ -111,6 +111,50 @@ class TestClosedLoopParaphraser(unittest.TestCase):
         self.assertGreaterEqual(res.score_delta, 0.0)
 
 
+class TestContextGuardAndProfiles(unittest.TestCase):
+    def setUp(self):
+        self.pipeline = AntislopPipeline()
+
+    def test_literal_delve_exempted(self):
+        # Physical digging: should NOT be flagged
+        literal_text = "The archaeologists had to delve into the cave to uncover artifacts."
+        report = self.pipeline.analyze(literal_text)
+        lexical_cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
+        self.assertNotIn("delve into", lexical_cliches)
+
+    def test_abstract_delve_flagged(self):
+        # Abstract metaphor: SHOULD be flagged
+        abstract_text = "Let us delve into this topic to understand SaaS marketing."
+        report = self.pipeline.analyze(abstract_text)
+        lexical_cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
+        self.assertIn("delve into", lexical_cliches)
+
+    def test_legal_testament_exempted(self):
+        # Legal phrasing: should NOT be flagged
+        legal_text = "This document represents his last will and testament signed in 1985."
+        report = self.pipeline.analyze(legal_text)
+        cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
+        self.assertNotIn("testament", " ".join(cliches))
+
+    def test_markdown_code_spans_masked(self):
+        # Code backtick quoting: should NOT be flagged as prose slop
+        doc_text = "We ensure developers never use `delve into` or `a rich tapestry` in production."
+        report = self.pipeline.analyze(doc_text)
+        cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
+        self.assertEqual(len(cliches), 0)
+
+    def test_academic_profile_presets(self):
+        cfg = AntislopConfig.from_dict({"profile": "academic"})
+        self.assertEqual(cfg.stylometrics.min_burstiness, 4.0)
+        self.assertEqual(cfg.lexical.max_em_dashes_per_1000_words, 3.0)
+
+    def test_chinese_llm_cliches(self):
+        text = "值得注意的是，这项技术是一把双刃剑。"
+        report = self.pipeline.analyze(text)
+        matches = [d.match_text for d in report.diagnostics]
+        self.assertTrue(any("双刃剑" in m or "值得注意" in m for m in matches))
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -222,6 +266,50 @@ class TestClosedLoopParaphraser(unittest.TestCase):
         self.assertIn("modern", res.rewritten_text)
         self.assertGreaterEqual(res.verification_report.score, res.original_report.score)
         self.assertGreaterEqual(res.score_delta, 0.0)
+
+
+class TestContextGuardAndProfiles(unittest.TestCase):
+    def setUp(self):
+        self.pipeline = AntislopPipeline()
+
+    def test_literal_delve_exempted(self):
+        # Physical digging: should NOT be flagged
+        literal_text = "The archaeologists had to delve into the cave to uncover artifacts."
+        report = self.pipeline.analyze(literal_text)
+        lexical_cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
+        self.assertNotIn("delve into", lexical_cliches)
+
+    def test_abstract_delve_flagged(self):
+        # Abstract metaphor: SHOULD be flagged
+        abstract_text = "Let us delve into this topic to understand SaaS marketing."
+        report = self.pipeline.analyze(abstract_text)
+        lexical_cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
+        self.assertIn("delve into", lexical_cliches)
+
+    def test_legal_testament_exempted(self):
+        # Legal phrasing: should NOT be flagged
+        legal_text = "This document represents his last will and testament signed in 1985."
+        report = self.pipeline.analyze(legal_text)
+        cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
+        self.assertNotIn("testament", " ".join(cliches))
+
+    def test_markdown_code_spans_masked(self):
+        # Code backtick quoting: should NOT be flagged as prose slop
+        doc_text = "We ensure developers never use `delve into` or `a rich tapestry` in production."
+        report = self.pipeline.analyze(doc_text)
+        cliches = [d.match_text for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
+        self.assertEqual(len(cliches), 0)
+
+    def test_academic_profile_presets(self):
+        cfg = AntislopConfig.from_dict({"profile": "academic"})
+        self.assertEqual(cfg.stylometrics.min_burstiness, 4.0)
+        self.assertEqual(cfg.lexical.max_em_dashes_per_1000_words, 3.0)
+
+    def test_chinese_llm_cliches(self):
+        text = "值得注意的是，这项技术是一把双刃剑。"
+        report = self.pipeline.analyze(text)
+        matches = [d.match_text for d in report.diagnostics]
+        self.assertTrue(any("双刃剑" in m or "值得注意" in m for m in matches))
 
 
 if __name__ == "__main__":

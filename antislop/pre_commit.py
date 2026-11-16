@@ -41,6 +41,7 @@ def run_pre_commit() -> int:
     )
     parser.add_argument("files", nargs="+", help="Files to inspect")
     parser.add_argument("--fix", action="store_true", help="Auto-remediate files in-place before committing")
+    parser.add_argument("--strict", action="store_true", help="Strict mode: block commit on any score < 60 (default: blocks on CRITICAL leaks or score < 40)")
     parser.add_argument("-c", "--config", help="Path to custom antislop.json configuration")
 
     args = parser.parse_args()
@@ -80,22 +81,25 @@ def run_pre_commit() -> int:
         report = pipeline.analyze(content, auto_sanitize=True, deep_fix=args.fix)
         results.append((str(filepath), report.status, report.score, len(report.diagnostics)))
 
-        if report.status == "PASSED":
-            print(f"  {C_GREEN}✓ PASSED{C_RESET} {filepath} {C_DIM}(Score: {report.score:.0f}/100){C_RESET}")
-        elif report.status == "FLAGGED":
-            print(f"  {C_YELLOW}⚠ FLAGGED{C_RESET} {filepath} {C_YELLOW}(Score: {report.score:.0f}/100, {len(report.diagnostics)} issue(s)){C_RESET}")
-            for d in report.diagnostics[:3]:
-                print(f"    {C_DIM}• [{d.severity.value}] {d.rule_id}: {d.message}{C_RESET}")
-            if len(report.diagnostics) > 3:
-                print(f"    {C_DIM}• ...and {len(report.diagnostics) - 3} more issues{C_RESET}")
-        else:  # REJECTED
+        has_critical = any(d.severity.value == "CRITICAL" for d in report.diagnostics)
+        is_blocked = has_critical or (report.status == "REJECTED" if args.strict else report.score < 40.0)
+
+        if is_blocked:
             has_rejections = True
-            print(f"  {C_RED}✖ REJECTED{C_RESET} {filepath} {C_RED}(Score: {report.score:.0f}/100, {len(report.diagnostics)} critical issue(s)){C_RESET}")
+            print(f"  {C_RED}✖ BLOCKED{C_RESET} {filepath} {C_RED}(Score: {report.score:.0f}/100, {len(report.diagnostics)} issue(s)){C_RESET}")
             for d in report.diagnostics:
                 print(f"    {C_RED}• [{d.severity.value}] {d.rule_id}:{C_RESET} {d.message}")
                 if d.match_text:
                     preview = d.match_text.replace("\n", " ")[:60]
                     print(f"      {C_DIM}Found: \"{preview}\"{C_RESET}")
+        elif report.status == "FLAGGED" or (report.status == "REJECTED" and not args.strict):
+            print(f"  {C_YELLOW}⚠ ADVISORY{C_RESET} {filepath} {C_YELLOW}(Score: {report.score:.0f}/100, {len(report.diagnostics)} issue(s) - non-blocking){C_RESET}")
+            for d in report.diagnostics[:3]:
+                print(f"    {C_DIM}• [{d.severity.value}] {d.rule_id}: {d.message}{C_RESET}")
+            if len(report.diagnostics) > 3:
+                print(f"    {C_DIM}• ...and {len(report.diagnostics) - 3} more issues{C_RESET}")
+        else:  # PASSED
+            print(f"  {C_GREEN}✓ PASSED{C_RESET} {filepath} {C_DIM}(Score: {report.score:.0f}/100){C_RESET}")
 
         if args.fix and report.remediated_text and report.remediated_text != content:
             filepath.write_text(report.remediated_text, encoding="utf-8")

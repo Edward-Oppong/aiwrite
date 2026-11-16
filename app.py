@@ -97,6 +97,14 @@ with st.sidebar:
     st.title("⚙️ Settings")
     st.markdown("---")
 
+    st.subheader("🎭 Genre Profile")
+    selected_profile = st.selectbox(
+        "Document Profile",
+        ["balanced", "academic", "technical-docs", "journalism"],
+        index=0,
+        help="Calibrates burstiness, entropy, and ruleset tolerances to prevent false positives in specialized domains.",
+    )
+
     st.subheader("Analysis Layers")
     run_unicode = st.toggle("Layer 0: Unicode Sanitizer", value=True)
     run_lexical = st.toggle("Layer 1A: GPT Cliché Lexicon", value=True)
@@ -133,6 +141,7 @@ with st.sidebar:
 
 @st.cache_resource
 def _get_pipeline(
+    profile: str,
     unicode_on: bool,
     lexical_on: bool,
     wiki_on: bool,
@@ -141,7 +150,7 @@ def _get_pipeline(
     entropy: float,
     em_dashes: float,
 ) -> AntislopPipeline:
-    cfg = AntislopConfig()
+    cfg = AntislopConfig.from_dict({"profile": profile})
     cfg.unicode.strip_zero_width = unicode_on
     cfg.unicode.filter_agent_tokens = unicode_on
     cfg.unicode.fix_fullwidth_punct = unicode_on
@@ -155,6 +164,7 @@ def _get_pipeline(
 
 
 pipeline = _get_pipeline(
+    selected_profile,
     run_unicode, run_lexical, run_wiki, run_stylo,
     min_burst, min_entr, max_em,
 )

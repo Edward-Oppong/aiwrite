@@ -1,0 +1,56 @@
+{
+  "version": "1.0",
+  "name": "chinese_llm_cliches",
+  "description": "Standard clichés and formulaic tells in Chinese-language LLM outputs.",
+  "entries": [
+    {
+      "pattern": "值得注意的是",
+      "severity": "MEDIUM",
+      "category": "throat_clearing",
+      "message": "AI throat-clearing filler '值得注意的是' (It is worth noting that).",
+      "suggestion": "State the observation directly without introductory fluff."
+    },
+    {
+      "pattern": "(?:总的来说|综上所述|总而言之)",
+      "severity": "MEDIUM",
+      "category": "formulaic_conclusion",
+      "message": "Formulaic conclusion opener '总的来说 / 综上所述' (In conclusion / To summarize).",
+      "suggestion": "Conclude naturally or remove transition marker."
+    },
+    {
+      "pattern": "是一把双刃剑",
+      "severity": "HIGH",
+      "category": "cliche_metaphor",
+      "message": "Universal AI cliché metaphor '是一把双刃剑' (Is a double-edged sword).",
+      "suggestion": "Specify concrete trade-offs, benefits, and risks directly."
+    },
+    {
+      "pattern": "扮演着至关重要的角色",
+      "severity": "HIGH",
+      "category": "empty_significance",
+      "message": "Empty impact flourish '扮演着至关重要的角色' (Plays a pivotal role).",
+      "suggestion": "Describe the specific function or contribution."
+    },
+    {
+      "pattern": "在这个日新月异的(?:时代|世界)",
+      "severity": "HIGH",
+      "category": "throat_clearing",
+      "message": "Classic AI opening cliché '在这个日新月异的时代' (In this fast-changing era).",
+      "suggestion": "Delete introductory puffery and begin with the core topic."
+    },
+    {
+      "pattern": "不可否认(?:的是)?",
+      "severity": "MEDIUM",
+      "category": "hedging",
+      "message": "Rhetorical hedge '不可否认' (It is undeniable that).",
+      "suggestion": "State the fact directly."
+    },
+    {
+      "pattern": "不可或缺的一部分",
+      "severity": "MEDIUM",
+      "category": "cliche_phrase",
+      "message": "AI cliché phrase '不可或缺的一部分' (An indispensable part).",
+      "suggestion": "Describe practical necessity or importance with specifics."
+    }
+  ]
+}

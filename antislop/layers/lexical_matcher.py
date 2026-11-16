@@ -7,16 +7,19 @@ from typing import Dict, List, Tuple
 
 from antislop.core.config import LexicalConfig
 from antislop.core.types import Diagnostic, DiagnosticSeverity
+from antislop.layers.context_guard import ContextGuard
 
 
 class LexicalMatcher:
     """
     Layer 1A: Lexical & Phrase-Level Cliché Detection.
     Scans for overused GPT vocabulary, throat-clearing openers, and em-dash overuse.
+    Includes context-aware disambiguation to avoid false positives on literal/legal terms.
     """
 
     def __init__(self, config: LexicalConfig | None = None):
         self.config = config or LexicalConfig()
+        self.context_guard = ContextGuard()
         self.rules = self._load_rules()
 
     def _load_rules(self) -> List[Dict]:
@@ -72,6 +75,10 @@ class LexicalMatcher:
             try:
                 regex = re.compile(pattern, re.IGNORECASE)
                 for match in regex.finditer(text):
+                    # Context Guard check: avoid literal or legal false positives
+                    if self.context_guard.is_exempt(text, match.span()):
+                        continue
+
                     diagnostics.append(
                         Diagnostic(
                             layer="lexical",
@@ -81,7 +88,7 @@ class LexicalMatcher:
                             span=match.span(),
                             match_text=match.group(0),
                             suggestion=suggestion,
-                            metadata={"category": rule.get("category")},
+                            metadata={"category": rule.get("category"), "ruleset": rule.get("ruleset")},
                         )
                     )
             except re.error:

@@ -18,11 +18,23 @@ def main() -> int:
     parser.add_argument("-f", "--file", help="Path to input text or markdown file")
     parser.add_argument("--fix", action="store_true", help="Auto-fix deterministic Unicode, punctuation, and delimiter issues")
     parser.add_argument("--json", action="store_true", help="Output results in JSON format")
-    parser.add_argument("-o", "--output", help="Write cleaned/remediated output to file")
+    parser.add_argument("-o", "--output", help="Write cleaned output or scan report to file")
     parser.add_argument("-c", "--config", help="Path to custom antislop.json configuration")
+    parser.add_argument("--profile", choices=["academic", "technical-docs", "journalism", "balanced"], help="Select genre profile preset")
+    parser.add_argument("--scan", help="Scan an entire directory recursively for repository-level health")
+    parser.add_argument("--export-vale", help="Export AntiSlop rules as a native Vale style package (.vale/styles/AntiSlop)")
     parser.add_argument("--update", action="store_true", help="Sync latest community rulesets and AI slop patterns from remote feeds")
 
     args = parser.parse_args()
+
+    # Handle Vale style export
+    if args.export_vale:
+        from antislop.adapters.vale_exporter import ValeExporter
+        exporter = ValeExporter()
+        out_dir = exporter.export(args.export_vale)
+        print(f"\n✓ Exported native Vale style package to: {out_dir}")
+        print(f"✓ Created sample .vale.ini at: {Path(args.export_vale) / '.vale.ini'}\n")
+        return 0
 
     # Load configuration
     if args.config:
@@ -30,7 +42,23 @@ def main() -> int:
     else:
         config = AntislopConfig()
 
+    if args.profile:
+        config.profile = args.profile
+
     pipeline = AntislopPipeline(config)
+
+    # Handle directory batch scan
+    if args.scan:
+        from antislop.adapters.batch_scanner import BatchScanner
+        scanner = BatchScanner(config)
+        print(f"\nScanning directory: {args.scan} ...")
+        batch_report = scanner.scan_directory(args.scan)
+        print(batch_report.to_markdown())
+
+        if args.output:
+            Path(args.output).write_text(batch_report.to_markdown(), encoding="utf-8")
+            print(f"Report written to {args.output}")
+        return 0 if batch_report.average_score >= 60 else 1
 
     # Handle explicit ruleset update
     if args.update:
