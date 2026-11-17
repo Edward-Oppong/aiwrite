@@ -530,7 +530,8 @@ if raw_text.strip():
     with col_btn:
         run_analysis = st.button("▶ Analyze", type="primary", use_container_width=True)
     with col_words:
-        word_count = len(raw_text.split())
+        # Use standard NLP regex word boundary matching for 100% consistency across all tabs and metrics
+        word_count = len(re.findall(r"\b\w+\b", raw_text))
         char_count = len(raw_text)
         active_label = st.session_state.get("active_source", source_format)
         st.caption(f"📏 {word_count:,} words  ·  {char_count:,} characters  ·  Active Source: **{active_label}**")
