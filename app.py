@@ -833,6 +833,9 @@ if raw_text.strip():
         st.markdown("---")
         st.subheader("🪄 Closed-Loop Paraphraser & Reworder")
         st.caption("Rewrite this text and immediately verify the output through AntiSlop to guarantee zero residual slop.")
+        active_source_label = st.session_state.get("active_source", source_format)
+        active_words = len(re.findall(r"\b\w+\b", raw_text))
+        st.info(f"📥 **Active Input Fed to Paraphraser:** `{active_source_label}` · **{active_words:,} words**")
 
         para_col1, para_col2 = st.columns([1, 2])
         with para_col1:

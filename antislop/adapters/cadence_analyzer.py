@@ -27,6 +27,8 @@ class CadenceResult:
 def analyze_sentence_cadence(text: str, tolerance: int = 2, min_run: int = 3) -> CadenceResult:
     """
     Deconstructs text into sentence-level metrics and identifies robotic zones.
+    Excludes bibliography/reference lists from prose cadence and protects
+    academic abbreviations (et al., Fig., e.g., i.e., author initials).
     
     Parameters:
     -----------
@@ -34,15 +36,32 @@ def analyze_sentence_cadence(text: str, tolerance: int = 2, min_run: int = 3) ->
     tolerance: Maximum word-count variance between consecutive sentences to be considered flat.
     min_run: Minimum number of consecutive flat sentences required to flag a robotic zone.
     """
-    # Robust sentence boundary splitter
-    raw_sentences = [s.strip() for s in re.split(r"(?<=[.!?])\s+", text) if s.strip()]
+    # 1. Exclude bibliography / references section from prose cadence evaluation
+    parts = re.split(r"(?mi)^#*\s*(?:References|Bibliography|Works Cited)\b", text, maxsplit=1)
+    prose_text = parts[0] if parts[0].strip() else text
+
+    # 2. Mask abbreviations so periods do not split sentences
+    t = prose_text
+    t = re.sub(r"\b(et\s+al|Fig|e\.g|i\.e|vs|Dr|Prof|n\.d|Vol|pp|No|approx)\.", r"\1<DOT>", t, flags=re.IGNORECASE)
+    # Mask single-letter author initials: e.g. "Smith, J. D."
+    t = re.sub(r"\b([A-Z])\.", r"\1<DOT>", t)
+    # Mask decimal numbers: e.g. "p < 0.05", "14.2"
+    t = re.sub(r"(\d+)\.(\d+)", r"\1<DOT>\2", t)
+
+    # 3. Split on sentence boundaries
+    raw_sentences = [
+        s.strip().replace("<DOT>", ".")
+        for s in re.split(r"(?<=[.!?])\s+", t)
+        if s.strip()
+    ]
     
     sentences: List[str] = []
     lengths: List[int] = []
 
     for s in raw_sentences:
         words = re.findall(r"\b\w+\b", s)
-        if len(words) >= 2:  # Ignore isolated symbols
+        # Exclude isolated figure labels, table titles, or headings (< 5 words) that aren't complete sentences
+        if len(words) >= 5:
             sentences.append(s)
             lengths.append(len(words))
 
