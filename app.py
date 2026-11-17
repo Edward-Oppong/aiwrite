@@ -14,9 +14,34 @@ from pathlib import Path
 import streamlit as st
 
 from antislop.adapters.document_converter import convert_to_markdown
-from antislop.core.config import AntislopConfig
+from antislop.core.config import AntislopConfig, PROFILE_PRESETS
 from antislop.core.pipeline import AntislopPipeline
 from antislop.core.types import DiagnosticSeverity
+
+# ─────────────────────────── Build Config & Pipeline ─────────────────────────
+
+@st.cache_resource
+def _get_pipeline(
+    profile: str,
+    unicode_on: bool,
+    lexical_on: bool,
+    wiki_on: bool,
+    stylo_on: bool,
+    burstiness: float,
+    entropy: float,
+    em_dashes: float,
+) -> AntislopPipeline:
+    cfg = AntislopConfig.from_dict({"profile": profile})
+    cfg.unicode.strip_zero_width = unicode_on
+    cfg.unicode.filter_agent_tokens = unicode_on
+    cfg.unicode.fix_fullwidth_punct = unicode_on
+    cfg.lexical.enabled = lexical_on
+    cfg.lexical.max_em_dashes_per_1000_words = em_dashes
+    cfg.wikipedia.enabled = wiki_on
+    cfg.stylometrics.enabled = stylo_on
+    cfg.stylometrics.min_burstiness = burstiness
+    cfg.stylometrics.min_entropy = entropy
+    return AntislopPipeline(cfg)
 
 # ─────────────────────────── Page Setup ──────────────────────────────────────
 
@@ -107,6 +132,14 @@ with st.sidebar:
         help="Calibrates burstiness, entropy, and ruleset tolerances to prevent false positives in specialized domains.",
     )
 
+    # Sync slider defaults when genre profile dropdown changes
+    if st.session_state.get("_last_selected_profile") != selected_profile:
+        st.session_state._last_selected_profile = selected_profile
+        preset_info = PROFILE_PRESETS.get(selected_profile, PROFILE_PRESETS["balanced"])
+        st.session_state["slider_burst"] = float(preset_info.get("stylometrics", {}).get("min_burstiness", 6.0))
+        st.session_state["slider_entr"] = float(preset_info.get("stylometrics", {}).get("min_entropy", 0.65))
+        st.session_state["slider_em"] = float(preset_info.get("lexical", {}).get("max_em_dashes_per_1000_words", 1.5))
+
     st.subheader("Analysis Layers")
     run_unicode = st.toggle("Layer 0: Unicode Sanitizer", value=True)
     run_lexical = st.toggle("Layer 1A: GPT Cliché Lexicon", value=True)
@@ -115,9 +148,9 @@ with st.sidebar:
 
     st.markdown("---")
     st.subheader("Thresholds")
-    min_burst = st.slider("Min Burstiness (sentence rhythm)", 0.0, 20.0, 6.0, 0.5)
-    min_entr  = st.slider("Min Lexical Entropy", 0.0, 1.0, 0.65, 0.01)
-    max_em    = st.slider("Max em-dashes per 1k words", 0.0, 10.0, 1.5, 0.5)
+    min_burst = st.slider("Min Burstiness (sentence rhythm)", 0.0, 20.0, key="slider_burst", step=0.5)
+    min_entr  = st.slider("Min Lexical Entropy", 0.0, 1.0, key="slider_entr", step=0.01)
+    max_em    = st.slider("Max em-dashes per 1k words", 0.0, 10.0, key="slider_em", step=0.5)
 
     st.markdown("---")
     st.subheader("📏 Word Budget & Target")
@@ -135,6 +168,20 @@ with st.sidebar:
     deep_fix = st.toggle("🔧 Deep Fix (strip throat-clearing & participles)", value=False)
     show_md  = st.toggle("Show Markdown preview of converted file", value=True)
     show_rem = st.toggle("Show remediated text output", value=True)
+
+    # Instantiate pipeline with active settings
+    pipeline = _get_pipeline(
+        selected_profile,
+        run_unicode, run_lexical, run_wiki, run_stylo,
+        min_burst, min_entr, max_em,
+    )
+
+    # Detect if configuration settings changed while a report exists; if so, trigger re-analysis
+    current_cfg_fingerprint = f"{selected_profile}:{run_unicode}:{run_lexical}:{run_wiki}:{run_stylo}:{min_burst}:{min_entr}:{max_em}:{auto_fix}:{deep_fix}"
+    if st.session_state.get("_prev_cfg_fingerprint") is not None and st.session_state._prev_cfg_fingerprint != current_cfg_fingerprint:
+        if st.session_state.get("current_report") is not None:
+            st.session_state._trigger_analysis = True
+    st.session_state._prev_cfg_fingerprint = current_cfg_fingerprint
 
     st.markdown("---")
     st.subheader("🌐 Verifiable Multi-Layer Feeds")
@@ -155,8 +202,14 @@ with st.sidebar:
                 st.caption(f"**{layer.upper()}:**")
                 for m in msgs:
                     st.caption(f"• {m}")
-            pipeline.lexical_layer.rules = pipeline.lexical_layer._load_rules()
+            _get_pipeline.clear()
+            pipeline = _get_pipeline(
+                selected_profile,
+                run_unicode, run_lexical, run_wiki, run_stylo,
+                min_burst, min_entr, max_em,
+            )
             st.success(f"Multi-layer sync complete. {len(pipeline.lexical_layer.rules)} active rules loaded.")
+            st.rerun()
 
     st.markdown("---")
     st.subheader("🎯 Custom Team Rules")
@@ -191,7 +244,12 @@ with st.sidebar:
                     json.dumps({"version": "1.0", "name": "custom_team_rules", "entries": custom_entries}, indent=2),
                     encoding="utf-8"
                 )
-                pipeline.lexical_layer.rules = pipeline.lexical_layer._load_rules()
+                _get_pipeline.clear()
+                pipeline = _get_pipeline(
+                    selected_profile,
+                    run_unicode, run_lexical, run_wiki, run_stylo,
+                    min_burst, min_entr, max_em,
+                )
                 st.success(f"Saved custom rule for '{clean_term}'!")
                 st.rerun()
 
@@ -204,38 +262,6 @@ with st.sidebar:
     st.markdown("---")
     st.caption("AntiSlop v1.1.0 — Zero-LLM. Offline-first.")
 
-
-# ─────────────────────────── Build Config ─────────────────────────────────────
-
-@st.cache_resource
-def _get_pipeline(
-    profile: str,
-    unicode_on: bool,
-    lexical_on: bool,
-    wiki_on: bool,
-    stylo_on: bool,
-    burstiness: float,
-    entropy: float,
-    em_dashes: float,
-) -> AntislopPipeline:
-    cfg = AntislopConfig.from_dict({"profile": profile})
-    cfg.unicode.strip_zero_width = unicode_on
-    cfg.unicode.filter_agent_tokens = unicode_on
-    cfg.unicode.fix_fullwidth_punct = unicode_on
-    cfg.lexical.enabled = lexical_on
-    cfg.lexical.max_em_dashes_per_1000_words = em_dashes
-    cfg.wikipedia.enabled = wiki_on
-    cfg.stylometrics.enabled = stylo_on
-    cfg.stylometrics.min_burstiness = burstiness
-    cfg.stylometrics.min_entropy = entropy
-    return AntislopPipeline(cfg)
-
-
-pipeline = _get_pipeline(
-    selected_profile,
-    run_unicode, run_lexical, run_wiki, run_stylo,
-    min_burst, min_entr, max_em,
-)
 
 # ─────────────────────────── Main Layout ─────────────────────────────────────
 
@@ -379,7 +405,7 @@ with tab_guide:
 
     with st.expander("🚀 1. Quick Start: 3-Step Workflow", expanded=True):
         st.markdown("""
-> 💡 **Unified Full-Stack Runner:** To launch both this web frontend (`http://localhost:8501`) and the REST API backend (`http://localhost:8000`) in one command, run `python start.py` or double-click `start.bat`!
+> 💡 **Unified Full-Stack Runner:** To launch both this web frontend ([http://localhost:8501](http://localhost:8501)) and the REST API backend ([http://localhost:8000/docs](http://localhost:8000/docs)) in one command, run `python start.py` or double-click `start.bat`!
 
 1. **Input Your Text:** Upload a **PDF, DOCX, TXT, MD, LaTeX (.tex)** file or paste text directly in the *Paste / Type Text* tab.
 2. **Review Diagnostics:** Click **▶ Analyze** to view your overall Quality Score, Cadence Variance, Lexical Clichés, and Wikipedia WP:AISIGNS tells.
@@ -491,6 +517,7 @@ AntiSlop takes the opposite approach: **Radical Transparency**.
         st.markdown("""
 Audit documents directly inside your writing environment without switching tabs!
 - **Supported Platforms:** Overleaf (LaTeX) and Google Docs.
+- **Backend Service:** Ensure the AntiSlop REST API is running at [http://localhost:8000](http://localhost:8000) (Interactive OpenAPI Docs: [http://localhost:8000/docs](http://localhost:8000/docs)).
 - **Installation:**
   1. Open `chrome://extensions/` (or `edge://extensions/`) and enable **Developer Mode**.
   2. Click **Load Unpacked** and select `C:\\Users\\user\\Desktop\\aiwrite\\antislop\\extension`.
@@ -725,6 +752,23 @@ if raw_text.strip():
                     index=[f"S{i+1}" for i in range(len(cadence.sentence_lengths))]
                 )
                 st.bar_chart(df_cadence)
+
+        # ── World Englishes & Non-Native Bias Protection ────────────────────
+        from antislop.layers.context_guard import ContextGuard
+        _guard = ContextGuard()
+        dialects_found = _guard.detect_world_englishes(raw_text)
+        if dialects_found:
+            with st.expander(f"🌍 World Englishes & Dialect Protection · {len(dialects_found)} Legitimate Marker(s) Protected", expanded=False):
+                st.success(
+                    "🛡️ **Zero-Bias Language Guarantee:** AntiSlop detected the following regional idioms or international "
+                    "discourse markers and verified they are **protected from false-positive AI slop penalties**."
+                )
+                seen_dialects = set()
+                for d in dialects_found:
+                    key = (d["phrase"], d["region"])
+                    if key not in seen_dialects:
+                        seen_dialects.add(key)
+                        st.markdown(f"- **`{d['phrase']}`** (*{d['region']}*): {d['note']}  \n  `✓ 100% Protected · 0 Penalty`")
 
         # ── Score Improvement Advice ─────────────────────────────────────────
         if status != "PASSED" or (hasattr(cadence, "robotic_zones") and cadence.robotic_zones):

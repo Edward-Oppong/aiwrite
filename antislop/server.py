@@ -14,10 +14,11 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Query
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 from antislop import __version__
-from antislop.core.config import AntislopConfig
+from antislop.core.config import AntislopConfig, PROFILE_PRESETS
 from antislop.core.pipeline import AntislopPipeline
 from antislop.adapters.sarif_exporter import export_to_sarif
 from antislop.layers.paraphraser import ClosedLoopParaphraser
@@ -30,6 +31,15 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
+# Enable CORS for browser extensions (Overleaf, Google Docs), local web apps & tools
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 # Shared pipeline instance
 _pipeline = AntislopPipeline()
 
@@ -38,7 +48,7 @@ _pipeline = AntislopPipeline()
 
 class AnalyzeRequest(BaseModel):
     text: str = Field(..., description="Text or Markdown content to analyze", min_length=1)
-    profile: Optional[str] = Field("balanced", description="Genre profile: balanced, academic, technical-docs, journalism")
+    profile: Optional[str] = Field("balanced", description="Genre profile: balanced, academic, technical-docs, journalism, creative-essay, narrative-nonfiction, legal-brief")
     deep_fix: bool = Field(False, description="Whether to apply structural deterministic repairs (throat-clearing, participles)")
     output_format: str = Field("json", description="Output schema: 'json' or 'sarif'")
 
@@ -52,6 +62,7 @@ class ParaphraseRequest(BaseModel):
     text: str = Field(..., description="Text to paraphrase and verify", min_length=1)
     engine: str = Field("deterministic", description="Engine: 'deterministic', 'ollama', or 'api'")
     model: Optional[str] = Field("llama3.2:latest", description="Model name for Ollama or API")
+    length_strategy: Optional[str] = Field("balanced", description="Word budget strategy: 'balanced', 'condense', 'expand', 'readability_cadence'")
     api_key: Optional[str] = Field(None, description="API key for cloud gateway")
     base_url: Optional[str] = Field("https://api.openai.com/v1", description="OpenAI-compatible base URL")
 
@@ -67,12 +78,12 @@ class HealthResponse(BaseModel):
 
 @app.get("/health", response_model=HealthResponse)
 def health_check():
-    """Health check endpoint for Kubernetes liveness/readiness probes."""
+    """Health check endpoint for Kubernetes liveness/readiness probes & browser extensions."""
     return HealthResponse(
         status="ok",
         version=__version__,
         active_rules=len(_pipeline.lexical_layer.rules),
-        profiles=["balanced", "academic", "technical-docs", "journalism"],
+        profiles=list(PROFILE_PRESETS.keys()),
     )
 
 
@@ -142,10 +153,11 @@ def paraphrase_text(req: ParaphraseRequest) -> Dict[str, Any]:
     paraphraser = ClosedLoopParaphraser(_pipeline)
 
     try:
+        strategy = req.length_strategy or "balanced"
         if req.engine == "deterministic":
-            res = paraphraser.reword_deterministic(req.text)
+            res = paraphraser.reword_deterministic(req.text, length_strategy=strategy)
         elif req.engine == "ollama":
-            res = paraphraser.paraphrase_ollama(req.text, model=req.model or "llama3.2:latest")
+            res = paraphraser.paraphrase_ollama(req.text, model=req.model or "llama3.2:latest", length_strategy=strategy)
         elif req.engine == "api":
             if not req.api_key:
                 raise HTTPException(status_code=400, detail="api_key required for cloud API gateway")
@@ -154,6 +166,7 @@ def paraphrase_text(req: ParaphraseRequest) -> Dict[str, Any]:
                 api_key=req.api_key,
                 base_url=req.base_url or "https://api.openai.com/v1",
                 model=req.model or "gpt-4o-mini",
+                length_strategy=strategy,
             )
         else:
             raise HTTPException(status_code=400, detail=f"Unknown engine: {req.engine}")
