@@ -269,6 +269,14 @@ class MultiLayerFeedEngine:
                 return False, "Missing 'profiles' object"
             return True, "OK"
 
+        elif schema_type == "genres_v1":
+            if "genres" not in data or not isinstance(data["genres"], dict):
+                return False, "Missing 'genres' dictionary"
+            for gname, items in data["genres"].items():
+                if not isinstance(items, list):
+                    return False, f"Genre '{gname}' must be a list"
+            return True, "OK"
+
         return True, "OK"
 
     def _vale_auto_sync(self) -> str:

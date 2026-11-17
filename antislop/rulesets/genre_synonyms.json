@@ -1,0 +1,644 @@
+{
+  "version": "1.1.0",
+  "name": "genre_synonyms",
+  "description": "Dynamic, genre-calibrated replacement dictionaries preventing casual or creative vocabulary from being injected into academic or technical prose.",
+  "genres": {
+    "academic": [
+      {
+        "pattern": "\\bdelve(?:s|d|ing)?\\s+into\\b",
+        "replacement": "investigate",
+        "note": "Scholarly scientific inquiry"
+      },
+      {
+        "pattern": "(?:a\\s+)?testament\\s+to\\b",
+        "replacement": "corroborating evidence for",
+        "note": "Empirical validation"
+      },
+      {
+        "pattern": "(?:a\\s+)?rich\\s+tapestry\\s+of\\b",
+        "replacement": "heterogeneous spectrum of",
+        "note": "Scientific variety descriptor"
+      },
+      {
+        "pattern": "\\bbeacon\\s+of\\b",
+        "replacement": "exemplar of",
+        "note": "Academic model / standard"
+      },
+      {
+        "pattern": "\\bpivotal\\s+role\\b",
+        "replacement": "determinative role",
+        "note": "Causal / functional significance"
+      },
+      {
+        "pattern": "\\bseamless(?:ly)?\\s+integrat(?:e|ed|ion|ing)\\b",
+        "replacement": "synthesize cohesively",
+        "note": "Methodological integration"
+      },
+      {
+        "pattern": "\\bfoster(?:s|ing|ed)?\\s+collaboration\\b",
+        "replacement": "facilitate collaborative research",
+        "note": "Interdisciplinary scholarship"
+      },
+      {
+        "pattern": "\\bgame-changer\\b",
+        "replacement": "significant scientific advance",
+        "note": "Substantive empirical breakthrough"
+      },
+      {
+        "pattern": "\\bworld-class\\b",
+        "replacement": "rigorously validated",
+        "note": "Peer-reviewed standard"
+      },
+      {
+        "pattern": "\\bcutting-edge\\b",
+        "replacement": "contemporary",
+        "note": "Temporal currency without hype"
+      },
+      {
+        "pattern": "\\bstate-of-the-art\\b",
+        "replacement": "current benchmark",
+        "note": "Methodological standard"
+      },
+      {
+        "pattern": "\\bmove\\s+the\\s+needle\\b",
+        "replacement": "produce statistically significant variance",
+        "note": "Quantitative effect"
+      },
+      {
+        "pattern": "\\blow-hanging\\s+fruit\\b",
+        "replacement": "immediate preliminary objectives",
+        "note": "Research targeting"
+      },
+      {
+        "pattern": "\\bat\\s+the\\s+end\\s+of\\s+the\\s+day\\b",
+        "replacement": "ultimately",
+        "note": "Scholarly synthesis"
+      },
+      {
+        "pattern": "\\bgoing\\s+forward\\b",
+        "replacement": "in subsequent research",
+        "note": "Future empirical work"
+      },
+      {
+        "pattern": "\\btake\\s+(?:it|this|things)\\s+to\\s+the\\s+next\\s+level\\b",
+        "replacement": "advance the methodology",
+        "note": "Scientific extension"
+      },
+      {
+        "pattern": "\\bvalue\\s+proposition\\b",
+        "replacement": "empirical utility",
+        "note": "Scientific value"
+      },
+      {
+        "pattern": "\\bthat\\s+being\\s+said\\b",
+        "replacement": "notwithstanding",
+        "note": "Formal academic qualification"
+      },
+      {
+        "pattern": "\\bwith\\s+that\\s+in\\s+mind\\b",
+        "replacement": "accordingly",
+        "note": "Scholarly transition"
+      },
+      {
+        "pattern": "\\bshed(?:s)?\\s+light\\s+on\\b",
+        "replacement": "clarifies",
+        "note": "Analytical precision"
+      },
+      {
+        "pattern": "\\bunravel(?:s|ed|ing)?\\b",
+        "replacement": "characterize",
+        "note": "Biological / physical characterization"
+      },
+      {
+        "pattern": "\\ba\\s+myriad\\s+of\\b",
+        "replacement": "numerous",
+        "note": "Concise quantifier"
+      },
+      {
+        "pattern": "\\ba\\s+plethora\\s+of\\b",
+        "replacement": "a substantial body of",
+        "note": "Scholarly volume descriptor"
+      },
+      {
+        "pattern": "\\bthe\\s+intricacies\\s+of\\b",
+        "replacement": "the specific mechanisms of",
+        "note": "Mechanistic detail"
+      },
+      {
+        "pattern": "\\bmultifaceted\\s+approach\\b",
+        "replacement": "combinatorial methodology",
+        "note": "Multi-component methodology"
+      },
+      {
+        "pattern": "\\bharnessing\\s+the\\s+power\\s+of\\b",
+        "replacement": "applying the computational capabilities of",
+        "note": "Computational application"
+      },
+      {
+        "pattern": "\\bpoised\\s+to\\b",
+        "replacement": "projected to",
+        "note": "Predictive empirical framing"
+      },
+      {
+        "pattern": "\\bof\\s+paramount\\s+importance\\b",
+        "replacement": "of critical significance",
+        "note": "Scholarly emphasis"
+      },
+      {
+        "pattern": "\\bcomplex\\s+interplay\\b",
+        "replacement": "functional interaction",
+        "note": "Biological / systems interaction"
+      },
+      {
+        "pattern": "game-changing technology",
+        "replacement": "substantive empirical advancement",
+        "note": "Academic tech descriptor"
+      }
+    ],
+    "technical-docs": [
+      {
+        "pattern": "\\bdelve(?:s|d|ing)?\\s+into\\b",
+        "replacement": "inspect",
+        "note": "Code or configuration inspection"
+      },
+      {
+        "pattern": "(?:a\\s+)?testament\\s+to\\b",
+        "replacement": "demonstration of",
+        "note": "Technical proof"
+      },
+      {
+        "pattern": "(?:a\\s+)?rich\\s+tapestry\\s+of\\b",
+        "replacement": "collection of",
+        "note": "Direct collection description"
+      },
+      {
+        "pattern": "\\bbeacon\\s+of\\b",
+        "replacement": "reference standard for",
+        "note": "Spec reference"
+      },
+      {
+        "pattern": "\\bpivotal\\s+role\\b",
+        "replacement": "core component",
+        "note": "Architecture module"
+      },
+      {
+        "pattern": "\\bseamless(?:ly)?\\s+integrat(?:e|ed|ion|ing)\\b",
+        "replacement": "integrate directly",
+        "note": "API integration"
+      },
+      {
+        "pattern": "\\bfoster(?:s|ing|ed)?\\s+collaboration\\b",
+        "replacement": "support team workflows",
+        "note": "Workflow management"
+      },
+      {
+        "pattern": "\\bgame-changer\\b",
+        "replacement": "major feature release",
+        "note": "Changelog terminology"
+      },
+      {
+        "pattern": "\\bworld-class\\b",
+        "replacement": "production-grade",
+        "note": "Stability benchmark"
+      },
+      {
+        "pattern": "\\bcutting-edge\\b",
+        "replacement": "latest",
+        "note": "Version precision"
+      },
+      {
+        "pattern": "\\bstate-of-the-art\\b",
+        "replacement": "reference implementation",
+        "note": "Standard spec"
+      },
+      {
+        "pattern": "\\bmove\\s+the\\s+needle\\b",
+        "replacement": "improve benchmark metrics",
+        "note": "Performance tuning"
+      },
+      {
+        "pattern": "\\blow-hanging\\s+fruit\\b",
+        "replacement": "quick-start tasks",
+        "note": "Onboarding"
+      },
+      {
+        "pattern": "\\bat\\s+the\\s+end\\s+of\\s+the\\s+day\\b",
+        "replacement": "in practice",
+        "note": "Runtime reality"
+      },
+      {
+        "pattern": "\\bgoing\\s+forward\\b",
+        "replacement": "in future releases",
+        "note": "Roadmap"
+      },
+      {
+        "pattern": "\\btake\\s+(?:it|this|things)\\s+to\\s+the\\s+next\\s+level\\b",
+        "replacement": "upgrade functionality",
+        "note": "Feature enhancement"
+      },
+      {
+        "pattern": "\\bvalue\\s+proposition\\b",
+        "replacement": "functional capability",
+        "note": "API capability"
+      },
+      {
+        "pattern": "\\bthat\\s+being\\s+said\\b",
+        "replacement": "however",
+        "note": "Direct transition"
+      },
+      {
+        "pattern": "\\bwith\\s+that\\s+in\\s+mind\\b",
+        "replacement": "note that",
+        "note": "Documentation callout"
+      }
+    ],
+    "journalism": [
+      {
+        "pattern": "\\bdelve(?:s|d|ing)?\\s+into\\b",
+        "replacement": "uncover",
+        "note": "Investigative reporting"
+      },
+      {
+        "pattern": "(?:a\\s+)?testament\\s+to\\b",
+        "replacement": "proof of",
+        "note": "Direct journalistic proof"
+      },
+      {
+        "pattern": "(?:a\\s+)?rich\\s+tapestry\\s+of\\b",
+        "replacement": "wide mix of",
+        "note": "Accessible descriptor"
+      },
+      {
+        "pattern": "\\bbeacon\\s+of\\b",
+        "replacement": "symbol of",
+        "note": "Direct news symbol"
+      },
+      {
+        "pattern": "\\bpivotal\\s+role\\b",
+        "replacement": "central role",
+        "note": "News emphasis"
+      },
+      {
+        "pattern": "\\bseamless(?:ly)?\\s+integrat(?:e|ed|ion|ing)\\b",
+        "replacement": "blend",
+        "note": "Active prose"
+      },
+      {
+        "pattern": "\\bfoster(?:s|ing|ed)?\\s+collaboration\\b",
+        "replacement": "partner",
+        "note": "Concise active verb"
+      },
+      {
+        "pattern": "\\bgame-changer\\b",
+        "replacement": "major shift",
+        "note": "News development"
+      },
+      {
+        "pattern": "\\bworld-class\\b",
+        "replacement": "top-tier",
+        "note": "Clear tiering"
+      },
+      {
+        "pattern": "\\bcutting-edge\\b",
+        "replacement": "novel",
+        "note": "News brevity"
+      },
+      {
+        "pattern": "\\bstate-of-the-art\\b",
+        "replacement": "advanced",
+        "note": "Standard descriptor"
+      },
+      {
+        "pattern": "\\bmove\\s+the\\s+needle\\b",
+        "replacement": "shift the balance",
+        "note": "Political / economic momentum"
+      },
+      {
+        "pattern": "\\blow-hanging\\s+fruit\\b",
+        "replacement": "easy targets",
+        "note": "Direct focus"
+      },
+      {
+        "pattern": "\\bat\\s+the\\s+end\\s+of\\s+the\\s+day\\b",
+        "replacement": "in the end",
+        "note": "Concise summary"
+      },
+      {
+        "pattern": "\\bgoing\\s+forward\\b",
+        "replacement": "from now on",
+        "note": "Temporal transition"
+      },
+      {
+        "pattern": "\\btake\\s+(?:it|this|things)\\s+to\\s+the\\s+next\\s+level\\b",
+        "replacement": "step up",
+        "note": "Vivid action"
+      },
+      {
+        "pattern": "\\bvalue\\s+proposition\\b",
+        "replacement": "core appeal",
+        "note": "Audience impact"
+      },
+      {
+        "pattern": "\\bthat\\s+being\\s+said\\b",
+        "replacement": "still",
+        "note": "Punchy transition"
+      },
+      {
+        "pattern": "\\bwith\\s+that\\s+in\\s+mind\\b",
+        "replacement": "as a result",
+        "note": "Direct causality"
+      }
+    ],
+    "creative-essay": [
+      {
+        "pattern": "\\bdelve(?:s|d|ing)?\\s+into\\b",
+        "replacement": "probe",
+        "note": "Nuanced literary verb"
+      },
+      {
+        "pattern": "(?:a\\s+)?testament\\s+to\\b",
+        "replacement": "quiet witness to",
+        "note": "Evocative reflection"
+      },
+      {
+        "pattern": "(?:a\\s+)?rich\\s+tapestry\\s+of\\b",
+        "replacement": "mosaic of",
+        "note": "Visual metaphor"
+      },
+      {
+        "pattern": "\\bbeacon\\s+of\\b",
+        "replacement": "hearth of",
+        "note": "Warm grounding image"
+      },
+      {
+        "pattern": "\\bpivotal\\s+role\\b",
+        "replacement": "watershed moment",
+        "note": "Narrative arc"
+      },
+      {
+        "pattern": "\\bseamless(?:ly)?\\s+integrat(?:e|ed|ion|ing)\\b",
+        "replacement": "interweave",
+        "note": "Literary weaving"
+      },
+      {
+        "pattern": "\\bfoster(?:s|ing|ed)?\\s+collaboration\\b",
+        "replacement": "draw together",
+        "note": "Human connection"
+      },
+      {
+        "pattern": "\\bgame-changer\\b",
+        "replacement": "sea change",
+        "note": "Literary idiom"
+      },
+      {
+        "pattern": "\\bworld-class\\b",
+        "replacement": "exquisite",
+        "note": "Aesthetic quality"
+      },
+      {
+        "pattern": "\\bcutting-edge\\b",
+        "replacement": "vanguard",
+        "note": "Artistic frontier"
+      },
+      {
+        "pattern": "\\bstate-of-the-art\\b",
+        "replacement": "refined",
+        "note": "Craftsmanship"
+      },
+      {
+        "pattern": "\\bmove\\s+the\\s+needle\\b",
+        "replacement": "leave an imprint",
+        "note": "Subtle permanence"
+      },
+      {
+        "pattern": "\\blow-hanging\\s+fruit\\b",
+        "replacement": "accessible gifts",
+        "note": "Poetic rendering"
+      },
+      {
+        "pattern": "\\bat\\s+the\\s+end\\s+of\\s+the\\s+day\\b",
+        "replacement": "when the dusk settles",
+        "note": "Sensory close"
+      },
+      {
+        "pattern": "\\bgoing\\s+forward\\b",
+        "replacement": "hereafter",
+        "note": "Archaic elegance"
+      },
+      {
+        "pattern": "\\btake\\s+(?:it|this|things)\\s+to\\s+the\\s+next\\s+level\\b",
+        "replacement": "deepen",
+        "note": "Depth over elevation"
+      },
+      {
+        "pattern": "\\bvalue\\s+proposition\\b",
+        "replacement": "intrinsic worth",
+        "note": "Philosophical value"
+      },
+      {
+        "pattern": "\\bthat\\s+being\\s+said\\b",
+        "replacement": "yet",
+        "note": "Poetic turn"
+      },
+      {
+        "pattern": "\\bwith\\s+that\\s+in\\s+mind\\b",
+        "replacement": "so minded",
+        "note": "Reflective transition"
+      }
+    ],
+    "legal-brief": [
+      {
+        "pattern": "\\bdelve(?:s|d|ing)?\\s+into\\b",
+        "replacement": "inquire into",
+        "note": "Formal judicial inquiry"
+      },
+      {
+        "pattern": "(?:a\\s+)?testament\\s+to\\b",
+        "replacement": "evidence establishing",
+        "note": "Evidentiary threshold"
+      },
+      {
+        "pattern": "(?:a\\s+)?rich\\s+tapestry\\s+of\\b",
+        "replacement": "totality of circumstances in",
+        "note": "Legal doctrine"
+      },
+      {
+        "pattern": "\\bbeacon\\s+of\\b",
+        "replacement": "controlling standard for",
+        "note": "Legal precedent"
+      },
+      {
+        "pattern": "\\bpivotal\\s+role\\b",
+        "replacement": "dispositive factor",
+        "note": "Material legal issue"
+      },
+      {
+        "pattern": "\\bseamless(?:ly)?\\s+integrat(?:e|ed|ion|ing)\\b",
+        "replacement": "incorporate by reference",
+        "note": "Drafting formality"
+      },
+      {
+        "pattern": "\\bfoster(?:s|ing|ed)?\\s+collaboration\\b",
+        "replacement": "execute joint stipulations",
+        "note": "Procedural coordination"
+      },
+      {
+        "pattern": "\\bgame-changer\\b",
+        "replacement": "material development",
+        "note": "Legal materiality"
+      },
+      {
+        "pattern": "\\bworld-class\\b",
+        "replacement": "statutorily compliant",
+        "note": "Regulatory standard"
+      },
+      {
+        "pattern": "\\bcutting-edge\\b",
+        "replacement": "emergent",
+        "note": "Novel legal questions"
+      },
+      {
+        "pattern": "\\bstate-of-the-art\\b",
+        "replacement": "prevailing industry standard",
+        "note": "Tort / standard of care"
+      },
+      {
+        "pattern": "\\bmove\\s+the\\s+needle\\b",
+        "replacement": "alter the evidentiary balance",
+        "note": "Burden of proof"
+      },
+      {
+        "pattern": "\\blow-hanging\\s+fruit\\b",
+        "replacement": "threshold claims",
+        "note": "Causes of action"
+      },
+      {
+        "pattern": "\\bat\\s+the\\s+end\\s+of\\s+the\\s+day\\b",
+        "replacement": "consequently",
+        "note": "Logical legal deduction"
+      },
+      {
+        "pattern": "\\bgoing\\s+forward\\b",
+        "replacement": "prospectively",
+        "note": "Temporal legal relief"
+      },
+      {
+        "pattern": "\\btake\\s+(?:it|this|things)\\s+to\\s+the\\s+next\\s+level\\b",
+        "replacement": "supplement the record",
+        "note": "Evidentiary record"
+      },
+      {
+        "pattern": "\\bvalue\\s+proposition\\b",
+        "replacement": "compensable consideration",
+        "note": "Contractual doctrine"
+      },
+      {
+        "pattern": "\\bthat\\s+being\\s+said\\b",
+        "replacement": "nevertheless",
+        "note": "Statutory caveat"
+      },
+      {
+        "pattern": "\\bwith\\s+that\\s+in\\s+mind\\b",
+        "replacement": "wherefore",
+        "note": "Formal pleading transition"
+      }
+    ],
+    "balanced": [
+      {
+        "pattern": "\\bdelve(?:s|d|ing)?\\s+into\\b",
+        "replacement": "examine",
+        "note": "Standard plain English"
+      },
+      {
+        "pattern": "(?:a\\s+)?testament\\s+to\\b",
+        "replacement": "evidence of",
+        "note": "Direct evidence"
+      },
+      {
+        "pattern": "(?:a\\s+)?rich\\s+tapestry\\s+of\\b",
+        "replacement": "wide variety of",
+        "note": "Direct variety descriptor"
+      },
+      {
+        "pattern": "\\bbeacon\\s+of\\b",
+        "replacement": "model of",
+        "note": "Exemplary standard"
+      },
+      {
+        "pattern": "\\bpivotal\\s+role\\b",
+        "replacement": "key role",
+        "note": "Importance"
+      },
+      {
+        "pattern": "\\bseamless(?:ly)?\\s+integrat(?:e|ed|ion|ing)\\b",
+        "replacement": "integrate smoothly",
+        "note": "Integration"
+      },
+      {
+        "pattern": "\\bfoster(?:s|ing|ed)?\\s+collaboration\\b",
+        "replacement": "encourage teamwork",
+        "note": "Cooperation"
+      },
+      {
+        "pattern": "\\bgame-changer\\b",
+        "replacement": "major advance",
+        "note": "Progress"
+      },
+      {
+        "pattern": "\\bworld-class\\b",
+        "replacement": "high-standard",
+        "note": "Quality"
+      },
+      {
+        "pattern": "\\bcutting-edge\\b",
+        "replacement": "modern",
+        "note": "Current"
+      },
+      {
+        "pattern": "\\bstate-of-the-art\\b",
+        "replacement": "advanced",
+        "note": "Advanced standard"
+      },
+      {
+        "pattern": "\\bmove\\s+the\\s+needle\\b",
+        "replacement": "make a measurable impact",
+        "note": "Impact"
+      },
+      {
+        "pattern": "\\blow-hanging\\s+fruit\\b",
+        "replacement": "preliminary goals",
+        "note": "Early objectives"
+      },
+      {
+        "pattern": "\\bat\\s+the\\s+end\\s+of\\s+the\\s+day\\b",
+        "replacement": "ultimately",
+        "note": "Conclusion"
+      },
+      {
+        "pattern": "\\bgoing\\s+forward\\b",
+        "replacement": "in the future",
+        "note": "Future time"
+      },
+      {
+        "pattern": "\\btake\\s+(?:it|this|things)\\s+to\\s+the\\s+next\\s+level\\b",
+        "replacement": "advance",
+        "note": "Progress"
+      },
+      {
+        "pattern": "\\bvalue\\s+proposition\\b",
+        "replacement": "practical advantage",
+        "note": "Advantage"
+      },
+      {
+        "pattern": "\\bthat\\s+being\\s+said\\b",
+        "replacement": "however",
+        "note": "Transition"
+      },
+      {
+        "pattern": "\\bwith\\s+that\\s+in\\s+mind\\b",
+        "replacement": "therefore",
+        "note": "Causal transition"
+      }
+    ]
+  }
+}

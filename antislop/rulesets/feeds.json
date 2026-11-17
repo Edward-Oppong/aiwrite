@@ -57,6 +57,23 @@
       }
     },
     {
+      "id": "layer1_genre_synonyms",
+      "target_layer": "layer_1_synonyms",
+      "target_file": "genre_synonyms.json",
+      "name": "Genre-Calibrated Dynamic Synonyms & Style Mappings",
+      "maintainer": "AntiSlop Editorial Board & Community Corpus Studies",
+      "source_url": "https://raw.githubusercontent.com/antislop/rulesets/main/genre_synonyms.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/antislop/rulesets@main/genre_synonyms.json"
+      ],
+      "category": "genre_synonyms",
+      "update_frequency": "monthly",
+      "verification": {
+        "schema_type": "genres_v1",
+        "required_keys": ["genres"]
+      }
+    },
+    {
       "id": "layer1_us_plain_writing",
       "target_layer": "layer_1_lexical",
       "target_file": "plain_language_guidelines.json",

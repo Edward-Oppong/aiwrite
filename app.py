@@ -260,6 +260,49 @@ with st.sidebar:
                 st.caption(f"• `{pat}` → *{ce['suggestion']}* ({ce['severity']})")
 
     st.markdown("---")
+    st.subheader("📚 Dynamic Genre Dictionaries")
+    from antislop.core.dictionary_manager import dynamic_dict
+    all_dict_entries = dynamic_dict.get_all_entries()
+    total_synonyms = sum(len(v) for v in all_dict_entries.values())
+    with st.expander(f"Manage Genre Synonyms ({total_synonyms} total)", expanded=False):
+        st.caption("Hot-reloaded substitutions for each genre. Prevents creative words from entering academic text.")
+        manage_genre = st.selectbox(
+            "Select Genre Lexicon",
+            ["academic", "technical-docs", "journalism", "creative-essay", "legal-brief", "balanced"],
+            key="manage_genre_select",
+        )
+        genre_syns = all_dict_entries.get(manage_genre, [])
+        st.caption(f"**{len(genre_syns)}** dynamic mappings active for `{manage_genre}`:")
+        for item in genre_syns[:3]:
+            st.caption(f"• `{item.get('pattern', '')}` ➔ *{item.get('replacement', '')}*")
+        if len(genre_syns) > 3:
+            st.caption(f"*... and {len(genre_syns) - 3} more*")
+
+        st.markdown("**Add / Update Word Mapping:**")
+        add_pat = st.text_input("Target Cliché or Phrase", placeholder="e.g. groundbreaking discovery", key="dict_add_pat")
+        add_rep = st.text_input("Genre-Calibrated Replacement", placeholder="e.g. notable empirical finding", key="dict_add_rep")
+        add_note = st.text_input("Context / Note", placeholder="e.g. Scholarly precision", key="dict_add_note")
+
+        if st.button("➕ Save to Dynamic Dictionary", use_container_width=True):
+            if add_pat and add_rep:
+                ok, msg = dynamic_dict.add_synonym(manage_genre, add_pat, add_rep, add_note)
+                if ok:
+                    st.success(msg)
+                    st.rerun()
+                else:
+                    st.error(msg)
+            else:
+                st.warning("Please provide both target phrase and replacement.")
+
+        st.download_button(
+            "⬇ Export Dictionaries (.json)",
+            data=dynamic_dict.export_json(),
+            file_name="genre_synonyms.json",
+            mime="application/json",
+            use_container_width=True,
+        )
+
+    st.markdown("---")
     st.caption("AntiSlop v1.1.0 — Zero-LLM. Offline-first.")
 
 

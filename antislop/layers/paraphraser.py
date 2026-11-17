@@ -350,9 +350,10 @@ class ClosedLoopParaphraser:
         # 1. Analyze original
         orig_report = self.pipeline.analyze(text, auto_sanitize=True)
 
-        # 2. Apply genre-calibrated synonym substitutions
+        # 2. Apply genre-calibrated synonym substitutions (dynamically hot-reloaded)
         active_profile = profile or getattr(getattr(self.pipeline, "config", None), "profile", "balanced")
-        synonyms = GENRE_DETERMINISTIC_SYNONYMS.get(active_profile, GENRE_DETERMINISTIC_SYNONYMS["balanced"])
+        from antislop.core.dictionary_manager import dynamic_dict
+        synonyms = dynamic_dict.get_genre_synonyms(active_profile) or GENRE_DETERMINISTIC_SYNONYMS.get(active_profile, GENRE_DETERMINISTIC_SYNONYMS["balanced"])
         rewritten = text
         for pattern, replacement in synonyms:
             rewritten = re.sub(pattern, replacement, rewritten, flags=re.IGNORECASE)
