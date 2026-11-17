@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import re
-from typing import List, Tuple
+from typing import List, Optional, Tuple
 
 
 class DeterministicFixer:
@@ -66,6 +66,15 @@ class DeterministicFixer:
         (re.compile(r"\bexhibits\s+a\s+decrease\s+in\b", re.IGNORECASE), "decreases"),
     ]
 
+    # Transitional adverbs that mark a natural sentence boundary when mid-sentence
+    # Only matched after a comma to avoid splitting normal usage at sentence start
+    _CADENCE_SPLIT_TRANSITIONS = re.compile(
+        r",\s+(however|therefore|furthermore|moreover|consequently|nevertheless|"
+        r"nonetheless|additionally|subsequently|accordingly|thus|hence|"
+        r"as a result|in addition|on the other hand)\s+",
+        re.IGNORECASE,
+    )
+
     def fix(
         self,
         text: str,
@@ -124,14 +133,77 @@ class DeterministicFixer:
                 applied.append(f"Optimized {total_plain_subs} plain-language word(s) to boost reading ease.")
 
         if optimize_cadence:
-            # Break robotic monotony by splitting long compound sentences in flat zones
-            # Splits sentences containing semicolons or coordinating conjunctions with commas
+            # 1. Break robotic monotony by splitting compound semicolon sentences
             semi_split, n_semi = re.subn(r";\s+([A-Za-z])", r". \1", result)
             if n_semi:
                 result = semi_split
                 applied.append(f"Split {n_semi} compound semicolon sentence(s) to inject rhythmic variance.")
 
-            # Soften em-dashes into commas
+            # 2. Split long sentences at mid-sentence transitional adverbs ONLY when
+            #    the split would genuinely increase the sentence-length StdDev.
+            #    Strategy: for each candidate split, simulate the new length array and
+            #    only apply if StdDev improves.
+            def _std_dev(lengths: List[int]) -> float:
+                if len(lengths) < 2:
+                    return 0.0
+                mean = sum(lengths) / len(lengths)
+                return (sum((x - mean) ** 2 for x in lengths) / len(lengths)) ** 0.5
+
+            def _try_split_sentence(sent: str) -> Optional[str]:
+                """Return the split version if it improves variety; None otherwise."""
+                m = self._CADENCE_SPLIT_TRANSITIONS.search(sent)
+                if not m:
+                    return None
+                prefix = sent[: m.start()]
+                connector = m.group(1)
+                suffix = sent[m.end():]
+                prefix_words = len(prefix.split())
+                suffix_words = len(suffix.split())
+                # Both fragments must be meaningful prose sentences
+                if prefix_words < 6 or suffix_words < 6:
+                    return None
+                # The split is worth it if it creates contrast (one clearly shorter, one longer)
+                if abs(prefix_words - suffix_words) < 6:
+                    return None
+                cap_connector = connector[0].upper() + connector[1:]
+                return f"{prefix}. {cap_connector}, {suffix}"
+
+            # Collect all sentences and simulate the global impact of each split candidate
+            raw_sentences = re.split(r"(?<=[.!?])\s+", result)
+            all_lengths = [len(s.split()) for s in raw_sentences if len(s.split()) >= 5]
+            current_std = _std_dev(all_lengths)
+
+            transition_count = 0
+            sentences_out: List[str] = []
+            current_lengths = list(all_lengths)
+
+            for sent in raw_sentences:
+                words = sent.split()
+                if len(words) > 20:
+                    split_result = _try_split_sentence(sent)
+                    if split_result is not None:
+                        # Simulate: replace this sentence's length with two fragment lengths
+                        part_a, _, part_b = split_result.partition(". ")
+                        new_lengths = [
+                            l for l in current_lengths if l != len(words)
+                        ] + [len(part_a.split()), len(part_b.split())]
+                        new_std = _std_dev(new_lengths)
+                        if new_std >= current_std:
+                            # Applying this split helps (or is neutral) — accept it
+                            current_std = new_std
+                            current_lengths = new_lengths
+                            transition_count += 1
+                            sentences_out.append(split_result)
+                            continue
+                sentences_out.append(sent)
+
+            if transition_count:
+                result = " ".join(sentences_out)
+                applied.append(
+                    f"Split {transition_count} long compound sentence(s) at transitional adverb(s) to vary rhythm."
+                )
+
+            # 3. Soften em-dashes into commas
             dash_sub, n_dash = re.subn(r"\s*—\s*", ", ", result)
             if n_dash:
                 result = dash_sub

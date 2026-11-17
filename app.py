@@ -684,15 +684,38 @@ if raw_text.strip():
         cadence = analyze_sentence_cadence(raw_text)
 
         if len(cadence.sentence_lengths) >= 3:
-            with st.expander(f"🌊 Sentence Rhythm & Cadence Histogram · {cadence.variance_rating}", expanded=False):
+            # Auto-expand cadence section if there are robotic zones (actionable finding)
+            cadence_expanded = bool(cadence.robotic_zones)
+            with st.expander(f"🌊 Sentence Rhythm & Cadence Histogram · {cadence.variance_rating}", expanded=cadence_expanded):
+                cadence_rating_color = (
+                    "green" if "Human" in cadence.variance_rating
+                    else ("orange" if "Moderate" in cadence.variance_rating else "red")
+                )
                 st.markdown(
-                    f"**Cadence Rating:** `{cadence.variance_rating}`  ·  "
+                    f"**Cadence Rating:** <span style='color:{cadence_rating_color};font-weight:600'>`{cadence.variance_rating}`</span>  ·  "
                     f"**Avg Length:** `{cadence.mean_length:.1f} words`  ·  "
-                    f"**StdDev:** `{cadence.std_dev:.1f}`"
+                    f"**StdDev:** `{cadence.std_dev:.1f}`",
+                    unsafe_allow_html=True,
                 )
                 if cadence.robotic_zones:
                     zones_str = ", ".join(f"Sentences {start+1}–{end+1}" for start, end in cadence.robotic_zones)
-                    st.warning(f"⚠️ **Robotic Zones Detected:** {zones_str} (consecutive sentences with nearly identical word counts). Consider varying sentence lengths.")
+                    # Show preview text snippets of the first 3 robotic zones
+                    zone_snippets: list[str] = []
+                    for start_i, end_i in cadence.robotic_zones[:3]:
+                        snippet_sents = cadence.sentences[start_i:end_i+1]
+                        # Show first sentence of zone as a preview (truncated)
+                        preview = snippet_sents[0][:80].rstrip() + ("…" if len(snippet_sents[0]) > 80 else "")
+                        word_counts = [cadence.sentence_lengths[i] for i in range(start_i, end_i+1)]
+                        zone_snippets.append(f'*Sentences {start_i+1}–{end_i+1}* ({", ".join(str(w) for w in word_counts)} words): "{preview}"')
+                    st.warning(
+                        f"⚠️ **Robotic Zones Detected:** {zones_str} (consecutive sentences with nearly identical word counts). "
+                        f"Consider varying sentence lengths.\n\n"
+                        + "\n\n".join(zone_snippets)
+                    )
+                    st.caption(
+                        "💡 Click **⚡ Auto-Optimize Cadence & Style** below to automatically split long compound sentences "
+                        "and inject rhythmic variance, then re-analyze to see the updated histogram."
+                    )
                 else:
                     st.success("✅ **Natural Cadence:** No monotonic sentence clusters detected. Prose has good rhythmic variance.")
 
@@ -877,6 +900,29 @@ if raw_text.strip():
             }
             selected_strat = strat_map[length_choice]
 
+            # ── Contextual hint for Readability & Cadence Polish ──────────────
+            if selected_strat == "readability_cadence":
+                from antislop.core.config import get_profile_benchmarks
+                prof_bench = get_profile_benchmarks(selected_profile)
+                current_fre = report.metrics.flesch_reading_ease if report else 0.0
+                fre_min = prof_bench["reading_ease_min"]
+                fre_max = prof_bench.get("reading_ease_max", 100)
+                in_range = fre_min <= current_fre <= fre_max
+                if in_range:
+                    st.info(
+                        f"ℹ️ **Flesch Reading Ease: {current_fre:.1f}** is already in the optimal range "
+                        f"for `{selected_profile}` ({fre_min:.0f}–{fre_max:.0f}).  \n"
+                        f"The optimizer will still split long compound sentences to **break robotic cadence zones**, "
+                        f"apply available plain-language substitutions, and normalize punctuation. "
+                        f"For STEM/academic documents the dominant Flesch constraint is unavoidable domain vocabulary "
+                        f"(`nucleotides`, `sequencing`, etc.) — cadence improvement will be the main visible gain."
+                    )
+                else:
+                    st.info(
+                        f"ℹ️ **Flesch Reading Ease: {current_fre:.1f}** — target for `{selected_profile}` is {fre_min:.0f}–{fre_max:.0f}.  \n"
+                        f"The optimizer will substitute plain-language alternatives and split long sentences to close this gap."
+                    )
+
             btn_paraphrase = st.button("🚀 Paraphrase & Verify Output", type="primary", use_container_width=True)
 
         with para_col2:
@@ -927,6 +973,36 @@ if raw_text.strip():
                         st.warning(f"⚠️ **Factual Integrity Warning:** {fw}")
                 else:
                     st.caption("🛡️ **Factual Consistency:** All numerical figures, percentages, and citations are preserved.")
+
+                # ── Before/After Flesch delta for Readability & Cadence strategy ──
+                if selected_strat == "readability_cadence":
+                    fre_orig = res.original_report.metrics.flesch_reading_ease
+                    fre_new = res.verification_report.metrics.flesch_reading_ease
+                    fre_delta = fre_new - fre_orig
+                    cad_orig = res.original_report.metrics.burstiness
+                    cad_new = res.verification_report.metrics.burstiness
+                    cad_delta = cad_new - cad_orig
+                    flesch_col1, flesch_col2 = st.columns(2)
+                    with flesch_col1:
+                        st.metric(
+                            "📖 Flesch Reading Ease",
+                            f"{fre_new:.1f}",
+                            delta=f"{fre_delta:+.1f} pts",
+                            help="Higher = easier to read. Scientific domain vocabulary limits FRE gains; cadence improvement is the primary lever."
+                        )
+                    with flesch_col2:
+                        st.metric(
+                            "🌊 Sentence Rhythm (Burstiness)",
+                            f"{cad_new:.1f}",
+                            delta=f"{cad_delta:+.1f}",
+                            help="Higher StdDev = more natural rhythmic variance. Long compound sentences split to break monotonic patterns."
+                        )
+                    if abs(fre_delta) < 1.0:
+                        st.caption(
+                            "ℹ️ Flesch improved by less than 1 point — this is expected for STEM/academic documents "
+                            "where the main FRE constraint is multi-syllabic domain terminology, not filler language. "
+                            "Check the cadence histogram below — sentence rhythm variance should have increased."
+                        )
 
                 st.text_area("✏️ Rewritten Text (ready for download or analysis)", value=res.rewritten_text, height=220)
 

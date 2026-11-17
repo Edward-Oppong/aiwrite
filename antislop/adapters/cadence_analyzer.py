@@ -90,10 +90,15 @@ def analyze_sentence_cadence(text: str, tolerance: int = 2, min_run: int = 3) ->
     if current_run_len >= min_run:
         robotic_zones.append((current_run_start, len(lengths) - 1))
 
-    # Determine rhythm quality rating
-    if std_dev >= 8.0 and not robotic_zones:
+    # Determine rhythm quality rating based on StdDev (primary) and robotic zone count (secondary).
+    # A high StdDev indicates naturally varied prose even if a few consecutive-length clusters exist —
+    # those clusters may simply reflect a methodical paragraph style rather than AI monotony.
+    n_zones = len(robotic_zones)
+    if std_dev >= 8.0 and n_zones <= 2:
         variance_rating = "Dynamic Rhythm (Human-like)"
-    elif std_dev >= 5.0 and len(robotic_zones) <= 1:
+    elif std_dev >= 6.0 and n_zones <= 4:
+        variance_rating = "Moderate Rhythm"
+    elif std_dev >= 4.5:
         variance_rating = "Moderate Rhythm"
     else:
         variance_rating = "Robotic Monotony (Machine-like)"
