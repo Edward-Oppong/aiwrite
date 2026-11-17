@@ -697,8 +697,13 @@ if raw_text.strip():
                 advice_lines.append(f"• **Break Robotic Cadence ({zones_summary}):** These sentences have nearly identical lengths. Split or combine 1–2 sentences to restore natural rhythmic breathing.")
             advice_lines.append("• **Check Genre Profile:** If this is a research paper, legal document, or creative essay, switch the **Genre Profile** in the left sidebar to calibrate thresholds for your domain.")
 
+            if score >= 85:
+                header_text = f"💡 **Prose Polish & Cadence Advice (Score: {score:.0f}/100 — PASSED):**"
+            else:
+                header_text = f"💡 **Actionable Ways to Up Your Score from {score:.0f} to 85+ (PASSED):**"
+
             st.info(
-                f"💡 **Actionable Ways to Up Your Score from {score:.0f} to 85+ (PASSED):**\n\n"
+                f"{header_text}\n\n"
                 + "\n\n".join(advice_lines)
             )
 
