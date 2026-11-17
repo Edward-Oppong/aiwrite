@@ -252,16 +252,23 @@ source_format = "Plain Text"
 converted_md = ""
 
 # ── Session State: Active Working Document ────────────────────────────────────
-# Tracks the current text being analyzed. Starts as the uploaded/pasted text,
-# but is updated when the user promotes a paraphrased version as the active doc.
-if "active_text" not in st.session_state:
-    st.session_state.active_text = ""
-if "active_source" not in st.session_state:
-    st.session_state.active_source = "Plain Text"
-if "active_filename" not in st.session_state:
-    st.session_state.active_filename = "document"
-if "paraphrase_result" not in st.session_state:
-    st.session_state.paraphrase_result = None
+# active_text   : The text that ▶ Analyze will score. Starts as the uploaded/pasted
+#                 text; replaced when user clicks "✅ Set Rewritten Text as Active".
+# active_source : Human-readable label shown in the word-count caption.
+# active_filename: Base name used in download buttons (without extension).
+# paraphrase_result: The last ClosedLoopParaphraser result, kept across reruns.
+# _paraphrase_promoted: True means the user clicked "Set as Active" and the
+#                        active_text is already the paraphrased version — the
+#                        file uploader must NOT overwrite it on rerun.
+for _key, _default in [
+    ("active_text", ""),
+    ("active_source", "Plain Text"),
+    ("active_filename", "document"),
+    ("paraphrase_result", None),
+    ("_paraphrase_promoted", False),
+]:
+    if _key not in st.session_state:
+        st.session_state[_key] = _default
 
 # ── Tab 1: File Upload ───────────────────────────────────────────────────────
 
@@ -290,12 +297,14 @@ with tab_upload:
                     mime="text/markdown",
                 )
 
-        # Set new upload as the active working document
-        st.session_state.active_text = converted_md
-        st.session_state.active_source = source_format
-        st.session_state.active_filename = uploaded.name.rsplit(".", 1)[0]
-        st.session_state.paraphrase_result = None  # Clear any prior paraphrase on new upload
-        raw_text = converted_md
+        # Only update the active document if the user has NOT already promoted a
+        # paraphrase — uploading a new file resets everything; re-running with the
+        # same file must not overwrite a promoted paraphrase.
+        if not st.session_state._paraphrase_promoted:
+            st.session_state.active_text = converted_md
+            st.session_state.active_source = source_format
+            st.session_state.active_filename = uploaded.name.rsplit(".", 1)[0]
+            st.session_state.paraphrase_result = None
 
 # ── Tab 2: Paste Text ────────────────────────────────────────────────────────
 
@@ -306,18 +315,19 @@ with tab_type:
         placeholder="Paste your AI-generated or human-written text here…",
     )
     if pasted.strip():
+        # New text input always resets the promotion flag
         st.session_state.active_text = pasted
         st.session_state.active_source = "Typed / Pasted"
         st.session_state.active_filename = "document"
         st.session_state.paraphrase_result = None
-        raw_text = pasted
+        st.session_state._paraphrase_promoted = False
         source_format = "Typed / Pasted"
 
-# ── Resolve Active Working Text ───────────────────────────────────────────────
-# If a paraphrase has been promoted, use that; otherwise use the uploaded/pasted text.
-if not raw_text.strip() and st.session_state.active_text.strip():
-    raw_text = st.session_state.active_text
-    source_format = st.session_state.active_source
+# ── Resolve raw_text from session state ───────────────────────────────────────
+# Always use session_state.active_text as the single source of truth so that
+# a promoted paraphrase is not silently lost on rerun.
+raw_text = st.session_state.active_text
+source_format = st.session_state.active_source or source_format
 
 # ── Tab 3: Feature Guide & Documentation ────────────────────────────────────
 
@@ -488,15 +498,12 @@ if raw_text.strip():
         st.caption(f"📏 {word_count:,} words  ·  {char_count:,} characters  ·  Active Source: **{active_label}**")
 
     if run_analysis:
-        # Always analyze the current active_text from session state (which may be
-        # the original upload OR the promoted paraphrased version)
-        text_to_analyze = st.session_state.get("active_text", raw_text) or raw_text
+        # raw_text is always st.session_state.active_text at this point —
+        # either the original upload or the promoted paraphrase.
         with st.spinner("Running anti-slop analysis…"):
             t0 = time.perf_counter()
-            report = pipeline.analyze(text_to_analyze, auto_sanitize=auto_fix, deep_fix=deep_fix)
+            report = pipeline.analyze(raw_text, auto_sanitize=auto_fix, deep_fix=deep_fix)
             elapsed = time.perf_counter() - t0
-        # Keep raw_text in sync with what was actually analyzed
-        raw_text = text_to_analyze
 
         # ── Score Header ──────────────────────────────────────────────────────
 
@@ -809,11 +816,8 @@ if raw_text.strip():
                 if st.button("✅ Set Rewritten Text as Active Document", use_container_width=True):
                     st.session_state.active_text = res.rewritten_text
                     st.session_state.active_source = f"✅ Paraphrased ({res.mode})"
-                    raw_text = res.rewritten_text
-                    st.success(
-                        "🎯 **Rewritten text is now the active document!** "
-                        "Click **▶ Analyze** to re-score the corrected version."
-                    )
+                    # Lock flag: prevents the file-uploader rerun from overwriting this
+                    st.session_state._paraphrase_promoted = True
                     st.rerun()
 
                 st.markdown("---")

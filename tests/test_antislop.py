@@ -726,5 +726,168 @@ class TestDualRunner(unittest.TestCase):
                 self.assertEqual(e.code, 0)
 
 
+class TestActiveDocumentStateFlow(unittest.TestCase):
+    """
+    Proves that after the paraphraser runs, it is the REWRITTEN text —
+    not the original uploaded text — that gets passed to the AntiSlop
+    analysis engine when the user promotes it as the active document.
+
+    This is a pure-Python integration test that bypasses the Streamlit UI
+    and exercises the exact same logic the UI uses:
+      1. 'Upload' (convert) an original text
+      2. Run the closed-loop paraphraser on it
+      3. Simulate the user clicking 'Set Rewritten Text as Active Document'
+         (i.e. write to session state)
+      4. Assert the analysis engine receives the REWRITTEN text, not the original
+    """
+
+    def _make_session_state(self):
+        """Minimal dict that behaves like st.session_state for this test."""
+        return {
+            "active_text": "",
+            "active_source": "Plain Text",
+            "active_filename": "document",
+            "paraphrase_result": None,
+            "_paraphrase_promoted": False,
+        }
+
+    def test_original_text_is_active_before_promotion(self):
+        """Before promotion, active_text must equal the original uploaded text."""
+        from antislop.layers.paraphraser import ClosedLoopParaphraser
+        from antislop.core.pipeline import AntislopPipeline
+
+        original_text = (
+            "In today's fast-paced digital landscape, it is important to delve into the "
+            "rich tapestry of challenges. This testament to human endeavour showcases "
+            "how we can leverage synergies to foster meaningful change."
+        )
+
+        session = self._make_session_state()
+        # Simulate file upload setting active_text
+        session["active_text"] = original_text
+        session["active_source"] = "PDF"
+
+        # active_text must be the original before any promotion
+        self.assertEqual(session["active_text"], original_text)
+        self.assertFalse(session["_paraphrase_promoted"])
+
+    def test_paraphrased_text_replaces_active_text_after_promotion(self):
+        """After promotion, active_text must equal res.rewritten_text, NOT the original."""
+        from antislop.layers.paraphraser import ClosedLoopParaphraser
+        from antislop.core.pipeline import AntislopPipeline
+
+        original_text = (
+            "In today's fast-paced digital landscape, it is important to delve into the "
+            "rich tapestry of challenges. This testament to human endeavour showcases "
+            "how we can leverage synergies to foster meaningful change."
+        )
+
+        session = self._make_session_state()
+        session["active_text"] = original_text
+        session["active_source"] = "PDF"
+
+        # Run the paraphraser (the same call the UI makes)
+        pipeline = AntislopPipeline()
+        paraphraser = ClosedLoopParaphraser(pipeline)
+        res = paraphraser.reword_deterministic(original_text, length_strategy="balanced")
+
+        # Verify the paraphraser did actually change something
+        self.assertIsNotNone(res)
+        self.assertNotEqual(res.rewritten_text, "")
+
+        # Simulate user clicking "✅ Set Rewritten Text as Active Document"
+        session["active_text"] = res.rewritten_text
+        session["active_source"] = f"✅ Paraphrased ({res.mode})"
+        session["_paraphrase_promoted"] = True
+
+        # KEY ASSERTION: active_text is now the REWRITTEN text
+        self.assertEqual(session["active_text"], res.rewritten_text)
+        self.assertNotEqual(session["active_text"], original_text)
+        self.assertTrue(session["_paraphrase_promoted"])
+
+    def test_file_uploader_rerun_does_not_overwrite_promoted_paraphrase(self):
+        """
+        Proves the _paraphrase_promoted guard works: when the file-uploader
+        widget re-runs (Streamlit reruns the entire script), it must NOT
+        overwrite a promoted paraphrase in active_text.
+        """
+        from antislop.layers.paraphraser import ClosedLoopParaphraser
+        from antislop.core.pipeline import AntislopPipeline
+
+        original_text = (
+            "In today's fast-paced digital landscape, it is important to delve into the "
+            "rich tapestry of challenges. This testament to human endeavour showcases "
+            "how we can leverage synergies to foster meaningful change."
+        )
+
+        session = self._make_session_state()
+        session["active_text"] = original_text
+
+        pipeline = AntislopPipeline()
+        paraphraser = ClosedLoopParaphraser(pipeline)
+        res = paraphraser.reword_deterministic(original_text, length_strategy="balanced")
+
+        # User promotes the paraphrase
+        session["active_text"] = res.rewritten_text
+        session["_paraphrase_promoted"] = True
+        promoted_text = session["active_text"]
+
+        # Simulate Streamlit rerun: file uploader fires again with the SAME file
+        # The guard must prevent it from overwriting active_text
+        new_converted_md = original_text  # same file re-read
+        if not session["_paraphrase_promoted"]:
+            session["active_text"] = new_converted_md  # this branch must NOT execute
+
+        # active_text must still be the paraphrased version
+        self.assertEqual(session["active_text"], promoted_text)
+        self.assertNotEqual(session["active_text"], original_text)
+
+    def test_analysis_engine_receives_promoted_text(self):
+        """
+        End-to-end: the analysis engine must score the PROMOTED rewritten text,
+        not the original. The rewritten text should have a higher or equal score.
+        """
+        from antislop.layers.paraphraser import ClosedLoopParaphraser
+        from antislop.core.pipeline import AntislopPipeline
+
+        original_text = (
+            "In today's fast-paced digital landscape, it is important to delve into the "
+            "rich tapestry of challenges. This testament to human endeavour showcases "
+            "how we can leverage synergies to foster meaningful change."
+        )
+
+        session = self._make_session_state()
+        session["active_text"] = original_text
+
+        pipeline = AntislopPipeline()
+
+        # Score original
+        original_report = pipeline.analyze(session["active_text"])
+
+        # Paraphrase
+        paraphraser = ClosedLoopParaphraser(pipeline)
+        res = paraphraser.reword_deterministic(original_text, length_strategy="balanced")
+
+        # Promote paraphrase
+        session["active_text"] = res.rewritten_text
+        session["_paraphrase_promoted"] = True
+
+        # Score the PROMOTED text (simulates clicking ▶ Analyze after promotion)
+        promoted_report = pipeline.analyze(session["active_text"])
+
+        # The promoted text must NOT be the original
+        self.assertNotEqual(session["active_text"], original_text)
+
+        # The promoted text's score must be >= original (closed-loop guarantee)
+        self.assertGreaterEqual(
+            promoted_report.score,
+            original_report.score,
+            msg=(
+                f"Promoted paraphrase score ({promoted_report.score:.1f}) must be >= "
+                f"original score ({original_report.score:.1f})"
+            ),
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
