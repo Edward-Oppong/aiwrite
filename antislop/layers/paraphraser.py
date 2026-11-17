@@ -230,6 +230,16 @@ class ClosedLoopParaphraser:
         # 3. Apply structural cleanup (throat-clearing, trailing participles)
         final_text, _ = self.pipeline.fixer.fix(rewritten)
 
+        # 3b. Normalize excessive em-dashes if flagged or clustered
+        has_em_dash_issue = (
+            any(d.rule_id == "EXCESSIVE_EM_DASHES" for d in orig_report.diagnostics)
+            or text.count("—") >= 2
+            or text.count("--") >= 2
+        )
+        if has_em_dash_issue:
+            final_text = re.sub(r"\s*—\s*", ", ", final_text)
+            final_text = re.sub(r"\s*--\s*", ", ", final_text)
+
         # If condense strategy, also strip redundant connectors
         if length_strategy == "condense":
             redundant_patterns = [

@@ -888,6 +888,33 @@ class TestActiveDocumentStateFlow(unittest.TestCase):
             ),
         )
 
+    def test_scientific_genomics_terms_exempt(self):
+        """Next-generation sequencing and bibliography titles/URLs must not be flagged as AI buzzwords."""
+        from antislop.core.pipeline import AntislopPipeline
+        pipeline = AntislopPipeline()
+        text = (
+            "Next-generation sequencing (NGS) reads millions of fragments simultaneously. "
+            "References:\n"
+            "- Illumina. (2022). Technology. https://www.illumina.com/technology/next-generationsequencing/tech.html\n"
+            "- Wensel et al. (2022). Next-generation sequencing: Insights to advance clinical investigations."
+        )
+        report = pipeline.analyze(text)
+        lexical_cliches = [d for d in report.diagnostics if d.rule_id == "LEXICAL_CLICHE"]
+        self.assertEqual(len(lexical_cliches), 0, f"Expected 0 lexical cliches for scientific terms, got: {lexical_cliches}")
+
+    def test_em_dash_softening_in_paraphraser(self):
+        """When text contains excessive em-dashes, the deterministic paraphraser should soften them."""
+        from antislop.core.pipeline import AntislopPipeline
+        from antislop.layers.paraphraser import ClosedLoopParaphraser
+        pipeline = AntislopPipeline()
+        paraphraser = ClosedLoopParaphraser(pipeline)
+
+        text = (
+            "This is a study — conducted over several months — examining the results — which were unexpected — in detail."
+        )
+        res = paraphraser.reword_deterministic(text)
+        self.assertNotIn("—", res.rewritten_text)
+
 
 if __name__ == "__main__":
     unittest.main()

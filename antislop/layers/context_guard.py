@@ -19,6 +19,10 @@ LITERAL_EXEMPTIONS = [
     (r"\b(?:mechanical|fulcrum|lever|torque|arm|pulley)\s+leverage\b", "leverage"),
     # Financial M&A / legal synergy: "synergies of the merger/acquisition" with concrete dollars
     (r"\b(?:cost|revenue|tax)\s+synergies?\s+of\s+\$?\d+", "synergy"),
+    # Scientific / genomics: next-generation sequencing, sequencers, therapeutics, NGS
+    (r"\bnext-generation\s+(?:sequencing|sequencer|sequencers|technology|technologies|therapeutics|vaccines|phenotyping|proteomics)\b", "next-generation"),
+    # Direct mention with acronym: "Next-generation sequencing (NGS)"
+    (r"\bnext-generation\s+(?:sequencing\s+)?\(NGS\)", "next-generation"),
 ]
 
 
@@ -84,12 +88,34 @@ class ContextGuard:
     def is_exempt(self, text: str, match_span: Tuple[int, int]) -> bool:
         """
         Inspects the surrounding window of the match to check if it matches
-        a known literal, legal, physical, or regional dialect exemption pattern.
+        a known literal, legal, physical, or regional dialect exemption pattern,
+        or occurs inside a URL, citation reference, or bibliography entry.
         """
         start, end = match_span
-        # Window of 100 characters before and after
-        window_start = max(0, start - 100)
-        window_end = min(len(text), end + 100)
+
+        # 0. Check if match is inside a URL
+        # Expand backwards to find protocol or check line
+        line_start = text.rfind("\n", 0, start)
+        line_start = 0 if line_start == -1 else line_start + 1
+        line_end = text.find("\n", end)
+        line_end = len(text) if line_end == -1 else line_end
+        current_line = text[line_start:line_end]
+
+        # URL check: if the match is inside http://, https://, or www.
+        for url_match in re.finditer(r"(?:https?://|www\.)[^\s<>\"')]+", current_line):
+            url_abs_start = line_start + url_match.start()
+            url_abs_end = line_start + url_match.end()
+            if url_abs_start <= start and end <= url_abs_end:
+                return True
+
+        # Bibliography / Reference list line check (starts with citation bullet, doi, or author year format)
+        if re.match(r"^\s*(?:[-*•]|\d+\.|\(\d+\)|\[\d+\])\s+[A-Z][a-z]+.*?\(\d{4}\)", current_line) or "doi.org" in current_line:
+            # Matches in citation entry titles/URLs are exempt
+            return True
+
+        # Window of 120 characters before and after for context
+        window_start = max(0, start - 120)
+        window_end = min(len(text), end + 120)
         window = text[window_start:window_end]
 
         # 1. Check literal/physical context regexes

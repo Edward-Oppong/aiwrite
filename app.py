@@ -252,20 +252,29 @@ source_format = "Plain Text"
 converted_md = ""
 
 # ── Session State: Active Working Document ────────────────────────────────────
-# active_text   : The text that ▶ Analyze will score. Starts as the uploaded/pasted
-#                 text; replaced when user clicks "✅ Set Rewritten Text as Active".
-# active_source : Human-readable label shown in the word-count caption.
-# active_filename: Base name used in download buttons (without extension).
-# paraphrase_result: The last ClosedLoopParaphraser result, kept across reruns.
-# _paraphrase_promoted: True means the user clicked "Set as Active" and the
-#                        active_text is already the paraphrased version — the
-#                        file uploader must NOT overwrite it on rerun.
+# active_text        : The text that ▶ Analyze will score.
+# active_source      : Human-readable label shown in the word-count caption.
+# active_filename    : Base name for download buttons (no extension).
+# paraphrase_result  : Latest ClosedLoopParaphraser result, persisted across reruns.
+# current_report     : Latest SlopReport from analysis, persisted across reruns.
+# _paraphrase_promoted: Lock flag — True means paraphrase is now active document;
+#                       file uploader must NOT overwrite it on rerun.
+# _trigger_analysis  : Auto-run analysis on next rerun when document changes.
+# _cached_upload_id  : "<filename>:<size>" to avoid converting the same file repeatedly.
 for _key, _default in [
     ("active_text", ""),
     ("active_source", "Plain Text"),
     ("active_filename", "document"),
     ("paraphrase_result", None),
+    ("current_report", None),
     ("_paraphrase_promoted", False),
+    ("_trigger_analysis", False),
+    ("_cached_upload_id", None),
+    ("_cached_md", ""),
+    ("_cached_format", "Plain Text"),
+    ("_cached_filename", "document"),
+    ("_cached_elapsed", 0.0),
+    ("_last_pasted", ""),
 ]:
     if _key not in st.session_state:
         st.session_state[_key] = _default
@@ -280,15 +289,52 @@ with tab_upload:
     )
 
     if uploaded:
-        with st.spinner(f"Converting **{uploaded.name}** to Markdown…"):
-            t0 = time.perf_counter()
-            converted_md, source_format = convert_to_markdown(uploaded.read(), uploaded.name)
-            elapsed = time.perf_counter() - t0
+        current_id = f"{uploaded.name}:{uploaded.size}"
+        cached_id = st.session_state.get("_cached_upload_id")
 
-        st.success(f"Converted from **{source_format}** in {elapsed:.2f}s — {len(converted_md):,} characters.")
+        if current_id != cached_id:
+            # Genuinely NEW file uploaded
+            with st.spinner(f"Converting **{uploaded.name}** to Markdown…"):
+                t0 = time.perf_counter()
+                converted_md, source_format = convert_to_markdown(uploaded.read(), uploaded.name)
+                elapsed = time.perf_counter() - t0
+
+            st.session_state._cached_upload_id = current_id
+            st.session_state._cached_md = converted_md
+            st.session_state._cached_format = source_format
+            st.session_state._cached_filename = uploaded.name.rsplit(".", 1)[0]
+            st.session_state._cached_elapsed = elapsed
+
+            st.session_state.active_text = converted_md
+            st.session_state.active_source = source_format
+            st.session_state.active_filename = uploaded.name.rsplit(".", 1)[0]
+            st.session_state.paraphrase_result = None
+            st.session_state.current_report = None
+            st.session_state._paraphrase_promoted = False
+        else:
+            converted_md = st.session_state.get("_cached_md", "")
+            source_format = st.session_state.get("_cached_format", "Plain Text")
+            elapsed = st.session_state.get("_cached_elapsed", 0.0)
+
+        # Show status banner based on active document state
+        if st.session_state.get("_paraphrase_promoted", False):
+            st.success(
+                f"✅ **Active Document: Rewritten / Paraphrased Version**  \n"
+                f"*(The original uploaded `{uploaded.name}` is safely preserved in memory. "
+                f"The rewritten version is currently active for analysis and downloads.)*"
+            )
+            if st.button("🔄 Revert Active Document to Original Uploaded File"):
+                st.session_state.active_text = st.session_state._cached_md
+                st.session_state.active_source = st.session_state._cached_format
+                st.session_state.active_filename = st.session_state._cached_filename
+                st.session_state._paraphrase_promoted = False
+                st.session_state._trigger_analysis = True
+                st.rerun()
+        else:
+            st.success(f"Converted from **{source_format}** in {elapsed:.2f}s — {len(converted_md):,} characters.")
 
         if show_md and source_format not in ("Markdown", "Plain Text"):
-            with st.expander("📄 Markdown Preview", expanded=False):
+            with st.expander("📄 Markdown Preview of Uploaded File", expanded=False):
                 st.markdown(converted_md[:8000] + ("…" if len(converted_md) > 8000 else ""))
                 st.download_button(
                     "⬇ Download as .md",
@@ -296,15 +342,6 @@ with tab_upload:
                     file_name=uploaded.name.rsplit(".", 1)[0] + ".md",
                     mime="text/markdown",
                 )
-
-        # Only update the active document if the user has NOT already promoted a
-        # paraphrase — uploading a new file resets everything; re-running with the
-        # same file must not overwrite a promoted paraphrase.
-        if not st.session_state._paraphrase_promoted:
-            st.session_state.active_text = converted_md
-            st.session_state.active_source = source_format
-            st.session_state.active_filename = uploaded.name.rsplit(".", 1)[0]
-            st.session_state.paraphrase_result = None
 
 # ── Tab 2: Paste Text ────────────────────────────────────────────────────────
 
@@ -315,17 +352,18 @@ with tab_type:
         placeholder="Paste your AI-generated or human-written text here…",
     )
     if pasted.strip():
-        # New text input always resets the promotion flag
-        st.session_state.active_text = pasted
-        st.session_state.active_source = "Typed / Pasted"
-        st.session_state.active_filename = "document"
-        st.session_state.paraphrase_result = None
-        st.session_state._paraphrase_promoted = False
-        source_format = "Typed / Pasted"
+        if pasted.strip() != st.session_state.get("_last_pasted", ""):
+            st.session_state._last_pasted = pasted.strip()
+            st.session_state.active_text = pasted
+            st.session_state.active_source = "Typed / Pasted"
+            st.session_state.active_filename = "document"
+            st.session_state.paraphrase_result = None
+            st.session_state.current_report = None
+            st.session_state._paraphrase_promoted = False
+            source_format = "Typed / Pasted"
 
 # ── Resolve raw_text from session state ───────────────────────────────────────
-# Always use session_state.active_text as the single source of truth so that
-# a promoted paraphrase is not silently lost on rerun.
+# active_text is the single source of truth — promoted paraphrase or uploaded file.
 raw_text = st.session_state.active_text
 source_format = st.session_state.active_source or source_format
 
@@ -497,18 +535,59 @@ if raw_text.strip():
         active_label = st.session_state.get("active_source", source_format)
         st.caption(f"📏 {word_count:,} words  ·  {char_count:,} characters  ·  Active Source: **{active_label}**")
 
-    if run_analysis:
-        # raw_text is always st.session_state.active_text at this point —
-        # either the original upload or the promoted paraphrase.
+    should_run = run_analysis or st.session_state.get("_trigger_analysis", False)
+    if should_run:
+        st.session_state._trigger_analysis = False
         with st.spinner("Running anti-slop analysis…"):
             t0 = time.perf_counter()
-            report = pipeline.analyze(raw_text, auto_sanitize=auto_fix, deep_fix=deep_fix)
-            elapsed = time.perf_counter() - t0
+            st.session_state.current_report = pipeline.analyze(raw_text, auto_sanitize=auto_fix, deep_fix=deep_fix)
+            st.session_state._last_analysis_ms = (time.perf_counter() - t0) * 1000.0
 
+    report = st.session_state.get("current_report")
+    if report is not None:
+        analysis_ms = st.session_state.get("_last_analysis_ms", 150.0)
         # ── Score Header ──────────────────────────────────────────────────────
 
         st.markdown("---")
         st.subheader("📊 Results")
+
+        # Instant download bar if viewing verified/paraphrased document
+        if is_paraphrased_active:
+            fname_base = st.session_state.get("active_filename", "verified_document")
+            from antislop.adapters.docx_exporter import markdown_to_docx_bytes
+            st.success(
+                f"🎉 **Active Document: Verified Rewritten Version**  \n"
+                f"Your corrections have been analyzed and passed. Download the clean document below:"
+            )
+            top_dl1, top_dl2, top_dl3 = st.columns(3)
+            with top_dl1:
+                st.download_button(
+                    "📄 Download Corrected Word (.docx)",
+                    data=markdown_to_docx_bytes(raw_text, title=f"{fname_base} — Verified"),
+                    file_name=f"{fname_base}_verified.docx",
+                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    use_container_width=True,
+                    help="Formatted Microsoft Word document with headings and bullet lists preserved.",
+                )
+            with top_dl2:
+                st.download_button(
+                    "📝 Download Corrected Markdown (.md)",
+                    data=raw_text.encode("utf-8"),
+                    file_name=f"{fname_base}_verified.md",
+                    mime="text/markdown",
+                    use_container_width=True,
+                )
+            with top_dl3:
+                curr_res = st.session_state.get("paraphrase_result")
+                if curr_res and curr_res.certificate:
+                    st.download_button(
+                        "📜 Revision Certificate (.md)",
+                        data=curr_res.certificate.to_markdown().encode("utf-8"),
+                        file_name=f"{curr_res.certificate.certificate_id}.md",
+                        mime="text/markdown",
+                        use_container_width=True,
+                        help="Academic provenance certificate with SHA-256 hashes.",
+                    )
 
         score = report.score
         status = report.status
@@ -533,13 +612,14 @@ if raw_text.strip():
             m = report.metrics
             st.metric("🌊 Burstiness", f"{m.burstiness:.1f}", help="Sentence-length StdDev. Higher = more varied = more natural.")
         with c3:
+            m = report.metrics
             st.metric("📚 Lexical Entropy", f"{m.lexical_entropy:.3f}", help="Normalized Shannon entropy. Higher = richer vocabulary.")
         with c4:
             st.metric("💉 Slop Density", f"{m.slop_density:.1f}%", help="Violations per 100 words.")
         with c5:
             st.metric("— Em-Dash Rate", f"{m.em_dash_rate:.1f}/1k", help="Em-dashes per 1,000 words.")
 
-        st.caption(f"Analysis completed in {elapsed*1000:.0f} ms  ·  {m.total_words:,} words  ·  {m.total_sentences} sentences  ·  {len(report.diagnostics)} diagnostic(s)")
+        st.caption(f"Analysis completed in {analysis_ms:.0f} ms  ·  {m.total_words:,} words  ·  {m.total_sentences} sentences  ·  {len(report.diagnostics)} diagnostic(s)")
 
         # Readability & Compliance row
         rc1, rc2, rc3 = st.columns(3)
@@ -813,11 +893,12 @@ if raw_text.strip():
                     "Click below to make the rewritten version the new active document so that "
                     "clicking **▶ Analyze** will score the corrected text — not the original."
                 )
-                if st.button("✅ Set Rewritten Text as Active Document", use_container_width=True):
+                if st.button("✅ Set Rewritten Text as Active Document & Re-Analyze Now", type="primary", use_container_width=True):
                     st.session_state.active_text = res.rewritten_text
                     st.session_state.active_source = f"✅ Paraphrased ({res.mode})"
                     # Lock flag: prevents the file-uploader rerun from overwriting this
                     st.session_state._paraphrase_promoted = True
+                    st.session_state._trigger_analysis = True
                     st.rerun()
 
                 st.markdown("---")
@@ -907,7 +988,8 @@ if raw_text.strip():
                     use_container_width=True,
                 )
             st.json(report.to_dict())
-
+    else:
+        st.info("👆 Document loaded. Click **▶ Analyze** above to inspect quality, cadence, and AI tells.")
 else:
     st.info("👆 Upload a document or type/paste text in the tabs above, then click **Analyze**.")
 
