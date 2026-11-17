@@ -251,6 +251,18 @@ raw_text = ""
 source_format = "Plain Text"
 converted_md = ""
 
+# ── Session State: Active Working Document ────────────────────────────────────
+# Tracks the current text being analyzed. Starts as the uploaded/pasted text,
+# but is updated when the user promotes a paraphrased version as the active doc.
+if "active_text" not in st.session_state:
+    st.session_state.active_text = ""
+if "active_source" not in st.session_state:
+    st.session_state.active_source = "Plain Text"
+if "active_filename" not in st.session_state:
+    st.session_state.active_filename = "document"
+if "paraphrase_result" not in st.session_state:
+    st.session_state.paraphrase_result = None
+
 # ── Tab 1: File Upload ───────────────────────────────────────────────────────
 
 with tab_upload:
@@ -278,6 +290,11 @@ with tab_upload:
                     mime="text/markdown",
                 )
 
+        # Set new upload as the active working document
+        st.session_state.active_text = converted_md
+        st.session_state.active_source = source_format
+        st.session_state.active_filename = uploaded.name.rsplit(".", 1)[0]
+        st.session_state.paraphrase_result = None  # Clear any prior paraphrase on new upload
         raw_text = converted_md
 
 # ── Tab 2: Paste Text ────────────────────────────────────────────────────────
@@ -289,8 +306,18 @@ with tab_type:
         placeholder="Paste your AI-generated or human-written text here…",
     )
     if pasted.strip():
+        st.session_state.active_text = pasted
+        st.session_state.active_source = "Typed / Pasted"
+        st.session_state.active_filename = "document"
+        st.session_state.paraphrase_result = None
         raw_text = pasted
         source_format = "Typed / Pasted"
+
+# ── Resolve Active Working Text ───────────────────────────────────────────────
+# If a paraphrase has been promoted, use that; otherwise use the uploaded/pasted text.
+if not raw_text.strip() and st.session_state.active_text.strip():
+    raw_text = st.session_state.active_text
+    source_format = st.session_state.active_source
 
 # ── Tab 3: Feature Guide & Documentation ────────────────────────────────────
 
@@ -438,19 +465,38 @@ Audit documents directly inside your writing environment without switching tabs!
 if raw_text.strip():
     st.markdown("---")
 
+    # Active document status banner
+    is_paraphrased_active = st.session_state.get("active_source", "").startswith("✅ Paraphrased")
+    if is_paraphrased_active:
+        st.success(
+            "🔄 **Active Document: Paraphrased Version** — The rewritten text is now being used for analysis. "
+            "Upload a new file or paste new text to reset."
+        )
+    elif st.session_state.get("paraphrase_result") is not None:
+        st.info(
+            "ℹ️ **Original document is still active.** A paraphrased version exists below — click "
+            "**'✅ Set as Active Document'** in the Paraphraser section to analyze the corrected text instead."
+        )
+
     col_btn, col_words = st.columns([1, 3])
     with col_btn:
         run_analysis = st.button("▶ Analyze", type="primary", use_container_width=True)
     with col_words:
         word_count = len(raw_text.split())
         char_count = len(raw_text)
-        st.caption(f"📏 {word_count:,} words  ·  {char_count:,} characters  ·  Source: **{source_format}**")
+        active_label = st.session_state.get("active_source", source_format)
+        st.caption(f"📏 {word_count:,} words  ·  {char_count:,} characters  ·  Active Source: **{active_label}**")
 
     if run_analysis:
+        # Always analyze the current active_text from session state (which may be
+        # the original upload OR the promoted paraphrased version)
+        text_to_analyze = st.session_state.get("active_text", raw_text) or raw_text
         with st.spinner("Running anti-slop analysis…"):
             t0 = time.perf_counter()
-            report = pipeline.analyze(raw_text, auto_sanitize=auto_fix, deep_fix=deep_fix)
+            report = pipeline.analyze(text_to_analyze, auto_sanitize=auto_fix, deep_fix=deep_fix)
             elapsed = time.perf_counter() - t0
+        # Keep raw_text in sync with what was actually analyzed
+        raw_text = text_to_analyze
 
         # ── Score Header ──────────────────────────────────────────────────────
 
@@ -726,53 +772,87 @@ if raw_text.strip():
                                 )
 
                         if res:
-                            delta_sign = "+" if res.score_delta >= 0 else ""
-                            st.markdown(
-                                f'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:0.8rem 1rem;margin-bottom:0.8rem">'
-                                f'<strong style="color:#166534">Quality Verified!</strong> '
-                                f'Original Score: <strong>{res.original_report.score:.0f}</strong> ➔ '
-                                f'Verified Score: <strong style="color:#15803d">{res.verification_report.score:.0f}/100</strong> '
-                                f'(<span style="color:#16a34a;font-weight:600">{delta_sign}{res.score_delta:.0f} pts</span>) '
-                                f'· Latency: {res.latency_ms:.0f} ms'
-                                f'</div>',
-                                unsafe_allow_html=True,
-                            )
-                            if res.fact_warnings:
-                                for fw in res.fact_warnings:
-                                    st.warning(f"⚠️ **Factual Integrity Warning:** {fw}")
-                            else:
-                                st.caption("🛡️ **Factual Consistency:** All numerical figures, percentages, and citations are preserved.")
-                            st.text_area("Clean Rewritten Text", value=res.rewritten_text, height=200)
-                            col_dl1, col_dl2 = st.columns(2)
-                            with col_dl1:
-                                st.download_button(
-                                    "⬇ Download as Markdown (.md)",
-                                    data=res.rewritten_text.encode("utf-8"),
-                                    file_name="verified_document.md",
-                                    mime="text/markdown",
-                                    use_container_width=True,
-                                )
-                            with col_dl2:
-                                from antislop.adapters.docx_exporter import markdown_to_docx_bytes
-                                docx_bytes = markdown_to_docx_bytes(res.rewritten_text, title="Verified Clean Document")
-                                st.download_button(
-                                    "⬇ Download as Word (.docx)",
-                                    data=docx_bytes,
-                                    file_name="verified_document.docx",
-                                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                                    use_container_width=True,
-                                )
-                            if res.certificate:
-                                st.download_button(
-                                    "📜 Download Editorial Revision Certificate (.md)",
-                                    data=res.certificate.to_markdown().encode("utf-8"),
-                                    file_name=f"{res.certificate.certificate_id}.md",
-                                    mime="text/markdown",
-                                    use_container_width=True,
-                                    help="Attach to academic submissions as verifiable proof of ethical linguistic refinement.",
-                                )
+                            # Save result to session state so it persists across reruns
+                            st.session_state.paraphrase_result = res
                     except Exception as e:
                         st.error(f"Paraphrase failed: {e}")
+
+            # ── Persistent paraphrase output (shown after button click and on reruns)
+            res = st.session_state.get("paraphrase_result")
+            if res:
+                delta_sign = "+" if res.score_delta >= 0 else ""
+                st.markdown(
+                    f'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:0.8rem 1rem;margin-bottom:0.8rem">'
+                    f'<strong style="color:#166534">✅ Quality Verified!</strong> '
+                    f'Original Score: <strong>{res.original_report.score:.0f}</strong> ➔ '
+                    f'Verified Score: <strong style="color:#15803d">{res.verification_report.score:.0f}/100</strong> '
+                    f'(<span style="color:#16a34a;font-weight:600">{delta_sign}{res.score_delta:.0f} pts</span>) '
+                    f'· Latency: {res.latency_ms:.0f} ms'
+                    f'</div>',
+                    unsafe_allow_html=True,
+                )
+                if res.fact_warnings:
+                    for fw in res.fact_warnings:
+                        st.warning(f"⚠️ **Factual Integrity Warning:** {fw}")
+                else:
+                    st.caption("🛡️ **Factual Consistency:** All numerical figures, percentages, and citations are preserved.")
+
+                st.text_area("✏️ Rewritten Text (ready for download or analysis)", value=res.rewritten_text, height=220)
+
+                # ── Set as Active Document ──────────────────────────────────
+                st.markdown("**🔄 Use this Rewritten Text for the Next Analysis?**")
+                st.caption(
+                    "By default, the original uploaded/pasted document stays active. "
+                    "Click below to make the rewritten version the new active document so that "
+                    "clicking **▶ Analyze** will score the corrected text — not the original."
+                )
+                if st.button("✅ Set Rewritten Text as Active Document", use_container_width=True):
+                    st.session_state.active_text = res.rewritten_text
+                    st.session_state.active_source = f"✅ Paraphrased ({res.mode})"
+                    raw_text = res.rewritten_text
+                    st.success(
+                        "🎯 **Rewritten text is now the active document!** "
+                        "Click **▶ Analyze** to re-score the corrected version."
+                    )
+                    st.rerun()
+
+                st.markdown("---")
+                st.markdown("#### 📥 Download Corrected Document")
+
+                fname_base = st.session_state.get("active_filename", "verified_document")
+                from antislop.adapters.docx_exporter import markdown_to_docx_bytes
+
+                col_dl1, col_dl2, col_dl3 = st.columns(3)
+                with col_dl1:
+                    st.download_button(
+                        "📄 Download as Word (.docx)",
+                        data=markdown_to_docx_bytes(res.rewritten_text, title=f"{fname_base} — Verified"),
+                        file_name=f"{fname_base}_verified.docx",
+                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                        use_container_width=True,
+                        help="Fully formatted Microsoft Word document with headings and bullet lists preserved.",
+                    )
+                with col_dl2:
+                    st.download_button(
+                        "📝 Download as Markdown (.md)",
+                        data=res.rewritten_text.encode("utf-8"),
+                        file_name=f"{fname_base}_verified.md",
+                        mime="text/markdown",
+                        use_container_width=True,
+                        help="Plain Markdown — ideal for Overleaf, GitHub, Obsidian, or any text editor.",
+                    )
+                with col_dl3:
+                    if res.certificate:
+                        st.download_button(
+                            "📜 Revision Certificate (.md)",
+                            data=res.certificate.to_markdown().encode("utf-8"),
+                            file_name=f"{res.certificate.certificate_id}.md",
+                            mime="text/markdown",
+                            use_container_width=True,
+                            help="Academic provenance certificate with SHA-256 hashes for journal submission.",
+                        )
+                    else:
+                        st.button("📜 Revision Certificate", disabled=True, use_container_width=True, help="Run paraphrase to generate certificate.")
 
         # ── Remediated Output ─────────────────────────────────────────────────
 
