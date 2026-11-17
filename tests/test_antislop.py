@@ -702,5 +702,29 @@ class TestWorldEnglishesAndContextGuard(unittest.TestCase):
         self.assertTrue(guard.is_exempt(archaeo_text, (match_idx, match_idx + 5)))
 
 
+class TestDualRunner(unittest.TestCase):
+    def test_start_script_imports_and_helpers(self):
+        import start
+        self.assertTrue(callable(start.is_port_in_use))
+        self.assertTrue(callable(start.wait_for_health))
+        
+        # Test an unallocated high ephemeral port is not in use
+        self.assertFalse(start.is_port_in_use(59182))
+        
+        # Test timeout on non-existent port
+        self.assertFalse(start.wait_for_health("http://127.0.0.1:59182/health", timeout=0.2))
+
+    def test_cli_has_start_flag(self):
+        import antislop.cli
+        from unittest.mock import patch
+        
+        # Verify parser handles --start flag
+        with patch("sys.argv", ["antislop", "--help"]):
+            try:
+                antislop.cli.main()
+            except SystemExit as e:
+                self.assertEqual(e.code, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

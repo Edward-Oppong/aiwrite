@@ -27,11 +27,18 @@ def main() -> int:
     parser.add_argument("--export-vale", help="Export AntiSlop rules as a native Vale style package (.vale/styles/AntiSlop)")
     parser.add_argument("--export-vscode", action="store_true", help="Generate .vscode/settings.json and tasks for real-time editor diagnostics")
     parser.add_argument("--update", action="store_true", help="Sync latest community rulesets and AI slop patterns from remote feeds")
+    parser.add_argument("--start", action="store_true", help="Start both the REST API backend and the Streamlit frontend together")
     parser.add_argument("--serve", action="store_true", help="Start the headless REST API microservice (FastAPI + OpenAPI docs)")
     parser.add_argument("--port", type=int, default=8000, help="Port for REST API server (default: 8000)")
     parser.add_argument("--host", default="0.0.0.0", help="Host interface for REST API server (default: 0.0.0.0)")
 
     args = parser.parse_args()
+
+    # Handle Full-Stack Start (Backend + Frontend)
+    if getattr(args, "start", False) or (args.input == "start"):
+        start_script = Path(__file__).resolve().parent.parent / "start.py"
+        import subprocess
+        return subprocess.run([sys.executable, str(start_script)] + sys.argv[2:]).returncode
 
     # Handle Headless REST API server
     if args.serve or (args.input == "serve"):

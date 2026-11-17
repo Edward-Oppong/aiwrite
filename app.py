@@ -303,6 +303,8 @@ with tab_guide:
 
     with st.expander("🚀 1. Quick Start: 3-Step Workflow", expanded=True):
         st.markdown("""
+> 💡 **Unified Full-Stack Runner:** To launch both this web frontend (`http://localhost:8501`) and the REST API backend (`http://localhost:8000`) in one command, run `python start.py` or double-click `start.bat`!
+
 1. **Input Your Text:** Upload a **PDF, DOCX, TXT, MD, LaTeX (.tex)** file or paste text directly in the *Paste / Type Text* tab.
 2. **Review Diagnostics:** Click **▶ Analyze** to view your overall Quality Score, Cadence Variance, Lexical Clichés, and Wikipedia WP:AISIGNS tells.
 3. **De-Slop & Export:**

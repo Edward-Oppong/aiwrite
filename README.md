@@ -94,8 +94,31 @@ pip install pymupdf4llm mammoth
 
 ## Usage
 
-### 1. Interactive Web Dashboard
-Launch the local web UI:
+### 🚀 1. One-Click Full-Stack Launcher (Backend + Frontend Together)
+Start both the **FastAPI REST API backend** (`http://localhost:8000`) and the **Streamlit web frontend** (`http://localhost:8501`) simultaneously with unified logging, automatic health checks, and graceful shutdown on `Ctrl+C`:
+
+```bash
+# Python runner (Windows, macOS, Linux)
+python start.py
+
+# Or Windows Batch / PowerShell shortcuts:
+start.bat        # Double-click in Windows Explorer or run in CMD
+.\start.ps1      # Run in PowerShell
+
+# Or via the AntiSlop CLI:
+antislop start
+```
+
+**Runner Flags:**
+- `python start.py --no-browser` (starts both without auto-opening the browser)
+- `python start.py --backend-port 8000 --frontend-port 8501` (custom ports)
+- `python start.py --backend-only` (starts only the FastAPI microservice)
+- `python start.py --frontend-only` (starts only the Streamlit dashboard)
+
+---
+
+### 2. Interactive Web Dashboard
+Launch the frontend standalone:
 ```bash
 streamlit run app.py
 ```
