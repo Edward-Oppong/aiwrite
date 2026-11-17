@@ -734,6 +734,15 @@ if raw_text.strip():
                 help=val_rep.suggested_budget_action
             )
             st.caption(f"{val_rep.budget_status}")
+            if val_rep.target_words and val_rep.total_words > val_rep.target_words:
+                from antislop.adapters.budget_pruner import prune_to_budget
+                if st.button(f"✂️ Prune Fluff to Hit Budget ({val_rep.target_words:,} words)", key="btn_prune_budget", use_container_width=True):
+                    pruned_res = prune_to_budget(raw_text, val_rep.target_words)
+                    st.session_state.active_text = pruned_res.pruned_text
+                    st.session_state.active_source = f"✂️ Pruned to {val_rep.target_words:,} words"
+                    st.session_state._paraphrase_promoted = True
+                    st.session_state._trigger_analysis = True
+                    st.rerun()
         with vr2:
             st.metric(
                 "🧬 Construct Validity",
@@ -748,6 +757,58 @@ if raw_text.strip():
                 help="Intra-document cadence & density consistency across sections. Low score flags erratic patchwork authorship."
             )
             st.caption(f"{val_rep.reliability_rating}")
+
+        # ── Rhetorical & Linguistic Diagnostics ─────────────────────────────
+        from antislop.layers.rhetorical_inspector import (
+            analyze_nominalizations,
+            analyze_passive_voice,
+            analyze_sentence_openers,
+        )
+        nom_res = analyze_nominalizations(raw_text)
+        pas_res = analyze_passive_voice(raw_text)
+        opn_res = analyze_sentence_openers(raw_text)
+
+        rh1, rh2, rh3 = st.columns(3)
+        with rh1:
+            st.metric(
+                "🧟 Zombie Nouns (Nominalizations)",
+                f"{nom_res.nominalization_density_pct:.1f}%",
+                help="Density of abstract Latinate nouns (-tion, -ment, -ance). Lower is punchier and easier to read.",
+            )
+            st.caption(nom_res.rating)
+        with rh2:
+            st.metric(
+                "🕊️ Passive Voice Ratio",
+                f"{pas_res.passive_ratio_pct:.1f}%",
+                help="Percentage of sentences using passive 'to be' auxiliary constructions. Lower encourages active agent framing.",
+            )
+            st.caption(pas_res.rating)
+        with rh3:
+            st.metric(
+                "🔤 Sentence Opener Diversity",
+                f"{opn_res.diversity_score:.0f}/100",
+                help="Measures diversity of sentence-starting words. Flags anaphora ruts where consecutive sentences start identically.",
+            )
+            st.caption(opn_res.rating)
+
+        # Detailed linguistic inspector expander
+        has_linguistic_issues = bool(nom_res.detected_phrases or opn_res.opener_ruts or pas_res.passive_ratio_pct > 35.0)
+        with st.expander(f"🧬 Linguistic & Rhetorical Diagnostics · {nom_res.rating} · {pas_res.rating}", expanded=False):
+            if nom_res.detected_phrases:
+                st.markdown("##### 🧟 Nominalized Zombie Noun Replacements:")
+                for n_item in nom_res.detected_phrases[:4]:
+                    st.markdown(f"- `{n_item['match']}` ➔ **{n_item['suggestion']}** (*{n_item['message']}*)")
+            if opn_res.opener_ruts:
+                st.warning("⚠️ **Opener Rut Detected:** Multiple consecutive sentences start with the exact same word:")
+                for s_i, e_i, w_rut in opn_res.opener_ruts:
+                    st.markdown(f"- Sentences **{s_i}–{e_i}** all start with **`{w_rut}`**")
+            elif opn_res.top_openers:
+                top_str = ", ".join(f"**{w}** ({pct}%)" for w, c, pct in opn_res.top_openers[:3])
+                st.caption(f"Top sentence openers: {top_str}")
+            if pas_res.sample_passive_sentences:
+                st.markdown("##### 🕊️ Sample Passive Sentences (Consider reframing with active agent):")
+                for s_pass in pas_res.sample_passive_sentences[:2]:
+                    st.caption(f"• *\"{s_pass[:90]}...\"*")
 
         # ── Sentence Rhythm & Cadence Visualizer ─────────────────────────────
         from antislop.adapters.cadence_analyzer import analyze_sentence_cadence
@@ -875,7 +936,7 @@ if raw_text.strip():
                     continue
                 icon, label = layer_meta.get(layer_key, ("•", layer_key.title()))
                 with st.expander(f"{icon} {label}  `{len(diags)} issue(s)`", expanded=True):
-                    for d in diags:
+                    for idx_d, d in enumerate(diags):
                         sev = d.severity.value
                         card_cls = f"diag-{sev.lower()}"
                         badge_cls = f"badge-{sev}"
@@ -883,6 +944,15 @@ if raw_text.strip():
                         if len(preview) > 70:
                             preview = preview[:67] + "…"
                         rule_id = d.rule_id
+
+                        # Extract first candidate suggestion if clean
+                        first_sugg = ""
+                        if d.suggestion and "," in d.suggestion:
+                            cand = d.suggestion.split(",")[0].strip()
+                            if not any(cand.lower().startswith(x) for x in ("describe", "omit", "conclude", "state")):
+                                first_sugg = cand
+                        elif d.suggestion and not any(d.suggestion.lower().startswith(x) for x in ("describe", "omit", "conclude", "state", "use")):
+                            first_sugg = d.suggestion.strip()
 
                         st.markdown(
                             f'<div class="diag-card {card_cls}">'
@@ -902,13 +972,68 @@ if raw_text.strip():
                             unsafe_allow_html=True,
                         )
 
+                        # Interactive 1-Click Accept Suggestion
+                        if d.match_text and first_sugg:
+                            b_c1, b_c2 = st.columns([1, 4])
+                            with b_c1:
+                                if st.button(f"⚡ Accept '{first_sugg}'", key=f"btn_accept_{layer_key}_{idx_d}", use_container_width=True):
+                                    st.session_state.active_text = raw_text.replace(d.match_text, first_sugg, 1)
+                                    st.session_state.active_source = f"✏️ In-place Edit ('{first_sugg}')"
+                                    st.session_state._paraphrase_promoted = True
+                                    st.session_state._trigger_analysis = True
+                                    st.rerun()
+
+        # ── Citation & DOI Sanity Resolver ───────────────────────────────────
+        from antislop.adapters.citation_resolver import audit_document_citations
+        cite_audit = audit_document_citations(raw_text, check_online=True)
+        if cite_audit.total_citations_found > 0:
+            cite_icon = "✅" if cite_audit.unresolved_count == 0 else "⚠️"
+            with st.expander(f"{cite_icon} Citation & DOI Sanity Audit · {cite_audit.status} ({cite_audit.total_citations_found} found)", expanded=False):
+                st.caption("Verifies DOIs, PMIDs, and arXiv preprints against Crossref to detect hallucinated academic references.")
+                for c in cite_audit.citations:
+                    if c.is_valid:
+                        meta_parts = [p for p in (c.journal, c.year, c.authors) if p]
+                        meta_str = f" · *{', '.join(meta_parts)}*" if meta_parts else ""
+                        st.markdown(f"- ✅ **{c.identifier}** ({c.id_type}): **{c.title}**{meta_str}")
+                    else:
+                        st.markdown(f"- ⚠️ **{c.identifier}**: <span style='color:#ef4444;font-weight:600'>{c.error_message}</span>", unsafe_allow_html=True)
+
+        # ── Academic AI Authorship Disclosure Generator ─────────────────────
+        with st.expander("📜 Journal AI Authorship Disclosure Generator (ICMJE / COPE)", expanded=False):
+            st.caption("Generate publication-ready compliance declarations adhered to by major academic publishers.")
+            disc_col1, disc_col2 = st.columns([1, 2])
+            with disc_col1:
+                disc_pub = st.selectbox(
+                    "Publisher Policy",
+                    ["Springer Nature", "Elsevier", "IEEE", "COPE / ICMJE General"],
+                    key="disc_pub_select"
+                )
+                pub_key_map = {
+                    "Springer Nature": "nature",
+                    "Elsevier": "elsevier",
+                    "IEEE": "ieee",
+                    "COPE / ICMJE General": "general_cope"
+                }
+            from antislop.adapters.disclosure_generator import generate_disclosure
+            import hashlib
+            doc_digest = f"SHA256:{hashlib.sha256(raw_text.encode('utf-8')).hexdigest()[:16].upper()}"
+            disc_text = generate_disclosure(publisher=pub_key_map[disc_pub], doc_hash=doc_digest)
+            st.markdown(disc_text)
+            st.download_button(
+                "⬇ Download Authorship Disclosure (.md)",
+                data=disc_text.encode("utf-8"),
+                file_name=f"ai_authorship_disclosure_{pub_key_map[disc_pub]}.md",
+                mime="text/markdown",
+                use_container_width=True,
+            )
+
         # ── Annotated View ────────────────────────────────────────────────────
         import streamlit.components.v1 as components
         from antislop.adapters.diff_renderer import render_inline_highlights, render_diff
 
         st.markdown("---")
         st.subheader("🔍 Annotated View")
-        ann_tab1, ann_tab2 = st.tabs(["🎨 Highlighted Source", "⚡ Before / After Diff"])
+        ann_tab1, ann_tab2, ann_tab3 = st.tabs(["🎨 Highlighted Source", "⚡ Before / After Diff", "🗺️ Paragraph Heatmap"])
 
         with ann_tab1:
             st.markdown(
@@ -930,6 +1055,24 @@ if raw_text.strip():
                 components.html(diff_html, height=400, scrolling=True)
             else:
                 st.info("Enable **🔧 Deep Fix** in the sidebar and re-analyze to see what would be changed.")
+
+        with ann_tab3:
+            from antislop.adapters.paragraph_heatmap import generate_paragraph_heatmap
+            heat_items = generate_paragraph_heatmap(raw_text, pipeline)
+            if heat_items:
+                st.caption(f"Evaluated {len(heat_items)} substantive paragraphs across your manuscript:")
+                for h in heat_items:
+                    col_h1, col_h2, col_h3 = st.columns([1, 4, 1])
+                    with col_h1:
+                        st.markdown(f"<div style='background:{h.color_hex};color:white;border-radius:4px;padding:4px 8px;text-align:center;font-weight:700;'>P{h.paragraph_index}: {h.score:.0f}</div>", unsafe_allow_html=True)
+                    with col_h2:
+                        st.markdown(f"**{h.word_count} words** · *\"{h.text_preview}\"*")
+                        if h.issues:
+                            st.caption("Issues: " + " · ".join(h.issues[:2]))
+                    with col_h3:
+                        st.caption(f"`{h.status}`")
+            else:
+                st.info("No multi-line paragraphs detected to score.")
 
         # ── Fix Log ───────────────────────────────────────────────────────────
 

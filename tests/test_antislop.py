@@ -937,6 +937,77 @@ class TestActiveDocumentStateFlow(unittest.TestCase):
         self.assertIn("before", cleaned)
         self.assertNotIn("; ", cleaned)  # compound semicolon split
 
+    def test_rhetorical_inspector(self):
+        """Rhetorical inspector must detect zombie nouns, passive voice, and opener ruts."""
+        from antislop.layers.rhetorical_inspector import (
+            analyze_nominalizations,
+            analyze_passive_voice,
+            analyze_sentence_openers,
+        )
+        text = (
+            "The investigation was conducted by the research team. "
+            "The implementation of the algorithm was observed. "
+            "The methodology was evaluated under strict controls."
+        )
+        nom = analyze_nominalizations(text)
+        self.assertGreater(nom.nominalization_density_pct, 0.0)
+        self.assertTrue(any(p["suggestion"] == "investigate" for p in nom.detected_phrases))
+
+        pas = analyze_passive_voice(text)
+        self.assertGreaterEqual(pas.passive_ratio_pct, 50.0)
+
+        opn = analyze_sentence_openers(text)
+        self.assertLess(opn.diversity_score, 50.0)
+        self.assertEqual(len(opn.opener_ruts), 1)
+        self.assertEqual(opn.opener_ruts[0][2], "The")
+
+    def test_citation_resolver_offline(self):
+        """Citation resolver must extract DOIs and PubMed IDs."""
+        from antislop.adapters.citation_resolver import audit_document_citations
+        text = "Reference study published at doi: 10.1038/nature12373 and PMID: 24089245."
+        audit = audit_document_citations(text, check_online=False)
+        self.assertEqual(audit.total_citations_found, 2)
+        self.assertEqual(audit.status, "ALL CITATIONS VERIFIED")
+
+    def test_budget_pruner_preserves_facts(self):
+        """Budget pruner must cut filler while preserving numbers, percentages, and citations."""
+        from antislop.adapters.budget_pruner import prune_to_budget
+        text = (
+            "It is worth noting that we observed important preliminary findings. "
+            "The primary cohort demonstrated 95.4% survival rate with p < 0.01. "
+            "Needless to say, further discussion is required. "
+            "Reference data is cited in [1]."
+        )
+        res = prune_to_budget(text, target_words=15)
+        self.assertTrue(res.facts_preserved)
+        self.assertIn("95.4%", res.pruned_text)
+        self.assertIn("p < 0.01", res.pruned_text)
+        self.assertIn("[1]", res.pruned_text)
+        self.assertNotIn("It is worth noting that", res.pruned_text)
+
+    def test_disclosure_generator(self):
+        """Disclosure generator must output publication-ready declarations."""
+        from antislop.adapters.disclosure_generator import generate_disclosure
+        nature_disc = generate_disclosure("nature")
+        self.assertIn("Springer Nature", nature_disc)
+        self.assertIn("AntiSlop", nature_disc)
+
+        elsevier_disc = generate_disclosure("elsevier")
+        self.assertIn("Elsevier", elsevier_disc)
+
+    def test_dynamic_dictionary_manager(self):
+        """DynamicDictionaryManager must store, retrieve, and hot-reload genre mappings."""
+        from antislop.core.dictionary_manager import dynamic_dict
+        ok, msg = dynamic_dict.add_synonym(
+            genre="academic",
+            pattern="pivotal trial",
+            replacement="determinative clinical investigation",
+            note="Clinical trial descriptor"
+        )
+        self.assertTrue(ok)
+        acad_syns = dynamic_dict.get_genre_synonyms("academic")
+        self.assertTrue(any("pivotal trial" in pat for pat, _ in acad_syns))
+
 
 if __name__ == "__main__":
     unittest.main()

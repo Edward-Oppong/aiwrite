@@ -153,6 +153,11 @@
         "pattern": "game-changing technology",
         "replacement": "substantive empirical advancement",
         "note": "Academic tech descriptor"
+      },
+      {
+        "pattern": "pivotal trial",
+        "replacement": "determinative clinical investigation",
+        "note": "Clinical trial descriptor"
       }
     ],
     "technical-docs": [
