@@ -15,6 +15,39 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 
+def validate_regex_safety(pattern: str) -> Tuple[bool, str]:
+    """
+    Validates a regex pattern against ReDoS (Regular Expression Denial of Service)
+    catastrophic backtracking vulnerabilities.
+    Rejects nested quantifiers, overlapping repetitions, and unconstrained wildcards.
+    """
+    clean = pattern.strip()
+    if not clean:
+        return False, "Pattern cannot be empty."
+
+    # 1. Test standard regex compilation
+    try:
+        re.compile(clean)
+    except re.error as e:
+        return False, f"Invalid regex syntax: {e}"
+
+    # 2. Check for nested quantifiers: (a+)+, (a*)*, (a+)*, (a*)+, (a{1,5})+, etc.
+    nested_quantifiers = [
+        r"\([^)]*[\+\*][^)]*\)[\+\*]",
+        r"\([^)]*\{[0-9,]+\}[^)]*\)[\+\*]",
+        r"\([^)]*[\+\*][^)]*\)\{[0-9,]+\}",
+    ]
+    for nq in nested_quantifiers:
+        if re.search(nq, clean):
+            return False, "Rejected dangerous pattern: nested quantifiers detected (risk of ReDoS / catastrophic CPU freeze)."
+
+    # 3. Check for unconstrained wildcard loops: (.*)+ or (.+)*
+    if re.search(r"\(\.[*+][^)]*\)[*+]", clean):
+        return False, "Rejected dangerous pattern: unconstrained wildcard inside repetition group."
+
+    return True, "Pattern is safe."
+
+
 class DynamicDictionaryManager:
     """
     Thread-safe dynamic lexicon manager that supports runtime addition,
@@ -80,19 +113,13 @@ class DynamicDictionaryManager:
         if not clean_pat or not clean_rep:
             return False, "Pattern and replacement must not be empty."
 
-        # Safety check: compile regex to ensure valid syntax
-        try:
-            re.compile(clean_pat, re.IGNORECASE)
-        except re.error as e:
-            # If bare word without regex syntax, wrap in word boundary automatically
-            if re.match(r"^[\w\s\-']+$", clean_pat):
-                clean_pat = rf"\b{re.escape(clean_pat)}\b"
-                try:
-                    re.compile(clean_pat, re.IGNORECASE)
-                except re.error as e2:
-                    return False, f"Invalid pattern syntax: {e2}"
-            else:
-                return False, f"Invalid regex syntax: {e}"
+        # Safety check: compile regex to ensure valid syntax and guard against ReDoS
+        if re.match(r"^[\w\s\-']+$", clean_pat):
+            clean_pat = rf"\b{re.escape(clean_pat)}\b"
+
+        is_safe, err_msg = validate_regex_safety(clean_pat)
+        if not is_safe:
+            return False, err_msg
 
         self._ensure_loaded()
         raw_data = dict(self._cached_raw)

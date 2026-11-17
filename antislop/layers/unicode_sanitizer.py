@@ -86,6 +86,10 @@ class UnicodeSanitizer:
             cleaned, zw_diags = self._clean_zero_width(cleaned)
             diagnostics.extend(zw_diags)
 
+        # 5. Detect and normalize mixed-script homoglyph evasion (Cyrillic lookalikes in Latin words)
+        cleaned, homo_diags = self._clean_homoglyphs(cleaned)
+        diagnostics.extend(homo_diags)
+
         return cleaned, diagnostics
 
     def _clean_agent_delimiters(self, text: str) -> Tuple[str, List[Diagnostic]]:
@@ -248,3 +252,41 @@ class UnicodeSanitizer:
 
         filtered_text = "".join(ch for i, ch in enumerate(chars) if keep_mask[i])
         return filtered_text, diags
+
+    def _clean_homoglyphs(self, text: str) -> Tuple[str, List[Diagnostic]]:
+        """
+        Detects adversarial homoglyphs (e.g. Cyrillic lookalikes inserted into Latin words)
+        to prevent regex circumvention, and normalizes them back to Latin ASCII.
+        """
+        homoglyph_map = {
+            "а": "a", "с": "c", "е": "e", "о": "o", "р": "p", "ѕ": "s", "х": "x", "у": "y", "і": "i", "ј": "j",
+            "А": "A", "В": "B", "С": "C", "Е": "E", "Н": "H", "І": "I", "Ј": "J", "К": "K", "М": "M", "О": "O",
+            "Р": "P", "Т": "T", "Х": "X", "У": "Y",
+        }
+        diags: List[Diagnostic] = []
+        result = text
+
+        # Find words that mix Latin ASCII with Cyrillic lookalikes
+        word_pattern = re.compile(r"\b[\w\u0400-\u04ff]+\b")
+        for match in word_pattern.finditer(text):
+            word = match.group(0)
+            has_latin = any("a" <= ch.lower() <= "z" for ch in word)
+            homos_in_word = [ch for ch in word if ch in homoglyph_map]
+
+            if has_latin and homos_in_word:
+                # Mixed-script word detected — classic adversarial evasion technique!
+                fixed_word = "".join(homoglyph_map.get(ch, ch) for ch in word)
+                diags.append(
+                    Diagnostic(
+                        layer="unicode",
+                        rule_id="HOMOGLYPH_EVASION_ATTEMPT",
+                        message=f"Adversarial mixed-script homoglyph detected in word '{word}'. Normalized to '{fixed_word}'.",
+                        severity=DiagnosticSeverity.HIGH,
+                        span=match.span(),
+                        match_text=word,
+                        suggestion=f"Use standard Latin spelling: {fixed_word}",
+                    )
+                )
+                result = result[: match.start()] + fixed_word + result[match.end() :]
+
+        return result, diags

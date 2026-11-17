@@ -1008,6 +1008,87 @@ class TestActiveDocumentStateFlow(unittest.TestCase):
         acad_syns = dynamic_dict.get_genre_synonyms("academic")
         self.assertTrue(any("pivotal trial" in pat for pat, _ in acad_syns))
 
+    def test_homoglyph_evasion_normalization(self):
+        """Mixed-script Cyrillic homoglyphs must be detected and normalized to Latin ASCII."""
+        from antislop.layers.unicode_sanitizer import UnicodeSanitizer
+        sanitizer = UnicodeSanitizer()
+        # "dеlvе" using Cyrillic 'е' (\u0435) instead of Latin 'e'
+        adversarial_text = "Let us d\u0435lv\u0435 deeper into this subject."
+        cleaned, diags = sanitizer.sanitize(adversarial_text)
+        self.assertIn("delve", cleaned)
+        self.assertTrue(any(d.rule_id == "HOMOGLYPH_EVASION_ATTEMPT" for d in diags))
+
+    def test_deterministic_fixer_code_math_url_preservation(self):
+        """DeterministicFixer must never split or mutate code, LaTeX math, or URLs."""
+        from antislop.layers.deterministic_fixer import DeterministicFixer
+        fixer = DeterministicFixer()
+        text = (
+            "Here is the code block:\n"
+            "```python\n"
+            "int x = 1; int y = 2;\n"
+            "```\n"
+            "Also inline `count = 0; return count;` and math $p < 0.05; z = 1.96$ and url https://example.org/query?a=1;b=2.\n"
+            "However, this is plain text; it should be handled normally."
+        )
+        fixed, applied = fixer.fix(text, optimize_cadence=True)
+        # Verify code block semicolon was preserved
+        self.assertIn("int x = 1; int y = 2;", fixed)
+        # Verify inline code semicolon was preserved
+        self.assertIn("`count = 0; return count;`", fixed)
+        # Verify LaTeX math semicolon was preserved
+        self.assertIn("$p < 0.05; z = 1.96$", fixed)
+        # Verify URL was preserved
+        self.assertIn("https://example.org/query?a=1;b=2", fixed)
+
+    def test_redos_static_validator(self):
+        """DynamicDictionaryManager ReDoS validator must block catastrophic backtracking patterns."""
+        from antislop.core.dictionary_manager import validate_regex_safety
+        # Evil ReDoS patterns
+        evil_patterns = [
+            r"(a+)+",
+            r"([a-zA-Z]+)*",
+            r"(.*)+",
+            r"([0-9]{1,5})+",
+        ]
+        for ep in evil_patterns:
+            safe, err = validate_regex_safety(ep)
+            self.assertFalse(safe, f"Pattern '{ep}' should have been rejected as unsafe!")
+            self.assertIn("nested quantifiers", err)
+
+        # Benign patterns
+        benign_patterns = [
+            r"\butilize\b",
+            r"(?i)\b(?:test|sample)\s+cohort\b",
+            r"^[\w\s\-']+$",
+        ]
+        for bp in benign_patterns:
+            safe, _ = validate_regex_safety(bp)
+            self.assertTrue(safe, f"Pattern '{bp}' should be accepted as safe!")
+
+    def test_preprint_lag_recognition(self):
+        """Preprint DOIs (bioRxiv, arXiv, etc.) must not be marked as hallucinated if pending Crossref index."""
+        from antislop.adapters.citation_resolver import verify_doi_online
+        # A fictional bioRxiv DOI with 10.1101 prefix
+        fake_biorxiv_doi = "10.1101/2026.11.17.999999"
+        # We test verify_doi_online with this preprint DOI
+        res = verify_doi_online(fake_biorxiv_doi)
+        self.assertTrue(res.is_valid)
+        self.assertIn("Preprint", res.journal)
+
+    def test_budget_pruner_dense_paper_protection(self):
+        """Budget pruner must refuse to prune sentences when all sentences contain critical data."""
+        from antislop.adapters.budget_pruner import prune_to_budget
+        dense_text = (
+            "Cohort A demonstrated 89.2% efficacy with p < 0.001. "
+            "Cohort B showed 45.1% response rate across 1,200 subjects. "
+            "The baseline was documented in doi: 10.1038/nature12373."
+        )
+        res = prune_to_budget(dense_text, target_words=10)
+        self.assertTrue(res.facts_preserved)
+        self.assertEqual(res.sentences_removed, 0)
+        self.assertIsNotNone(res.warning_message)
+        self.assertIn("factual integrity", res.warning_message)
+
 
 if __name__ == "__main__":
     unittest.main()

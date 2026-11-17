@@ -22,6 +22,7 @@ class PruneResult:
     sentences_removed: int
     facts_preserved: bool
     removed_sentence_samples: List[str]
+    warning_message: Optional[str] = None
 
 
 # Pattern for critical facts that MUST NOT be deleted
@@ -114,6 +115,19 @@ def prune_to_budget(text: str, target_words: int) -> PruneResult:
     pruned_text = " ".join(retained_sentences)
     final_words = len(re.findall(r"\b\w+\b", pruned_text))
 
+    warning_msg: Optional[str] = None
+    if final_words > target_words:
+        if not prune_candidates:
+            warning_msg = (
+                "All sentences contain critical empirical data (numbers, percentages, p-values, or citations). "
+                "Pruning was halted to protect factual integrity."
+            )
+        else:
+            warning_msg = (
+                f"Pruned {words_cut} words from non-critical sentences. "
+                f"Remaining {final_words} words contain critical empirical facts that were preserved."
+            )
+
     return PruneResult(
         original_words=orig_words,
         target_words=target_words,
@@ -122,4 +136,5 @@ def prune_to_budget(text: str, target_words: int) -> PruneResult:
         sentences_removed=len(removed_indices),
         facts_preserved=True,
         removed_sentence_samples=removed_samples[:5],
+        warning_message=warning_msg,
     )

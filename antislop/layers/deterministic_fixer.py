@@ -90,7 +90,28 @@ class DeterministicFixer:
         Apply deterministic fixes in a safe, ordered sequence.
         Returns (cleaned_text, [list of human-readable fix descriptions]).
         """
-        result = text
+        # Step 0: Mask code blocks, inline code, LaTeX math, and URLs to prevent accidental mutilation
+        masked_tokens: dict[str, str] = {}
+        token_counter = 0
+
+        def _mask_token(match: re.Match) -> str:
+            nonlocal token_counter
+            key = f"__ANTISLOP_LOCKED_TOKEN_{token_counter}__"
+            token_counter += 1
+            masked_tokens[key] = match.group(0)
+            return key
+
+        # 1. Fenced code blocks
+        result = re.sub(r"```[\s\S]*?```", _mask_token, text)
+        # 2. Inline code
+        result = re.sub(r"`[^`\n]+`", _mask_token, result)
+        # 3. Display LaTeX math
+        result = re.sub(r"\$\$[\s\S]*?\$\$", _mask_token, result)
+        # 4. Inline LaTeX math ($p < 0.05$, etc.)
+        result = re.sub(r"(?<!\\)\$[^\$\n]+?\$", _mask_token, result)
+        # 5. URLs
+        result = re.sub(r"https?://[^\s<>\"')]+", _mask_token, result)
+
         applied: List[str] = []
 
         if strip_throat_clearing:
@@ -215,5 +236,9 @@ class DeterministicFixer:
             if new != result:
                 result = new
                 applied.append("Normalized excess blank lines and double spaces.")
+
+        # Unmask protected code, math, and URLs in reverse order
+        for key, orig in reversed(list(masked_tokens.items())):
+            result = result.replace(key, orig)
 
         return result.strip(), applied

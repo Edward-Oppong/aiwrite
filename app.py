@@ -597,6 +597,28 @@ if raw_text.strip():
             "**'✅ Set as Active Document'** in the Paraphraser section to analyze the corrected text instead."
         )
 
+    # Smart Domain Register Auto-Detection Banner
+    if selected_profile == "balanced":
+        legal_matches = re.findall(r"\b(?:v\.|plaintiff|defendant|appellant|appellee|statute|u\.s\.c\.|f\.3d|circuit\s+court|jurisdiction|certiorari)\b", raw_text, re.I)
+        scholarly_matches = re.findall(r"\b(?:lemma|theorem|corollary|q\.e\.d\.|conjecture|proof:|doi:|et\s+al\.|p\s*<\s*0\.\d+)\b", raw_text, re.I)
+        tech_matches = re.findall(r"\b(?:api|endpoint|kubernetes|docker|repo|function|parameter|cli|sdk|json|yaml|stdout)\b", raw_text, re.I)
+
+        if len(legal_matches) >= 4:
+            st.info(
+                f"⚖️ **Legal Domain Detected ({len(legal_matches)} legal terms found):** "
+                "Switch Document Profile in the sidebar to **'legal-brief'** to prevent formal legal citations and terminology from being flagged as jargon."
+            )
+        elif len(scholarly_matches) >= 3:
+            st.info(
+                f"🎓 **Academic Research Prose Detected ({len(scholarly_matches)} scholarly markers found):** "
+                "Switch Document Profile in the sidebar to **'academic'** for calibrated cadence allowances and formal citation verification."
+            )
+        elif len(tech_matches) >= 5:
+            st.info(
+                f"⚙️ **Technical Documentation Detected ({len(tech_matches)} technical terms found):** "
+                "Switch Document Profile in the sidebar to **'technical-docs'** to enable developer imperative cadence benchmarks."
+            )
+
     col_btn, col_words = st.columns([1, 3])
     with col_btn:
         run_analysis = st.button("▶ Analyze", type="primary", use_container_width=True)

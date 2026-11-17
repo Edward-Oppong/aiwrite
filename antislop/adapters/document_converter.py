@@ -53,10 +53,22 @@ def _pdf_to_markdown(file_bytes: bytes) -> str:
 
         # Fallback to robust direct pymupdf extraction
         doc = pymupdf.open(tmp_path)
+        num_pages = len(doc)
+        total_images = sum(len(page.get_images()) for page in doc)
         pages = [page.get_text() for page in doc if page.get_text().strip()]
         doc.close()
         Path(tmp_path).unlink(missing_ok=True)
-        return "\n\n".join(pages)
+
+        extracted_text = "\n\n".join(pages)
+        if len(extracted_text.strip()) < 150 and total_images > 0:
+            return (
+                f"> [!WARNING]\n"
+                f"> **Scanned / Raster PDF Detected ({total_images} image(s) across {num_pages} page(s))**\n\n"
+                f"> This document appears to be a scanned image-only PDF without an embedded digital text layer.\n"
+                f"> AntiSlop requires selectable text to analyze cadence, burstiness, and rhetorical patterns.\n"
+                f"> **Action required:** Please run Optical Character Recognition (OCR) (e.g., Adobe Acrobat 'Recognize Text', `ocrmypdf`, or Apple Preview) to generate a searchable text layer, then re-upload."
+            )
+        return extracted_text
     except ImportError:
         return "[Error: pymupdf not installed. Run: pip install pymupdf]"
     except Exception as e:

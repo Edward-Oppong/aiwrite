@@ -158,6 +158,11 @@
         "pattern": "pivotal trial",
         "replacement": "determinative clinical investigation",
         "note": "Clinical trial descriptor"
+      },
+      {
+        "pattern": "\\bpivotal\\ trial\\b",
+        "replacement": "determinative clinical investigation",
+        "note": "Clinical trial descriptor"
       }
     ],
     "technical-docs": [
