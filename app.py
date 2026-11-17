@@ -553,6 +553,22 @@ if raw_text.strip():
                 )
                 st.bar_chart(df_cadence)
 
+        # ── Score Improvement Advice ─────────────────────────────────────────
+        if status != "PASSED" or (hasattr(cadence, "robotic_zones") and cadence.robotic_zones):
+            pts_needed = max(0, int(85 - score))
+            advice_lines = []
+            if report.diagnostics:
+                advice_lines.append(f"• **Reword {len(report.diagnostics)} Diagnostic(s):** Resolving the flagged terms below will recover up to **+{100 - score:.0f} points** (or use the *Closed-Loop Paraphraser* below for 1-click automatic rephrasing).")
+            if hasattr(cadence, "robotic_zones") and cadence.robotic_zones:
+                zones_summary = ", ".join(f"Sentences {s+1}–{e+1}" for s, e in cadence.robotic_zones)
+                advice_lines.append(f"• **Break Robotic Cadence ({zones_summary}):** These sentences have nearly identical lengths. Split or combine 1–2 sentences to restore natural rhythmic breathing.")
+            advice_lines.append("• **Check Genre Profile:** If this is a research paper, legal document, or creative essay, switch the **Genre Profile** in the left sidebar to calibrate thresholds for your domain.")
+
+            st.info(
+                f"💡 **Actionable Ways to Up Your Score from {score:.0f} to 85+ (PASSED):**\n\n"
+                + "\n\n".join(advice_lines)
+            )
+
         # ── Diagnostics ───────────────────────────────────────────────────────
 
         st.markdown("---")
