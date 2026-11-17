@@ -1,5 +1,5 @@
 {
-  "version": "1.0",
+  "version": "1.2.0",
   "name": "academic_peer_review_tells",
   "description": "Vocabulary and rhetorical markers identified by Stanford/Nature studies as statistically surging in post-2023 scientific literature and peer reviews.",
   "entries": [
@@ -65,6 +65,111 @@
       "category": "academic_cliche",
       "message": "Formulaic academic phrase 'complex interplay'.",
       "suggestion": "interaction, relationship, connection"
+    },
+    {
+      "pattern": "(?i)\\bof\\s+paramount\\s+importance\\b",
+      "severity": "HIGH",
+      "category": "academic_flourish",
+      "message": "AI hyperbole flourish 'of paramount importance'.",
+      "suggestion": "critical, essential, primary"
+    },
+    {
+      "pattern": "(?i)\\ba\\s+myriad\\s+of\\b",
+      "severity": "MEDIUM",
+      "category": "academic_cliche",
+      "message": "Overused phrase 'a myriad of'.",
+      "suggestion": "multiple, numerous, various"
+    },
+    {
+      "pattern": "(?i)\\ba\\s+plethora\\s+of\\b",
+      "severity": "MEDIUM",
+      "category": "academic_cliche",
+      "message": "Over-indexed literary quantifier 'a plethora of'.",
+      "suggestion": "many, numerous, extensive"
+    },
+    {
+      "pattern": "(?i)\\bnuanced\\s+(?:understanding|perspective|insight|approach)\\b",
+      "severity": "MEDIUM",
+      "category": "academic_flourish",
+      "message": "AI buzz-adjective 'nuanced understanding'.",
+      "suggestion": "detailed analysis, specific characterization"
+    },
+    {
+      "pattern": "(?i)\\bthe\\s+intricacies\\s+of\\b",
+      "severity": "MEDIUM",
+      "category": "academic_flourish",
+      "message": "Formulaic literature descriptor 'the intricacies of'.",
+      "suggestion": "the mechanisms of, the specific parameters of"
+    },
+    {
+      "pattern": "(?i)\\bmultifaceted\\s+(?:nature|approach|challenge|phenomenon)\\b",
+      "severity": "MEDIUM",
+      "category": "academic_buzzword",
+      "message": "Overused synthetic academic tag 'multifaceted'.",
+      "suggestion": "multi-component, diverse, compound"
+    },
+    {
+      "pattern": "(?i)\\bpoised\\s+to\\s+(?:revolutionize|transform|redefine)\\b",
+      "severity": "HIGH",
+      "category": "academic_puffery",
+      "message": "Hype predictive formula 'poised to revolutionize'.",
+      "suggestion": "projected to advance, anticipated to improve"
+    },
+    {
+      "pattern": "(?i)\\bharnessing\\s+the\\s+power\\s+of\\b",
+      "severity": "HIGH",
+      "category": "academic_puffery",
+      "message": "Dramatic AI cliché 'harnessing the power of'.",
+      "suggestion": "applying, using, employing"
+    },
+    {
+      "pattern": "(?i)\\brepresents?\\s+a\\s+paradigm\\s+shift\\b",
+      "severity": "HIGH",
+      "category": "academic_hyperbole",
+      "message": "Inflated scientific claim 'paradigm shift'.",
+      "suggestion": "represents a notable advance, introduces a new framework"
+    },
+    {
+      "pattern": "(?i)\\bsheds?\\s+light\\s+on\\b",
+      "severity": "MEDIUM",
+      "category": "academic_metaphor",
+      "message": "Conventional metaphor 'sheds light on'.",
+      "suggestion": "clarifies, elucidates, characterizes, identifies"
+    },
+    {
+      "pattern": "(?i)\\bunravel(?:s|ed|ing)?\\s+the\\s+(?:mysteries?|mechanisms?|complexities?)\\b",
+      "severity": "HIGH",
+      "category": "academic_metaphor",
+      "message": "Dramatic storytelling metaphor 'unraveling the mystery/mechanism'.",
+      "suggestion": "characterizing, determining, identifying"
+    },
+    {
+      "pattern": "(?i)\\binvaluable\\s+(?:insights?|contributions?)\\b",
+      "severity": "MEDIUM",
+      "category": "academic_puffery",
+      "message": "Inflated peer-review praise 'invaluable insights'.",
+      "suggestion": "empirical evidence, substantive findings, concrete data"
+    },
+    {
+      "pattern": "(?i)\\bpaucity\\s+of\\s+(?:research|literature|evidence|data)\\b",
+      "severity": "LOW",
+      "category": "academic_jargon",
+      "message": "Overly formal academic cliché 'paucity of literature'.",
+      "suggestion": "limited prior research, few existing studies"
+    },
+    {
+      "pattern": "(?i)\\bcornerstone\\s+of\\s+modern\\b",
+      "severity": "MEDIUM",
+      "category": "academic_metaphor",
+      "message": "Dramatic metaphor 'cornerstone of modern'.",
+      "suggestion": "foundational element of, primary basis for"
+    },
+    {
+      "pattern": "(?i)\\bwatershed\\s+moment\\b",
+      "severity": "HIGH",
+      "category": "academic_hyperbole",
+      "message": "Overstated rhetorical marker 'watershed moment'.",
+      "suggestion": "key transition, significant turning point"
     }
   ]
 }

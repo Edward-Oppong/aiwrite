@@ -29,28 +29,151 @@ STRICT EDITING RULES:
 """
 
 
-# Deterministic substitution dictionary for fast offline rewording
-DETERMINISTIC_SYNONYMS = [
-    (r"\bdelve(?:s|d|ing)?\s+into\b", "examine"),
-    (r"\b(?:a\s+)?testament\s+to\b", "evidence of"),
-    (r"\b(?:a\s+)?rich\s+tapestry\s+of\b", "wide variety of"),
-    (r"\bbeacon\s+of\b", "model of"),
-    (r"\bpivotal\s+role\b", "key role"),
-    (r"\bseamless(?:ly)?\s+integrat(?:e|ed|ion|ing)\b", "integrate smoothly"),
-    (r"\bfoster(?:s|ing|ed)?\s+collaboration\b", "encourage teamwork"),
-    (r"\bgame-changer\b", "major advance"),
-    (r"\bworld-class\b", "high-standard"),
-    (r"\bcutting-edge\b", "modern"),
-    (r"\bstate-of-the-art\b", "advanced"),
-    (r"\bmove\s+the\s+needle\b", "make a measurable impact"),
-    (r"\blow-hanging\s+fruit\b", "quick wins"),
-    (r"\bat\s+the\s+end\s+of\s+the\s+day\b", "ultimately"),
-    (r"\bgoing\s+forward\b", "in the future"),
-    (r"\btake\s+(?:it|this|things)\s+to\s+the\s+next\s+level\b", "advance"),
-    (r"\bvalue\s+proposition\b", "practical advantage"),
-    (r"\bthat\s+being\s+said\b", "however"),
-    (r"\bwith\s+that\s+in\s+mind\b", "therefore"),
-]
+# ── Genre-Calibrated Deterministic Synonyms ─────────────────────────────────
+# Ensures academic text receives scholarly, empirical vocabulary,
+# while technical docs, journalism, and creative writing use genre-appropriate phrasing.
+
+GENRE_DETERMINISTIC_SYNONYMS: Dict[str, List[Tuple[str, str]]] = {
+    "academic": [
+        (r"\bdelve(?:s|d|ing)?\s+into\b", "investigate"),
+        (r"\b(?:a\s+)?testament\s+to\b", "corroborating evidence for"),
+        (r"\b(?:a\s+)?rich\s+tapestry\s+of\b", "heterogeneous spectrum of"),
+        (r"\bbeacon\s+of\b", "exemplar of"),
+        (r"\bpivotal\s+role\b", "determinative role"),
+        (r"\bseamless(?:ly)?\s+integrat(?:e|ed|ion|ing)\b", "synthesize cohesively"),
+        (r"\bfoster(?:s|ing|ed)?\s+collaboration\b", "facilitate collaborative research"),
+        (r"\bgame-changer\b", "significant scientific advance"),
+        (r"\bworld-class\b", "rigorously validated"),
+        (r"\bcutting-edge\b", "contemporary"),
+        (r"\bstate-of-the-art\b", "current benchmark"),
+        (r"\bmove\s+the\s+needle\b", "produce statistically significant variance"),
+        (r"\blow-hanging\s+fruit\b", "immediate preliminary objectives"),
+        (r"\bat\s+the\s+end\s+of\s+the\s+day\b", "ultimately"),
+        (r"\bgoing\s+forward\b", "in subsequent research"),
+        (r"\btake\s+(?:it|this|things)\s+to\s+the\s+next\s+level\b", "advance the methodology"),
+        (r"\bvalue\s+proposition\b", "empirical utility"),
+        (r"\bthat\s+being\s+said\b", "notwithstanding"),
+        (r"\bwith\s+that\s+in\s+mind\b", "accordingly"),
+        (r"\bshed(?:s)?\s+light\s+on\b", "clarifies"),
+        (r"\bunravel(?:s|ed|ing)?\b", "characterize"),
+        (r"\ba\s+myriad\s+of\b", "numerous"),
+        (r"\ba\s+plethora\s+of\b", "a substantial body of"),
+        (r"\bthe\s+intricacies\s+of\b", "the specific mechanisms of"),
+        (r"\bmultifaceted\s+approach\b", "combinatorial methodology"),
+        (r"\bharnessing\s+the\s+power\s+of\b", "applying the computational capabilities of"),
+        (r"\bpoised\s+to\b", "projected to"),
+        (r"\bof\s+paramount\s+importance\b", "of critical significance"),
+        (r"\bcomplex\s+interplay\b", "functional interaction"),
+    ],
+    "technical-docs": [
+        (r"\bdelve(?:s|d|ing)?\s+into\b", "inspect"),
+        (r"\b(?:a\s+)?testament\s+to\b", "demonstration of"),
+        (r"\b(?:a\s+)?rich\s+tapestry\s+of\b", "collection of"),
+        (r"\bbeacon\s+of\b", "reference standard for"),
+        (r"\bpivotal\s+role\b", "core component"),
+        (r"\bseamless(?:ly)?\s+integrat(?:e|ed|ion|ing)\b", "integrate directly"),
+        (r"\bfoster(?:s|ing|ed)?\s+collaboration\b", "support team workflows"),
+        (r"\bgame-changer\b", "major feature release"),
+        (r"\bworld-class\b", "production-grade"),
+        (r"\bcutting-edge\b", "latest"),
+        (r"\bstate-of-the-art\b", "reference implementation"),
+        (r"\bmove\s+the\s+needle\b", "improve benchmark metrics"),
+        (r"\blow-hanging\s+fruit\b", "quick-start tasks"),
+        (r"\bat\s+the\s+end\s+of\s+the\s+day\b", "in practice"),
+        (r"\bgoing\s+forward\b", "in future releases"),
+        (r"\btake\s+(?:it|this|things)\s+to\s+the\s+next\s+level\b", "upgrade functionality"),
+        (r"\bvalue\s+proposition\b", "functional capability"),
+        (r"\bthat\s+being\s+said\b", "however"),
+        (r"\bwith\s+that\s+in\s+mind\b", "note that"),
+    ],
+    "journalism": [
+        (r"\bdelve(?:s|d|ing)?\s+into\b", "uncover"),
+        (r"\b(?:a\s+)?testament\s+to\b", "proof of"),
+        (r"\b(?:a\s+)?rich\s+tapestry\s+of\b", "wide mix of"),
+        (r"\bbeacon\s+of\b", "symbol of"),
+        (r"\bpivotal\s+role\b", "central role"),
+        (r"\bseamless(?:ly)?\s+integrat(?:e|ed|ion|ing)\b", "blend"),
+        (r"\bfoster(?:s|ing|ed)?\s+collaboration\b", "partner"),
+        (r"\bgame-changer\b", "major shift"),
+        (r"\bworld-class\b", "top-tier"),
+        (r"\bcutting-edge\b", "novel"),
+        (r"\bstate-of-the-art\b", "advanced"),
+        (r"\bmove\s+the\s+needle\b", "shift the balance"),
+        (r"\blow-hanging\s+fruit\b", "easy targets"),
+        (r"\bat\s+the\s+end\s+of\s+the\s+day\b", "in the end"),
+        (r"\bgoing\s+forward\b", "from now on"),
+        (r"\btake\s+(?:it|this|things)\s+to\s+the\s+next\s+level\b", "step up"),
+        (r"\bvalue\s+proposition\b", "core appeal"),
+        (r"\bthat\s+being\s+said\b", "still"),
+        (r"\bwith\s+that\s+in\s+mind\b", "as a result"),
+    ],
+    "creative-essay": [
+        (r"\bdelve(?:s|d|ing)?\s+into\b", "probe"),
+        (r"\b(?:a\s+)?testament\s+to\b", "quiet witness to"),
+        (r"\b(?:a\s+)?rich\s+tapestry\s+of\b", "mosaic of"),
+        (r"\bbeacon\s+of\b", "hearth of"),
+        (r"\bpivotal\s+role\b", "turning point"),
+        (r"\bseamless(?:ly)?\s+integrat(?:e|ed|ion|ing)\b", "interweave"),
+        (r"\bfoster(?:s|ing|ed)?\s+collaboration\b", "draw together"),
+        (r"\bgame-changer\b", "sea change"),
+        (r"\bworld-class\b", "exquisite"),
+        (r"\bcutting-edge\b", "vanguard"),
+        (r"\bstate-of-the-art\b", "refined"),
+        (r"\bmove\s+the\s+needle\b", "leave an imprint"),
+        (r"\blow-hanging\s+fruit\b", "accessible gifts"),
+        (r"\bat\s+the\s+end\s+of\s+the\s+day\b", "when the dusk settles"),
+        (r"\bgoing\s+forward\b", "hereafter"),
+        (r"\btake\s+(?:it|this|things)\s+to\s+the\s+next\s+level\b", "deepen"),
+        (r"\bvalue\s+proposition\b", "intrinsic worth"),
+        (r"\bthat\s+being\s+said\b", "yet"),
+        (r"\bwith\s+that\s+in\s+mind\b", "so minded"),
+    ],
+    "legal-brief": [
+        (r"\bdelve(?:s|d|ing)?\s+into\b", "inquire into"),
+        (r"\b(?:a\s+)?testament\s+to\b", "evidence establishing"),
+        (r"\b(?:a\s+)?rich\s+tapestry\s+of\b", "totality of circumstances in"),
+        (r"\bbeacon\s+of\b", "controlling standard for"),
+        (r"\bpivotal\s+role\b", "dispositive factor"),
+        (r"\bseamless(?:ly)?\s+integrat(?:e|ed|ion|ing)\b", "incorporate by reference"),
+        (r"\bfoster(?:s|ing|ed)?\s+collaboration\b", "execute joint stipulations"),
+        (r"\bgame-changer\b", "material development"),
+        (r"\bworld-class\b", "statutorily compliant"),
+        (r"\bcutting-edge\b", "emergent"),
+        (r"\bstate-of-the-art\b", "prevailing industry standard"),
+        (r"\bmove\s+the\s+needle\b", "alter the evidentiary balance"),
+        (r"\blow-hanging\s+fruit\b", "threshold claims"),
+        (r"\bat\s+the\s+end\s+of\s+the\s+day\b", "consequently"),
+        (r"\bgoing\s+forward\b", "prospectively"),
+        (r"\btake\s+(?:it|this|things)\s+to\s+the\s+next\s+level\b", "supplement the record"),
+        (r"\bvalue\s+proposition\b", "compensable consideration"),
+        (r"\bthat\s+being\s+said\b", "nevertheless"),
+        (r"\bwith\s+that\s+in\s+mind\b", "wherefore"),
+    ],
+    "balanced": [
+        (r"\bdelve(?:s|d|ing)?\s+into\b", "examine"),
+        (r"\b(?:a\s+)?testament\s+to\b", "evidence of"),
+        (r"\b(?:a\s+)?rich\s+tapestry\s+of\b", "wide variety of"),
+        (r"\bbeacon\s+of\b", "model of"),
+        (r"\bpivotal\s+role\b", "key role"),
+        (r"\bseamless(?:ly)?\s+integrat(?:e|ed|ion|ing)\b", "integrate smoothly"),
+        (r"\bfoster(?:s|ing|ed)?\s+collaboration\b", "encourage teamwork"),
+        (r"\bgame-changer\b", "major advance"),
+        (r"\bworld-class\b", "high-standard"),
+        (r"\bcutting-edge\b", "modern"),
+        (r"\bstate-of-the-art\b", "advanced"),
+        (r"\bmove\s+the\s+needle\b", "make a measurable impact"),
+        (r"\blow-hanging\s+fruit\b", "preliminary goals"),
+        (r"\bat\s+the\s+end\s+of\s+the\s+day\b", "ultimately"),
+        (r"\bgoing\s+forward\b", "in the future"),
+        (r"\btake\s+(?:it|this|things)\s+to\s+the\s+next\s+level\b", "advance"),
+        (r"\bvalue\s+proposition\b", "practical advantage"),
+        (r"\bthat\s+being\s+said\b", "however"),
+        (r"\bwith\s+that\s+in\s+mind\b", "therefore"),
+    ],
+}
+
+# Alias for backwards-compatibility
+DETERMINISTIC_SYNONYMS = GENRE_DETERMINISTIC_SYNONYMS["balanced"]
 
 
 @dataclass
@@ -211,9 +334,14 @@ class ClosedLoopParaphraser:
             pipeline = AntislopPipeline()
         self.pipeline = pipeline
 
-    def reword_deterministic(self, text: str, length_strategy: str = "balanced") -> ParaphraseResult:
+    def reword_deterministic(
+        self,
+        text: str,
+        length_strategy: str = "balanced",
+        profile: Optional[str] = None,
+    ) -> ParaphraseResult:
         """
-        Tier 1: Fast, offline, zero-AI cliché rewording using dictionary substitutions
+        Tier 1: Fast, offline, zero-AI cliché rewording using genre-calibrated dictionary substitutions
         combined with the deterministic fixer.
         """
         import time
@@ -222,9 +350,11 @@ class ClosedLoopParaphraser:
         # 1. Analyze original
         orig_report = self.pipeline.analyze(text, auto_sanitize=True)
 
-        # 2. Apply synonym substitutions
+        # 2. Apply genre-calibrated synonym substitutions
+        active_profile = profile or getattr(getattr(self.pipeline, "config", None), "profile", "balanced")
+        synonyms = GENRE_DETERMINISTIC_SYNONYMS.get(active_profile, GENRE_DETERMINISTIC_SYNONYMS["balanced"])
         rewritten = text
-        for pattern, replacement in DETERMINISTIC_SYNONYMS:
+        for pattern, replacement in synonyms:
             rewritten = re.sub(pattern, replacement, rewritten, flags=re.IGNORECASE)
 
         # 3. Apply structural cleanup (throat-clearing, trailing participles)
@@ -287,6 +417,7 @@ class ClosedLoopParaphraser:
         model: str = "llama3.2:latest",
         endpoint: str = "http://localhost:11434",
         length_strategy: str = "balanced",
+        profile: Optional[str] = None,
         timeout: float = 30.0,
     ) -> ParaphraseResult:
         """
@@ -299,6 +430,16 @@ class ClosedLoopParaphraser:
         orig_report = self.pipeline.analyze(text, auto_sanitize=True)
 
         system_prompt = SYSTEM_PROMPT_HUMANIZER
+        active_profile = profile or getattr(getattr(self.pipeline, "config", None), "profile", "balanced")
+        if active_profile == "academic":
+            system_prompt += "\n9. GENRE TONE (ACADEMIC): Maintain rigorous, formal scholarly English. Do not use informal creative words or business buzzwords (e.g. avoid 'quick wins', 'teamwork', 'game-changer'). Use precise academic formulations (e.g. 'preliminary objectives', 'collaborative research')."
+        elif active_profile == "technical-docs":
+            system_prompt += "\n9. GENRE TONE (TECHNICAL DOCS): Use clear, direct, developer-focused language. Prioritize unambiguous functional descriptions over decorative prose."
+        elif active_profile == "legal-brief":
+            system_prompt += "\n9. GENRE TONE (LEGAL): Adhere to formal legal precision and evidentiary framing."
+        elif active_profile == "journalism":
+            system_prompt += "\n9. GENRE TONE (JOURNALISM): Use active voice, punchy pacing, and direct reporting."
+
         if length_strategy == "condense":
             system_prompt += "\n8. WORD BUDGET: Be extremely concise. Compress length by ~20% by cutting redundant filler while retaining every single factual number, entity, and citation."
         elif length_strategy == "expand":
@@ -363,6 +504,7 @@ class ClosedLoopParaphraser:
         base_url: str = "https://api.openai.com/v1",
         model: str = "gpt-4o-mini",
         length_strategy: str = "balanced",
+        profile: Optional[str] = None,
         timeout: float = 30.0,
     ) -> ParaphraseResult:
         """
@@ -375,6 +517,16 @@ class ClosedLoopParaphraser:
         orig_report = self.pipeline.analyze(text, auto_sanitize=True)
 
         system_prompt = SYSTEM_PROMPT_HUMANIZER
+        active_profile = profile or getattr(getattr(self.pipeline, "config", None), "profile", "balanced")
+        if active_profile == "academic":
+            system_prompt += "\n9. GENRE TONE (ACADEMIC): Maintain rigorous, formal scholarly English. Do not use informal creative words or business buzzwords (e.g. avoid 'quick wins', 'teamwork', 'game-changer'). Use precise academic formulations (e.g. 'preliminary objectives', 'collaborative research')."
+        elif active_profile == "technical-docs":
+            system_prompt += "\n9. GENRE TONE (TECHNICAL DOCS): Use clear, direct, developer-focused language. Prioritize unambiguous functional descriptions over decorative prose."
+        elif active_profile == "legal-brief":
+            system_prompt += "\n9. GENRE TONE (LEGAL): Adhere to formal legal precision and evidentiary framing."
+        elif active_profile == "journalism":
+            system_prompt += "\n9. GENRE TONE (JOURNALISM): Use active voice, punchy pacing, and direct reporting."
+
         if length_strategy == "condense":
             system_prompt += "\n8. WORD BUDGET: Be extremely concise. Compress length by ~20% by cutting redundant filler while retaining every single factual number, entity, and citation."
         elif length_strategy == "expand":

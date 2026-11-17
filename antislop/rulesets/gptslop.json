@@ -100,6 +100,55 @@
       "category": "formulaic_conclusion",
       "message": "Formulaic predictive conclusion.",
       "suggestion": "State concrete future steps or end without rhetoric."
+    },
+    {
+      "pattern": "\\bmove\\s+the\\s+needle\\b",
+      "severity": "HIGH",
+      "category": "corporate_slop",
+      "message": "Overused corporate metaphor 'move the needle'.",
+      "suggestion": "produce measurable impact, yield observable changes"
+    },
+    {
+      "pattern": "\\blow-hanging\\s+fruit\\b",
+      "severity": "MEDIUM",
+      "category": "corporate_slop",
+      "message": "Trite business metaphor 'low-hanging fruit'.",
+      "suggestion": "immediate objectives, preliminary targets"
+    },
+    {
+      "pattern": "\\bat\\s+the\\s+end\\s+of\\s+the\\s+day\\b",
+      "severity": "MEDIUM",
+      "category": "cliche_idiom",
+      "message": "Exhausted cliché 'at the end of the day'.",
+      "suggestion": "ultimately, in summary, in the final analysis"
+    },
+    {
+      "pattern": "\\btake\\s+(?:it|this|things)\\s+to\\s+the\\s+next\\s+level\\b",
+      "severity": "HIGH",
+      "category": "puffery",
+      "message": "Vague motivational cliché 'take to the next level'.",
+      "suggestion": "advance, extend, improve"
+    },
+    {
+      "pattern": "\\bever-evolving\\s+(?:landscape|world|domain|ecosystem)\\b",
+      "severity": "HIGH",
+      "category": "throat_clearing",
+      "message": "Formulaic AI background descriptor 'ever-evolving landscape'.",
+      "suggestion": "changing environment, dynamic field"
+    },
+    {
+      "pattern": "\\bbeacon\\s+of\\s+(?:hope|light|inspiration|progress)\\b",
+      "severity": "HIGH",
+      "category": "empty_significance",
+      "message": "Dramatic sentiment cliché 'beacon of hope/progress'.",
+      "suggestion": "leading example, constructive model"
+    },
+    {
+      "pattern": "\\bcircle\\s+back\\s+to\\b",
+      "severity": "LOW",
+      "category": "corporate_slop",
+      "message": "Corporate filler phrase 'circle back to'.",
+      "suggestion": "revisit, return to, follow up on"
     }
   ]
 }

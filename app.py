@@ -977,9 +977,9 @@ if raw_text.strip():
                     try:
                         res = None
                         if "Deterministic" in para_mode:
-                            res = paraphraser.reword_deterministic(raw_text, length_strategy=selected_strat)
+                            res = paraphraser.reword_deterministic(raw_text, length_strategy=selected_strat, profile=selected_profile)
                         elif "Local Ollama" in para_mode:
-                            res = paraphraser.paraphrase_ollama(raw_text, model=ollama_model, length_strategy=selected_strat)
+                            res = paraphraser.paraphrase_ollama(raw_text, model=ollama_model, length_strategy=selected_strat, profile=selected_profile)
                         else:
                             if not api_key:
                                 st.error("Please provide an API key.")
@@ -990,6 +990,7 @@ if raw_text.strip():
                                     base_url=api_base,
                                     model=api_model,
                                     length_strategy=selected_strat,
+                                    profile=selected_profile,
                                 )
 
                         if res:
