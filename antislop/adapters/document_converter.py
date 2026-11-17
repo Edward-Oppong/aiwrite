@@ -32,8 +32,8 @@ def convert_to_markdown(file_bytes: bytes, filename: str) -> Tuple[str, str]:
 
 def _pdf_to_markdown(file_bytes: bytes) -> str:
     """
-    Convert PDF bytes to Markdown using pymupdf4llm.
-    Preserves headings, lists, tables, and structure.
+    Convert PDF bytes to Markdown using pymupdf4llm, falling back to pymupdf.
+    Preserves headings, lists, tables, and structure without crashing on bad allocation.
     """
     try:
         import pymupdf4llm
@@ -43,11 +43,22 @@ def _pdf_to_markdown(file_bytes: bytes) -> str:
             tmp.write(file_bytes)
             tmp_path = tmp.name
 
-        md = pymupdf4llm.to_markdown(tmp_path)
+        try:
+            md = pymupdf4llm.to_markdown(tmp_path)
+            if md and len(md.strip()) > 400:
+                Path(tmp_path).unlink(missing_ok=True)
+                return md
+        except Exception:
+            pass
+
+        # Fallback to robust direct pymupdf extraction
+        doc = pymupdf.open(tmp_path)
+        pages = [page.get_text() for page in doc if page.get_text().strip()]
+        doc.close()
         Path(tmp_path).unlink(missing_ok=True)
-        return md
+        return "\n\n".join(pages)
     except ImportError:
-        return "[Error: pymupdf4llm not installed. Run: pip install pymupdf4llm]"
+        return "[Error: pymupdf not installed. Run: pip install pymupdf]"
     except Exception as e:
         return f"[PDF conversion error: {e}]"
 

@@ -915,6 +915,28 @@ class TestActiveDocumentStateFlow(unittest.TestCase):
         res = paraphraser.reword_deterministic(text)
         self.assertNotIn("—", res.rewritten_text)
 
+    def test_profile_benchmarks_calibration(self):
+        """Profile benchmarks must return calibrated ranges for all supported genre presets."""
+        from antislop.core.config import get_profile_benchmarks
+        acad = get_profile_benchmarks("academic")
+        self.assertLessEqual(acad["reading_ease_min"], 40.0)
+        self.assertIn("Academic", acad["reading_ease_status"])
+
+        journ = get_profile_benchmarks("journalism")
+        self.assertGreaterEqual(journ["reading_ease_min"], 60.0)
+
+    def test_plain_language_and_cadence_optimization(self):
+        """DeterministicFixer plain language and cadence optimization must simplify filler and break semicolons."""
+        from antislop.layers.deterministic_fixer import DeterministicFixer
+        fixer = DeterministicFixer()
+        text = "The team utilizes the aforementioned technique prior to analysis; subsequent to this, it was verified."
+        cleaned, actions = fixer.fix(text, optimize_plain_language=True, optimize_cadence=True)
+        self.assertNotIn("utilizes", cleaned)
+        self.assertIn("use", cleaned)
+        self.assertNotIn("prior to", cleaned)
+        self.assertIn("before", cleaned)
+        self.assertNotIn("; ", cleaned)  # compound semicolon split
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -44,6 +44,28 @@ class DeterministicFixer:
     # Double spaces
     DOUBLE_SPACES = re.compile(r"  +")
 
+    # Plain Language substitutions: bureaucratic / multisyllabic Latinate filler to plain English
+    PLAIN_LANGUAGE_SUBSTITUTIONS = [
+        (re.compile(r"\butiliz(?:e|es|ed|ing)\b", re.IGNORECASE), "use"),
+        (re.compile(r"\butilization\b", re.IGNORECASE), "use"),
+        (re.compile(r"\bsubsequent\s+to\b", re.IGNORECASE), "after"),
+        (re.compile(r"\bprior\s+to\b", re.IGNORECASE), "before"),
+        (re.compile(r"\bin\s+order\s+to\b", re.IGNORECASE), "to"),
+        (re.compile(r"\bwith\s+a\s+view\s+to\b", re.IGNORECASE), "to"),
+        (re.compile(r"\bdue\s+to\s+the\s+fact\s+that\b", re.IGNORECASE), "because"),
+        (re.compile(r"\bat\s+this\s+point\s+in\s+time\b", re.IGNORECASE), "currently"),
+        (re.compile(r"\bwith\s+the\s+exception\s+of\b", re.IGNORECASE), "except"),
+        (re.compile(r"\bfor\s+the\s+purpose\s+of\b", re.IGNORECASE), "for"),
+        (re.compile(r"\bin\s+close\s+proximity\s+to\b", re.IGNORECASE), "near"),
+        (re.compile(r"\ba\s+large\s+number\s+of\b", re.IGNORECASE), "many"),
+        (re.compile(r"\baforementioned\b", re.IGNORECASE), "these"),
+        (re.compile(r"\bhas\s+the\s+ability\s+to\b", re.IGNORECASE), "can"),
+        (re.compile(r"\bin\s+the\s+event\s+that\b", re.IGNORECASE), "if"),
+        (re.compile(r"\bis\s+indicative\s+of\b", re.IGNORECASE), "indicates"),
+        (re.compile(r"\bdemonstrates\s+an\s+increase\s+in\b", re.IGNORECASE), "increases"),
+        (re.compile(r"\bexhibits\s+a\s+decrease\s+in\b", re.IGNORECASE), "decreases"),
+    ]
+
     def fix(
         self,
         text: str,
@@ -52,6 +74,8 @@ class DeterministicFixer:
         fix_false_dichotomies: bool = False,  # more aggressive — off by default
         strip_conclusion_openers: bool = True,
         normalize_whitespace: bool = True,
+        optimize_plain_language: bool = False,
+        optimize_cadence: bool = False,
     ) -> Tuple[str, List[str]]:
         """
         Apply deterministic fixes in a safe, ordered sequence.
@@ -89,6 +113,29 @@ class DeterministicFixer:
             if n:
                 result = new
                 applied.append(f"Stripped {n} formulaic conclusion opener(s).")
+
+        if optimize_plain_language:
+            # Substitute bureaucratic & multisyllabic Latinate filler to boost Flesch reading score
+            total_plain_subs = 0
+            for rx, repl in self.PLAIN_LANGUAGE_SUBSTITUTIONS:
+                result, n = rx.subn(repl, result)
+                total_plain_subs += n
+            if total_plain_subs:
+                applied.append(f"Optimized {total_plain_subs} plain-language word(s) to boost reading ease.")
+
+        if optimize_cadence:
+            # Break robotic monotony by splitting long compound sentences in flat zones
+            # Splits sentences containing semicolons or coordinating conjunctions with commas
+            semi_split, n_semi = re.subn(r";\s+([A-Za-z])", r". \1", result)
+            if n_semi:
+                result = semi_split
+                applied.append(f"Split {n_semi} compound semicolon sentence(s) to inject rhythmic variance.")
+
+            # Soften em-dashes into commas
+            dash_sub, n_dash = re.subn(r"\s*—\s*", ", ", result)
+            if n_dash:
+                result = dash_sub
+                applied.append(f"Normalized {n_dash} em-dash(es) into natural commas.")
 
         if normalize_whitespace:
             new = self.EXCESS_BLANK_LINES.sub("\n\n", result)

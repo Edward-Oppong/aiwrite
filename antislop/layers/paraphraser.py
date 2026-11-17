@@ -228,7 +228,12 @@ class ClosedLoopParaphraser:
             rewritten = re.sub(pattern, replacement, rewritten, flags=re.IGNORECASE)
 
         # 3. Apply structural cleanup (throat-clearing, trailing participles)
-        final_text, _ = self.pipeline.fixer.fix(rewritten)
+        is_polish_mode = (length_strategy in ("readability_cadence", "cadence"))
+        final_text, _ = self.pipeline.fixer.fix(
+            rewritten,
+            optimize_plain_language=is_polish_mode,
+            optimize_cadence=is_polish_mode,
+        )
 
         # 3b. Normalize excessive em-dashes if flagged or clustered
         has_em_dash_issue = (
@@ -298,6 +303,8 @@ class ClosedLoopParaphraser:
             system_prompt += "\n8. WORD BUDGET: Be extremely concise. Compress length by ~20% by cutting redundant filler while retaining every single factual number, entity, and citation."
         elif length_strategy == "expand":
             system_prompt += "\n8. WORD BUDGET: Elaborate with clear, substantive, multi-sentence explanations. Do not use filler or slop."
+        elif length_strategy in ("readability_cadence", "cadence"):
+            system_prompt += "\n8. READABILITY & CADENCE: Maximize sentence rhythm diversity. Alternate between short punchy sentences (4-8 words) and complex sentences. Replace dense Latinate jargon with plain, direct English (e.g. use 'use' instead of 'utilize')."
 
         prompt = f"Please rewrite this text to remove all AI cliches, increase sentence variety, and make it read like natural human prose:\n\n{text}"
         payload = {
@@ -372,6 +379,8 @@ class ClosedLoopParaphraser:
             system_prompt += "\n8. WORD BUDGET: Be extremely concise. Compress length by ~20% by cutting redundant filler while retaining every single factual number, entity, and citation."
         elif length_strategy == "expand":
             system_prompt += "\n8. WORD BUDGET: Elaborate with clear, substantive, multi-sentence explanations. Do not use filler or slop."
+        elif length_strategy in ("readability_cadence", "cadence"):
+            system_prompt += "\n8. READABILITY & CADENCE: Maximize sentence rhythm diversity. Alternate between short punchy sentences (4-8 words) and complex sentences. Replace dense Latinate jargon with plain, direct English (e.g. use 'use' instead of 'utilize')."
 
         payload = {
             "model": model,

@@ -89,6 +89,72 @@ PROFILE_PRESETS: Dict[str, Dict[str, Any]] = {
 }
 
 
+def get_profile_benchmarks(profile_name: str) -> Dict[str, Any]:
+    """
+    Returns genre-calibrated readability, cadence, and stylometric baselines.
+    Used by the UI to evaluate metrics against domain-appropriate standards.
+    """
+    benchmarks = {
+        "academic": {
+            "reading_ease_min": 35.0,
+            "reading_ease_max": 55.0,
+            "reading_ease_status": "Optimal for Academic STEM",
+            "reading_ease_desc": "Technical multi-syllable terminology is expected and respected for university research.",
+            "burstiness_target": 4.0,
+            "max_em_dashes": 3.0,
+        },
+        "technical-docs": {
+            "reading_ease_min": 45.0,
+            "reading_ease_max": 60.0,
+            "reading_ease_status": "Ideal for Technical Specs",
+            "reading_ease_desc": "Structured, functional terminology for developer documentation.",
+            "burstiness_target": 4.5,
+            "max_em_dashes": 2.5,
+        },
+        "journalism": {
+            "reading_ease_min": 65.0,
+            "reading_ease_max": 80.0,
+            "reading_ease_status": "Punchy News Standard",
+            "reading_ease_desc": "Short, accessible sentences calibrated for wide general audiences.",
+            "burstiness_target": 8.0,
+            "max_em_dashes": 1.0,
+        },
+        "creative-essay": {
+            "reading_ease_min": 50.0,
+            "reading_ease_max": 70.0,
+            "reading_ease_status": "Literary & Narrative Target",
+            "reading_ease_desc": "Rhythmic variance and stylistic punctuation permitted.",
+            "burstiness_target": 9.0,
+            "max_em_dashes": 6.0,
+        },
+        "narrative-nonfiction": {
+            "reading_ease_min": 55.0,
+            "reading_ease_max": 70.0,
+            "reading_ease_status": "Long-Form Journalism",
+            "reading_ease_desc": "Balanced pacing between narrative flow and factual depth.",
+            "burstiness_target": 7.5,
+            "max_em_dashes": 4.0,
+        },
+        "legal-brief": {
+            "reading_ease_min": 25.0,
+            "reading_ease_max": 45.0,
+            "reading_ease_status": "Legal & Statutory Benchmark",
+            "reading_ease_desc": "Statutory citations and precision legal drafting.",
+            "burstiness_target": 3.0,
+            "max_em_dashes": 1.0,
+        },
+        "balanced": {
+            "reading_ease_min": 55.0,
+            "reading_ease_max": 70.0,
+            "reading_ease_status": "Standard Plain English",
+            "reading_ease_desc": "Federal Plain Writing Guidelines for general articles and non-fiction.",
+            "burstiness_target": 6.0,
+            "max_em_dashes": 1.5,
+        },
+    }
+    return benchmarks.get(profile_name, benchmarks["balanced"])
+
+
 @dataclass
 class AntislopConfig:
     profile: str = "balanced"

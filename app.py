@@ -622,14 +622,29 @@ if raw_text.strip():
         st.caption(f"Analysis completed in {analysis_ms:.0f} ms  ·  {m.total_words:,} words  ·  {m.total_sentences} sentences  ·  {len(report.diagnostics)} diagnostic(s)")
 
         # Readability & Compliance row
+        from antislop.core.config import get_profile_benchmarks
+        prof_benchmarks = get_profile_benchmarks(selected_profile)
+        fre = m.flesch_reading_ease
+        if fre >= prof_benchmarks["reading_ease_min"]:
+            fre_caption = f"✓ {prof_benchmarks['reading_ease_status']}"
+        else:
+            fre_caption = f"⚠ Below {selected_profile.title()} Target ({prof_benchmarks['reading_ease_min']:.0f}+)"
+
         rc1, rc2, rc3 = st.columns(3)
         with rc1:
-            st.metric("📖 Flesch Reading Ease", f"{m.flesch_reading_ease:.1f}/100", help="Higher is easier to read (US Plain Writing standard: 60-70 = normal, 80+ = conversational)")
+            st.metric(
+                "📖 Flesch Reading Ease",
+                f"{fre:.1f}/100",
+                help=f"Calibrated for {selected_profile.title()}: {prof_benchmarks['reading_ease_desc']}",
+            )
+            st.caption(fre_caption)
         with rc2:
             st.metric("🎓 Grade Level Equivalent", f"Grade {m.flesch_kincaid_grade:.1f}", help="Flesch-Kincaid Grade Level (Grade 8 to 11 is typical for broad audiences)")
+            st.caption("College / STEM reading level" if m.flesch_kincaid_grade > 12 else "General accessible grade")
         with rc3:
             plain_status = "✓ Compliant" if m.flesch_kincaid_grade <= 12.0 else "⚠ Heavy Bloat"
             st.metric("📜 Plain Language Act Status", plain_status, help="Evaluated against Federal Plain Writing Guidelines")
+            st.caption("Passes US Federal Plain Writing standard" if plain_status == "✓ Compliant" else "Exceeds plain language thresholds")
 
         # ── Word Budget, Construct Validity & Stylistic Reliability ─────────
         from antislop.layers.validity_reliability import evaluate_validity_and_reliability
@@ -706,6 +721,23 @@ if raw_text.strip():
                 f"{header_text}\n\n"
                 + "\n\n".join(advice_lines)
             )
+
+            # ── 1-Click Automated Style & Cadence Optimizer ─────────────────────
+            col_opt1, col_opt2 = st.columns([2, 1])
+            with col_opt1:
+                st.caption("Apply deterministic plain language substitutions and cadence variation in 1 click (100% offline, preserves all numbers & citations).")
+            with col_opt2:
+                if st.button("⚡ Auto-Optimize Cadence & Style", type="primary", use_container_width=True):
+                    fixed_text, fix_actions = pipeline.fixer.fix(
+                        raw_text,
+                        optimize_plain_language=True,
+                        optimize_cadence=True,
+                    )
+                    st.session_state.active_text = fixed_text
+                    st.session_state.active_source = "✅ Auto-Optimized (Plain Language & Cadence)"
+                    st.session_state._paraphrase_promoted = True
+                    st.session_state._trigger_analysis = True
+                    st.rerun()
 
         # ── Diagnostics ───────────────────────────────────────────────────────
 
@@ -829,12 +861,14 @@ if raw_text.strip():
                     "Balanced (Maintain ~100% length)",
                     "Condense (~80% length to fit tight limits)",
                     "Expand (Substantive elaboration)",
+                    "Readability & Cadence Polish (Boost Flesch & vary rhythm)",
                 ],
             )
             strat_map = {
                 "Balanced (Maintain ~100% length)": "balanced",
                 "Condense (~80% length to fit tight limits)": "condense",
                 "Expand (Substantive elaboration)": "expand",
+                "Readability & Cadence Polish (Boost Flesch & vary rhythm)": "readability_cadence",
             }
             selected_strat = strat_map[length_choice]
 
