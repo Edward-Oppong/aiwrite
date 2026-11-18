@@ -648,30 +648,40 @@ if raw_text.strip():
         # Instant download bar if viewing verified/paraphrased document
         if is_paraphrased_active:
             fname_base = st.session_state.get("active_filename", "verified_document")
-            from antislop.adapters.docx_exporter import markdown_to_docx_bytes
+            from antislop.adapters.docx_exporter import markdown_to_docx_bytes, strip_markdown_to_plain_text
             st.success(
                 f"🎉 **Active Document: Verified Rewritten Version**  \n"
                 f"Your corrections have been analyzed and passed. Download the clean document below:"
             )
-            top_dl1, top_dl2, top_dl3 = st.columns(3)
+            top_dl1, top_dl2, top_dl3, top_dl4 = st.columns(4)
             with top_dl1:
                 st.download_button(
-                    "📄 Download Corrected Word (.docx)",
+                    "📄 Download Word (.docx)",
                     data=markdown_to_docx_bytes(raw_text, title=f"{fname_base} — Verified"),
                     file_name=f"{fname_base}_verified.docx",
                     mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                     use_container_width=True,
-                    help="Formatted Microsoft Word document with headings and bullet lists preserved.",
+                    help="Formatted Microsoft Word document — raw Markdown symbols are stripped.",
                 )
             with top_dl2:
+                clean_plain_text = strip_markdown_to_plain_text(raw_text)
                 st.download_button(
-                    "📝 Download Corrected Markdown (.md)",
+                    "📝 Download Plain Text (.txt)",
+                    data=clean_plain_text.encode("utf-8"),
+                    file_name=f"{fname_base}_verified.txt",
+                    mime="text/plain",
+                    use_container_width=True,
+                    help="Pure prose without any Markdown symbols, hashes, asterisks, or links.",
+                )
+            with top_dl3:
+                st.download_button(
+                    "📥 Download Markdown (.md)",
                     data=raw_text.encode("utf-8"),
                     file_name=f"{fname_base}_verified.md",
                     mime="text/markdown",
                     use_container_width=True,
                 )
-            with top_dl3:
+            with top_dl4:
                 curr_res = st.session_state.get("paraphrase_result")
                 if curr_res and curr_res.certificate:
                     st.download_button(
@@ -1278,9 +1288,9 @@ if raw_text.strip():
                 st.markdown("#### 📥 Download Corrected Document")
 
                 fname_base = st.session_state.get("active_filename", "verified_document")
-                from antislop.adapters.docx_exporter import markdown_to_docx_bytes
+                from antislop.adapters.docx_exporter import markdown_to_docx_bytes, strip_markdown_to_plain_text
 
-                col_dl1, col_dl2, col_dl3 = st.columns(3)
+                col_dl1, col_dl2, col_dl3, col_dl4 = st.columns(4)
                 with col_dl1:
                     st.download_button(
                         "📄 Download as Word (.docx)",
@@ -1288,18 +1298,28 @@ if raw_text.strip():
                         file_name=f"{fname_base}_verified.docx",
                         mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
                         use_container_width=True,
-                        help="Fully formatted Microsoft Word document with headings and bullet lists preserved.",
+                        help="Fully formatted Microsoft Word document — raw Markdown symbols are stripped.",
                     )
                 with col_dl2:
+                    clean_para_txt = strip_markdown_to_plain_text(res.rewritten_text)
                     st.download_button(
-                        "📝 Download as Markdown (.md)",
+                        "📝 Download Plain Text (.txt)",
+                        data=clean_para_txt.encode("utf-8"),
+                        file_name=f"{fname_base}_verified.txt",
+                        mime="text/plain",
+                        use_container_width=True,
+                        help="Pure prose without any Markdown symbols, hashes, asterisks, or links.",
+                    )
+                with col_dl3:
+                    st.download_button(
+                        "📥 Download as Markdown (.md)",
                         data=res.rewritten_text.encode("utf-8"),
                         file_name=f"{fname_base}_verified.md",
                         mime="text/markdown",
                         use_container_width=True,
                         help="Plain Markdown — ideal for Overleaf, GitHub, Obsidian, or any text editor.",
                     )
-                with col_dl3:
+                with col_dl4:
                     if res.certificate:
                         st.download_button(
                             "📜 Revision Certificate (.md)",
@@ -1320,9 +1340,11 @@ if raw_text.strip():
                 st.text_area("Remediated Text", value=report.remediated_text, height=250)
                 col_rem1, col_rem2 = st.columns(2)
                 with col_rem1:
+                    from antislop.adapters.docx_exporter import strip_markdown_to_plain_text
+                    clean_rem_txt = strip_markdown_to_plain_text(report.remediated_text or "")
                     st.download_button(
-                        "⬇ Download as Text (.txt)",
-                        data=(report.remediated_text or "").encode("utf-8"),
+                        "⬇ Download as Clean Text (.txt)",
+                        data=clean_rem_txt.encode("utf-8"),
                         file_name="antislop_cleaned.txt",
                         mime="text/plain",
                         use_container_width=True,

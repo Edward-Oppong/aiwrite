@@ -1117,6 +1117,40 @@ class TestActiveDocumentStateFlow(unittest.TestCase):
         self.assertEqual(len(cadence.sentences), 3)
         self.assertFalse(any("Zhang" in s or "doi" in s for s in cadence.sentences))
 
+    def test_strip_markdown_and_docx_cleaning(self):
+        """strip_markdown_to_plain_text and markdown_to_docx_bytes must remove all raw markdown syntax."""
+        from antislop.adapters.docx_exporter import strip_markdown_to_plain_text, markdown_to_docx_bytes
+
+        md_sample = (
+            "# Section 1: Methodology\n"
+            "In Illumina sequencing, **fluorescent nucleotides** are added to the flow cell.\n"
+            "<!-- Image: Protocol Flowchart -->\n"
+            "![Image: Protocol](https://example.com/fig1.png)\n"
+            "For full details, see [Blood Advances](https://doi.org/10.1182/bloodadvances.2018022608).\n"
+            "Escaped characters: https://doi\\.org/10\\-1186\\-sample.\n"
+            "> [!NOTE]\n"
+            "> Important empirical finding.\n"
+        )
+
+        plain_text = strip_markdown_to_plain_text(md_sample)
+
+        # Headings, bold, image tags, links, and escapes must be completely stripped
+        self.assertNotIn("# Section 1", plain_text)
+        self.assertIn("Section 1: Methodology", plain_text)
+        self.assertNotIn("**fluorescent", plain_text)
+        self.assertIn("fluorescent nucleotides", plain_text)
+        self.assertNotIn("<!-- Image", plain_text)
+        self.assertNotIn("![Image", plain_text)
+        self.assertNotIn("[Blood Advances](", plain_text)
+        self.assertIn("Blood Advances", plain_text)
+        self.assertNotIn(r"\.", plain_text)
+        self.assertNotIn(r"\-", plain_text)
+        self.assertNotIn("[!NOTE]", plain_text)
+
+        # DOCX conversion must succeed without error
+        docx_bytes = markdown_to_docx_bytes(md_sample, title="Test Output")
+        self.assertGreater(len(docx_bytes), 1000)
+
 
 if __name__ == "__main__":
     unittest.main()
