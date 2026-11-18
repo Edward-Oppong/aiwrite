@@ -376,7 +376,7 @@ class ClosedLoopParaphraser:
             final_text = re.sub(r"\s*—\s*", ", ", final_text)
             final_text = re.sub(r"\s*--\s*", ", ", final_text)
 
-        # If condense strategy, also strip redundant connectors
+        # If condense strategy, strip redundant connectors and prune low-density filler sentences
         if length_strategy == "condense":
             redundant_patterns = [
                 (r"\b(?:in order to|with a view to)\b", "to"),
@@ -387,6 +387,15 @@ class ClosedLoopParaphraser:
             ]
             for p, r in redundant_patterns:
                 final_text = re.sub(p, r, final_text, flags=re.IGNORECASE)
+
+            # Intelligently prune low-density sentences to hit ~82% budget while strictly protecting all facts
+            from antislop.adapters.budget_pruner import prune_to_budget
+            orig_word_count = len(re.findall(r"\b\w+\b", text))
+            if orig_word_count > 40:
+                target_budget = max(20, int(orig_word_count * 0.82))
+                p_res = prune_to_budget(final_text, target_words=target_budget)
+                if p_res.pruned_text and p_res.pruned_words < orig_word_count:
+                    final_text = p_res.pruned_text
 
         # 4. CLOSED-LOOP VERIFICATION: Re-run through pipeline
         verification_report = self.pipeline.analyze(final_text, auto_sanitize=True, deep_fix=True)

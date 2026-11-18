@@ -1082,11 +1082,32 @@ if raw_text.strip():
                 st.success("No issues detected — text is clean.")
 
         with ann_tab2:
-            if report.remediated_text and report.remediated_text.strip() != raw_text.strip():
-                diff_html = render_diff(raw_text, report.remediated_text)
+            para_res = st.session_state.get("paraphrase_result")
+            candidate_text = None
+            diff_label = ""
+
+            # Check paraphrase result first, then auto-remediated output
+            if para_res and para_res.rewritten_text and para_res.rewritten_text.strip() != raw_text.strip():
+                candidate_text = para_res.rewritten_text
+                diff_label = f"Paraphrased Version ({para_res.mode})"
+            elif report.remediated_text and report.remediated_text.strip() != raw_text.strip():
+                candidate_text = report.remediated_text
+                diff_label = "Auto-Remediated (Unicode Sanitizer & Deep Fix)"
+
+            if candidate_text:
+                st.caption(f"Showing visual diff: **Original** ➔ **{diff_label}**")
+                diff_html = render_diff(raw_text, candidate_text)
                 components.html(diff_html, height=400, scrolling=True)
             else:
-                st.info("Enable **🔧 Deep Fix** in the sidebar and re-analyze to see what would be changed.")
+                st.info(
+                    "ℹ️ **Original and candidate texts are identical (0 additions / 0 deletions).**  \n\n"
+                    "**Why nothing changed:**  \n"
+                    "1. **Your text is already clean:** AntiSlop's deterministic engine only modifies text when it finds concrete issues "
+                    "(AI clichés like *'delve into'*, throat-clearing openers, trailing participles, or bureaucratic filler). "
+                    "It will never randomly rewrite clean prose.  \n"
+                    "2. **To condense text:** Scroll down to the Paraphraser, select **'Condense (~80% length)'**, and click **🚀 Paraphrase & Verify Output**.  \n"
+                    "3. **To generate creative stylistic rephrasing:** Select **🦙 Local Ollama** or **🔑 API Gateway** in the Paraphraser below to run full semantic rewriting."
+                )
 
         with ann_tab3:
             from antislop.adapters.paragraph_heatmap import generate_paragraph_heatmap
