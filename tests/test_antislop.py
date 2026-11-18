@@ -1089,6 +1089,34 @@ class TestActiveDocumentStateFlow(unittest.TestCase):
         self.assertIsNotNone(res.warning_message)
         self.assertIn("factual integrity", res.warning_message)
 
+    def test_bibliography_and_urls_excluded_from_cadence_and_openers(self):
+        """Bibliography sections, DOIs, image tags, and URLs must not pollute cadence or sentence openers."""
+        from antislop.adapters.cadence_analyzer import analyze_sentence_cadence
+        from antislop.layers.rhetorical_inspector import analyze_sentence_openers
+
+        manuscript = (
+            "We conducted an empirical investigation across several clinical settings. "
+            "The initial cohort produced statistically significant results. "
+            "Further analysis demonstrated a marked improvement in overall efficacy.\n\n"
+            "<!-- Image: Flowchart -->\n"
+            "![Image: Protocol](https://example.com/fig1.png)\n\n"
+            "## References\n"
+            "1. P., Zhang, Q., Wasik, M. (2020). Blood Advances. https://doi.org/10.1182/bloodadvances.2018022608\n"
+            "2. Cangelosi, G. (2022). Military Med Res. https://doi.org/10.1186/s40779-022-00434-8\n"
+        )
+
+        cadence = analyze_sentence_cadence(manuscript)
+        openers = analyze_sentence_openers(manuscript)
+
+        # Neither 'Https' nor 'Image' should appear in top sentence openers
+        top_opener_words = [w for w, _, _ in openers.top_openers]
+        self.assertNotIn("Https", top_opener_words)
+        self.assertNotIn("Image", top_opener_words)
+
+        # Exactly the 3 genuine prose sentences should be parsed, excluding all reference lines
+        self.assertEqual(len(cadence.sentences), 3)
+        self.assertFalse(any("Zhang" in s or "doi" in s for s in cadence.sentences))
+
 
 if __name__ == "__main__":
     unittest.main()

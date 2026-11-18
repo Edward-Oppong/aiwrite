@@ -37,18 +37,22 @@ def analyze_sentence_cadence(text: str, tolerance: int = 2, min_run: int = 3) ->
     min_run: Minimum number of consecutive flat sentences required to flag a robotic zone.
     """
     # 1. Exclude bibliography / references section from prose cadence evaluation
-    parts = re.split(r"(?mi)^#*\s*(?:References|Bibliography|Works Cited)\b", text, maxsplit=1)
+    parts = re.split(r"(?mi)^[#*_\s]*(?:\d+[\.\)]\s*)?(?:References|Bibliography|Works Cited|Literature Cited)\b.*$", text, maxsplit=1)
     prose_text = parts[0] if parts[0].strip() else text
 
-    # 2. Mask abbreviations so periods do not split sentences
-    t = prose_text
+    # 2. Strip non-prose Markdown artifacts (embedded images, HTML comments, URLs)
+    t = re.sub(r"<!--[\s\S]*?-->", "", prose_text)
+    t = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", t)
+    t = re.sub(r"https?://[^\s<>\"')]+", "", t)
+
+    # 3. Mask abbreviations so periods do not split sentences
     t = re.sub(r"\b(et\s+al|Fig|e\.g|i\.e|vs|Dr|Prof|n\.d|Vol|pp|No|approx)\.", r"\1<DOT>", t, flags=re.IGNORECASE)
     # Mask single-letter author initials: e.g. "Smith, J. D."
     t = re.sub(r"\b([A-Z])\.", r"\1<DOT>", t)
     # Mask decimal numbers: e.g. "p < 0.05", "14.2"
     t = re.sub(r"(\d+)\.(\d+)", r"\1<DOT>\2", t)
 
-    # 3. Split on sentence boundaries
+    # 4. Split on sentence boundaries
     raw_sentences = [
         s.strip().replace("<DOT>", ".")
         for s in re.split(r"(?<=[.!?])\s+", t)

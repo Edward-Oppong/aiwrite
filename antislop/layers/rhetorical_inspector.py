@@ -132,16 +132,38 @@ class PassiveVoiceResult:
     rating: str  # "Direct & Active", "Balanced Voice", "Excessively Passive / Hedging"
 
 
+def _extract_clean_prose_sentences(text: str) -> List[str]:
+    """
+    Extracts genuine prose sentences, excluding bibliographies, markdown images,
+    HTML comments, and URLs, while protecting abbreviations and initialisms.
+    """
+    # 1. Exclude bibliography / references section
+    parts = re.split(r"(?mi)^[#*_\s]*(?:\d+[\.\)]\s*)?(?:References|Bibliography|Works Cited|Literature Cited)\b.*$", text, maxsplit=1)
+    prose_text = parts[0] if parts[0].strip() else text
+
+    # 2. Strip non-prose Markdown artifacts
+    t = re.sub(r"<!--[\s\S]*?-->", "", prose_text)
+    t = re.sub(r"!\[[^\]]*\]\([^)]+\)", "", t)
+    t = re.sub(r"https?://[^\s<>\"')]+", "", t)
+
+    # 3. Mask abbreviations so periods do not split sentences
+    t = re.sub(r"\b(et\s+al|Fig|e\.g|i\.e|vs|Dr|Prof|n\.d|Vol|pp|No|approx)\.", r"\1<DOT>", t, flags=re.IGNORECASE)
+    t = re.sub(r"\b([A-Z])\.", r"\1<DOT>", t)
+    t = re.sub(r"(\d+)\.(\d+)", r"\1<DOT>\2", t)
+
+    return [
+        s.strip().replace("<DOT>", ".")
+        for s in re.split(r"(?<=[.!?])\s+", t)
+        if len(s.strip().split()) >= 4
+    ]
+
+
 def analyze_passive_voice(text: str) -> PassiveVoiceResult:
     """
     Detects passive voice constructions ('to be' auxiliary + past participle).
     Returns passive sentence ratio and samples for active reframing.
     """
-    # Split sentences cleanly
-    raw_sentences = [
-        s.strip() for s in re.split(r"(?<=[.!?])\s+", text)
-        if len(s.strip().split()) >= 4
-    ]
+    raw_sentences = _extract_clean_prose_sentences(text)
     if not raw_sentences:
         return PassiveVoiceResult(0, 0, 0.0, [], "Insufficient Text")
 
@@ -185,11 +207,9 @@ def analyze_sentence_openers(text: str) -> SentenceOpenerResult:
     """
     Analyzes sentence-starter diversity to detect formulaic openers
     (e.g., 5 consecutive sentences beginning with 'The', 'This', or 'By').
+    Excludes non-prose elements like references, URLs, and image tags.
     """
-    raw_sentences = [
-        s.strip() for s in re.split(r"(?<=[.!?])\s+", text)
-        if len(s.strip().split()) >= 4
-    ]
+    raw_sentences = _extract_clean_prose_sentences(text)
     if not raw_sentences:
         return SentenceOpenerResult(0, [], [], 100.0, "Insufficient Text")
 
