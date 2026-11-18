@@ -86,8 +86,15 @@ Raw Input (Text, Markdown, PDF, DOCX)
     Dynamically loads and hot-reloads domain-calibrated word substitutions (`genre_synonyms.json`) while statically validating all user-entered patterns against catastrophic backtracking.
 12. **Scanned / Raster PDF Warning**  
     Detects image-only scanned PDFs without embedded text layers and provides actionable guidance to apply OCR.
-13. **Closed-Loop Output Verification**  
-    When using AI to reword text, the output is automatically piped back through AntiSlop to verify that the score improved and no new model tells were introduced.
+13. **Clean Multi-Format Export (Zero Markdown Leaks)**  
+    Export remediated documents in three formats:
+    - **Microsoft Word (`.docx`)**: Headings, bullets, and bolding render natively; all raw Markdown syntax (`[text](url)`, `![image](url)`, backslashes `\.`) is completely stripped.
+    - **Clean Plain Text (`.txt`)**: 100% pure, natural prose with every Markdown tag, heading marker, asterisk, and link stripped.
+    - **Clean Markdown (`.md`)**: Preserves technical code fences, inline backticks, and LaTeX formulas.
+14. **Bibliography & Citation-Safe Cadence Tokenization**  
+    Automatically detects and isolates `# References`, `Bibliography`, DOIs, and Markdown image captions so citation lists and author initials are never falsely flagged as repetitive or robotic prose.
+15. **Closed-Loop Output Verification & Live Visual Diff**  
+    Candidate rewrites are automatically re-analyzed to verify score improvement, with live side-by-side additions (green) and deletions (red) in the **Before / After Diff** viewer.
 
 ---
 
@@ -152,9 +159,10 @@ Open **`http://localhost:8501`** to:
 - **Supported File Types:** PDF, Word (`.docx`), Markdown (`.md`), Plain Text (`.txt`), LaTeX (`.tex`), and Typst (`.typ`).
 - **Semantic Preservation:** Headings, markdown tables, LaTeX math formulas (`$...$`), and citations are preserved during conversion.
 - **Exporting Options:** 
-  - **⬇ Download Cleaned Text (.md)**: Exports clean Markdown.
-  - **📄 Download Formatted Word Doc (.docx)**: Produces a styled Word document with proper heading hierarchy.
-  - **📜 Download Editorial Revision Certificate (.md)**: Produces an academic provenance certificate for journal submissions.
+  - **📄 Download Word (.docx)**: Produces a styled Word document with native headings, bullets, and bolding. All raw Markdown syntax, link URLs, and escape backslashes are automatically stripped.
+  - **📝 Download Plain Text (.txt)**: Produces 100% pure, natural prose with all Markdown markup, `#` headings, `**` asterisks, and links stripped for clean email or portal pasting.
+  - **📥 Download Markdown (.md)**: Exports clean Markdown with preserved code blocks and LaTeX equations.
+  - **📜 Download Revision Certificate (.md)**: Produces an academic provenance certificate with cryptographic SHA-256 hashes for journal submission.
 
 ### 2. Calibrating Genre Profiles & Thresholds
 Set the appropriate document profile in the sidebar to prevent false positives in specialized fields:
@@ -197,7 +205,11 @@ Rewrite text without the risk of adding new AI slop:
   - **⚡ Deterministic Synonym Reworder:** Instant dictionary lookup, 100% private, $0 token cost.
   - **🦙 Local Ollama:** Fully private local neural rewriting via `localhost:11434` (e.g. `llama3.2`, `mistral`).
   - **🔑 API Gateway:** External cloud LLMs (OpenAI, Gemini).
-- **Pacing Strategies:** Choose **Balanced**, **Condense** (trims fluff by 15–25%), or **Expand**.
+- **Pacing Strategies:**
+  - **Balanced:** Maintains original document length while polishing vocabulary.
+  - **Condense (~80% length):** Actively engages the Fact-Preserving Word Budget Pruner to trim ~18% of low-density filler sentences while strictly protecting all empirical data, numbers, p-values, citations, and formulas.
+  - **Expand:** Substantive elaboration on high-density points.
+  - **Readability & Cadence Polish:** Splits long compound sentences at transitional adverbs, softens punctuation, and injects sentence length variance to break robotic flatlines.
 - **Factual Preservation Guard:** Verifies numbers, percentages, p-values, dates, and citations before delivering output. Any dropped or altered data triggers an immediate warning banner.
 
 ### 7. Academic Provenance & Revision Certificate
@@ -330,11 +342,11 @@ antislop -f README.md --badge ai-quality.json
 
 ## Running Tests
 
-The test suite covers Unicode sanitization, lexical matching, Wikipedia rules, stylometrics, diff rendering, pre-commit integration, closed-loop paraphrasing, multilingual detection, stream interception, rhetorical inspection, citation verification, budget pruning, homoglyph normalization, ReDoS validation, and code block preservation (76 comprehensive unit tests):
+The test suite covers Unicode sanitization, lexical matching, Wikipedia rules, stylometrics, diff rendering, pre-commit integration, closed-loop paraphrasing, multilingual detection, stream interception, rhetorical inspection, citation verification, budget pruning, homoglyph normalization, ReDoS validation, clean multi-format export, and code block preservation (78 comprehensive unit tests):
 
 ```bash
 python -m unittest discover -s tests -v
-# Ran 76 tests in ~7.0s — OK (100% pass)
+# Ran 78 tests in ~8.0s — OK (100% pass)
 ```
 
 ---
