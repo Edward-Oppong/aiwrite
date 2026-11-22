@@ -20,3 +20,5 @@ env/
 antislop/rulesets/.last_updated
 antislop_report.json
 antislop_cleaned.txt
+.edge_debug_profile/
+*.png
