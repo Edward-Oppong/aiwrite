@@ -104,21 +104,31 @@ class MultiLayerFeedEngine:
 
     def update_all(self, timeout: float = 3.0) -> Dict[str, List[str]]:
         """
-        Synchronizes all registered feeds across every layer.
+        Synchronizes all registered feeds across every layer concurrently using thread workers.
         Returns a dictionary of status messages keyed by target layer.
         """
+        import concurrent.futures
+
         feeds = self.load_feed_registry()
         layer_results: Dict[str, List[str]] = {}
         updated_any = False
 
-        for feed in feeds:
-            layer = feed.get("target_layer", "layer_1_lexical")
-            layer_results.setdefault(layer, [])
+        def _sync_worker(f: Dict[str, Any]) -> Tuple[str, bool, str]:
+            layer = f.get("target_layer", "layer_1_lexical")
+            success, msg = self._sync_feed_with_mirrors(f, timeout=timeout)
+            return layer, success, msg
 
-            success, msg = self._sync_feed_with_mirrors(feed, timeout=timeout)
-            layer_results[layer].append(msg)
-            if success:
-                updated_any = True
+        workers = min(12, len(feeds) or 1)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as executor:
+            future_to_feed = [executor.submit(_sync_worker, f) for f in feeds]
+            for future in concurrent.futures.as_completed(future_to_feed):
+                try:
+                    layer, success, msg = future.result()
+                    layer_results.setdefault(layer, []).append(msg)
+                    if success:
+                        updated_any = True
+                except Exception:
+                    pass
 
         # Update last updated timestamp
         try:

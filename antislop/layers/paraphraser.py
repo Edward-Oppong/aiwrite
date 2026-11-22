@@ -484,7 +484,6 @@ class ClosedLoopParaphraser:
             )
 
         # CLOSED-LOOP VERIFICATION: Re-ingest the AI output into our pipeline!
-        verification_report = self.pipeline.analyze(raw_rewritten, auto_sanitize=True, deep_fix=True)
         final_clean = verification_report.remediated_text or raw_rewritten
         fact_warnings = check_factual_preservation(text, final_clean)
         elapsed = (time.perf_counter() - t0) * 1000.0

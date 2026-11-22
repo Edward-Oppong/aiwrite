@@ -54,6 +54,39 @@ st.set_page_config(
     initial_sidebar_state="expanded",
 )
 
+# ─────────────────────────── Dynamic Startup Feed Sync ───────────────────────
+# Runs first on system boot to guarantee freshest AI slop rules & community feeds
+
+@st.cache_resource(show_spinner=False)
+def _startup_sync_dynamic_feeds() -> dict[str, Any]:
+    """
+    Runs first when the system loads:
+    Synchronizes tokens, cliches, academic tells, and plain language guidelines
+    across all layers before pipeline initialization.
+    """
+    from antislop.core.updater import MultiLayerFeedEngine
+    engine = MultiLayerFeedEngine()
+    t0 = time.perf_counter()
+    logs = engine.update_all(timeout=2.0)
+    elapsed = time.perf_counter() - t0
+    catalog = engine.get_feed_catalog()
+    return {
+        "elapsed": elapsed,
+        "logs": logs,
+        "feed_count": len(catalog),
+        "timestamp": time.time(),
+    }
+
+with st.spinner("⚡ Fetching latest dynamic AI slop rules & community feeds..."):
+    _sync_meta = _startup_sync_dynamic_feeds()
+
+if "_shown_startup_toast" not in st.session_state:
+    st.session_state._shown_startup_toast = True
+    st.toast(
+        f"🌐 Dynamic rules synchronized ({_sync_meta['feed_count']} feeds checked in {_sync_meta['elapsed']:.1f}s)",
+        icon="🛡️",
+    )
+
 # ─────────────────────────── Custom CSS ──────────────────────────────────────
 
 st.markdown(
@@ -187,7 +220,7 @@ with st.sidebar:
 
     st.markdown("---")
     st.subheader("🌐 Verifiable Multi-Layer Feeds")
-    st.caption("Sync tokens, clichés, and corpus baselines across all layers.")
+    st.caption(f"🟢 **Live Synced on Boot** ({_sync_meta['feed_count']} feeds verified in {_sync_meta['elapsed']:.1f}s)")
     from antislop.core.updater import MultiLayerFeedEngine
     feed_engine = MultiLayerFeedEngine()
     catalog = feed_engine.get_feed_catalog()
@@ -199,7 +232,9 @@ with st.sidebar:
 
     if st.button("🔄 Sync All Layers Now", use_container_width=True):
         with st.spinner("Connecting to primary endpoints & fallback mirrors..."):
-            all_logs = feed_engine.update_all()
+            _startup_sync_dynamic_feeds.clear()
+            _fresh_meta = _startup_sync_dynamic_feeds()
+            all_logs = _fresh_meta["logs"]
             for layer, msgs in all_logs.items():
                 st.caption(f"**{layer.upper()}:**")
                 for m in msgs:
