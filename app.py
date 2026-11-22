@@ -92,62 +92,549 @@ if "_shown_startup_toast" not in st.session_state:
 st.markdown(
     """
 <style>
-    /* Score circle */
-    .score-block {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        width: 140px;
-        height: 140px;
-        font-size: 2.4rem;
-        font-weight: 700;
-        color: white;
-        margin: 0 auto 1rem auto;
-    }
-    .score-pass   { background: linear-gradient(135deg, #22c55e, #16a34a); }
-    .score-flag   { background: linear-gradient(135deg, #f59e0b, #d97706); }
-    .score-reject { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+/* ── Fonts ──────────────────────────────────────────────────── */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
 
-    /* Diagnostic card */
-    .diag-card {
-        border-left: 4px solid #6366f1;
-        background: #f8fafc;
-        border-radius: 6px;
-        padding: 0.6rem 1rem;
-        margin-bottom: 0.5rem;
-        font-size: 0.88rem;
-    }
-    .diag-critical { border-left-color: #7c3aed; }
-    .diag-high     { border-left-color: #ef4444; }
-    .diag-medium   { border-left-color: #f59e0b; }
-    .diag-low      { border-left-color: #3b82f6; }
-    .diag-info     { border-left-color: #94a3b8; }
+/* ── Design Tokens ──────────────────────────────────────────── */
+:root {
+    --bg-base:        #09090b;
+    --bg-surface:     #18181b;
+    --bg-elevated:    #27272a;
+    --bg-hover:       #3f3f46;
+    --border:         #3f3f46;
+    --border-subtle:  #27272a;
+    --text-primary:   #fafafa;
+    --text-secondary: #a1a1aa;
+    --text-muted:     #71717a;
+    --accent:         #3b82f6;
+    --accent-hover:   #2563eb;
+    --accent-dim:     rgba(59,130,246,0.12);
+    --success:        #22c55e;
+    --warning:        #f59e0b;
+    --danger:         #ef4444;
+    --critical:       #a855f7;
+    --radius:         8px;
+    --font-sans:      'Outfit', system-ui, -apple-system, sans-serif;
+    --font-mono:      'JetBrains Mono', 'Consolas', monospace;
+}
 
-    .badge {
-        display: inline-block;
-        border-radius: 4px;
-        padding: 1px 7px;
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: white;
-        margin-right: 6px;
-    }
-    .badge-CRITICAL { background: #7c3aed; }
-    .badge-HIGH     { background: #ef4444; }
-    .badge-MEDIUM   { background: #f59e0b; color: #1a1a1a; }
-    .badge-LOW      { background: #3b82f6; }
-    .badge-INFO     { background: #94a3b8; color: #1a1a1a; }
+/* ── Global Reset ───────────────────────────────────────────── */
+*, *::before, *::after {
+    font-family: var(--font-sans) !important;
+    box-sizing: border-box;
+}
+html, body,
+[data-testid="stAppViewContainer"],
+[data-testid="stAppViewBlockContainer"],
+.main {
+    background-color: var(--bg-base) !important;
+    color: var(--text-primary) !important;
+}
+[data-testid="stMain"] {
+    background-color: var(--bg-base) !important;
+}
 
-    .layer-tag {
-        font-size: 0.7rem;
-        color: #64748b;
-        background: #e2e8f0;
-        border-radius: 3px;
-        padding: 1px 5px;
-        margin-left: 4px;
-    }
+/* ── Top Header Bar ─────────────────────────────────────────── */
+header[data-testid="stHeader"] {
+    background: var(--bg-base) !important;
+    border-bottom: 1px solid var(--border-subtle) !important;
+}
+#MainMenu, footer, [data-testid="stToolbar"] { display: none !important; }
+[data-testid="stDecoration"] { display: none !important; }
+
+/* ── Main Content Area ──────────────────────────────────────── */
+.main .block-container {
+    max-width: 1280px !important;
+    padding: 1.5rem 2rem 4rem 2rem !important;
+    background: transparent !important;
+}
+
+/* ── Sidebar ────────────────────────────────────────────────── */
+section[data-testid="stSidebar"] {
+    background: var(--bg-surface) !important;
+    border-right: 1px solid var(--border) !important;
+}
+section[data-testid="stSidebar"] > div {
+    background: transparent !important;
+}
+section[data-testid="stSidebar"] h1,
+section[data-testid="stSidebar"] h2,
+section[data-testid="stSidebar"] h3 {
+    color: var(--text-primary) !important;
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    color: var(--text-muted) !important;
+    margin-top: 1.2rem !important;
+    margin-bottom: 0.4rem !important;
+}
+section[data-testid="stSidebar"] .stMarkdown hr {
+    border-color: var(--border-subtle) !important;
+    margin: 0.6rem 0 !important;
+}
+
+/* ── Tabs ───────────────────────────────────────────────────── */
+div[data-baseweb="tab-list"] {
+    background: var(--bg-surface) !important;
+    border-radius: var(--radius) !important;
+    padding: 4px !important;
+    gap: 2px !important;
+    border: 1px solid var(--border) !important;
+}
+button[data-baseweb="tab"] {
+    background: transparent !important;
+    border-radius: 6px !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+    padding: 6px 14px !important;
+    border: none !important;
+    transition: all 0.15s !important;
+}
+button[data-baseweb="tab"]:hover {
+    background: var(--bg-elevated) !important;
+    color: var(--text-primary) !important;
+}
+button[data-baseweb="tab"][aria-selected="true"] {
+    background: var(--bg-elevated) !important;
+    color: var(--text-primary) !important;
+    font-weight: 600 !important;
+}
+div[data-baseweb="tab-highlight"] {
+    background: transparent !important;
+    display: none !important;
+}
+div[data-baseweb="tab-border"] {
+    background: var(--border-subtle) !important;
+    display: none !important;
+}
+
+/* ── Buttons ────────────────────────────────────────────────── */
+div.stButton > button,
+div.stFormSubmitButton > button {
+    background: var(--accent) !important;
+    color: white !important;
+    border: none !important;
+    border-radius: var(--radius) !important;
+    font-weight: 600 !important;
+    font-size: 0.875rem !important;
+    padding: 0.5rem 1.25rem !important;
+    transition: background 0.15s, transform 0.1s !important;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.3) !important;
+}
+div.stButton > button:hover,
+div.stFormSubmitButton > button:hover {
+    background: var(--accent-hover) !important;
+    transform: translateY(-1px) !important;
+}
+div.stButton > button[kind="secondary"] {
+    background: var(--bg-elevated) !important;
+    color: var(--text-secondary) !important;
+    border: 1px solid var(--border) !important;
+}
+div.stButton > button:disabled {
+    background: var(--bg-elevated) !important;
+    color: var(--text-muted) !important;
+    cursor: not-allowed !important;
+    transform: none !important;
+}
+div.stDownloadButton > button {
+    background: var(--bg-elevated) !important;
+    color: var(--text-secondary) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+    font-size: 0.82rem !important;
+    font-weight: 500 !important;
+    transition: all 0.15s !important;
+}
+div.stDownloadButton > button:hover {
+    background: var(--bg-hover) !important;
+    color: var(--text-primary) !important;
+    border-color: var(--accent) !important;
+}
+
+/* ── Inputs, Selects, Textareas ─────────────────────────────── */
+div[data-testid="stTextInput"] input,
+div[data-testid="stTextArea"] textarea,
+div[data-testid="stNumberInput"] input {
+    background: var(--bg-elevated) !important;
+    color: var(--text-primary) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+    font-size: 0.875rem !important;
+    caret-color: var(--accent) !important;
+}
+div[data-testid="stTextInput"] input:focus,
+div[data-testid="stTextArea"] textarea:focus,
+div[data-testid="stNumberInput"] input:focus {
+    border-color: var(--accent) !important;
+    box-shadow: 0 0 0 3px var(--accent-dim) !important;
+    outline: none !important;
+}
+div[data-testid="stTextInput"] input::placeholder,
+div[data-testid="stTextArea"] textarea::placeholder {
+    color: var(--text-muted) !important;
+}
+div[data-baseweb="select"] > div,
+div[data-baseweb="select"] > div:focus-within {
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+    color: var(--text-primary) !important;
+}
+div[data-baseweb="select"] span {
+    color: var(--text-primary) !important;
+}
+div[data-baseweb="popover"] ul {
+    background: var(--bg-elevated) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+}
+div[data-baseweb="popover"] li {
+    color: var(--text-secondary) !important;
+}
+div[data-baseweb="popover"] li:hover {
+    background: var(--bg-hover) !important;
+    color: var(--text-primary) !important;
+}
+
+/* ── File Uploader ──────────────────────────────────────────── */
+section[data-testid="stFileUploaderDropzone"] {
+    background: var(--bg-surface) !important;
+    border: 2px dashed var(--border) !important;
+    border-radius: 12px !important;
+    transition: border-color 0.15s !important;
+}
+section[data-testid="stFileUploaderDropzone"]:hover {
+    border-color: var(--accent) !important;
+    background: var(--bg-elevated) !important;
+}
+
+/* ── Metrics ────────────────────────────────────────────────── */
+div[data-testid="metric-container"] {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+    padding: 0.9rem 1rem !important;
+}
+div[data-testid="metric-container"] [data-testid="stMetricLabel"] {
+    color: var(--text-secondary) !important;
+    font-size: 0.75rem !important;
+    font-weight: 500 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+}
+div[data-testid="metric-container"] [data-testid="stMetricValue"] {
+    color: var(--text-primary) !important;
+    font-size: 1.5rem !important;
+    font-weight: 700 !important;
+}
+div[data-testid="metric-container"] [data-testid="stMetricDelta"] svg {
+    fill: currentColor !important;
+}
+
+/* ── Expanders ──────────────────────────────────────────────── */
+div[data-testid="stExpander"] {
+    background: var(--bg-surface) !important;
+    border: 1px solid var(--border) !important;
+    border-radius: var(--radius) !important;
+    overflow: hidden !important;
+}
+div[data-testid="stExpander"] summary {
+    background: var(--bg-surface) !important;
+    color: var(--text-secondary) !important;
+    font-size: 0.875rem !important;
+    font-weight: 500 !important;
+    padding: 0.75rem 1rem !important;
+}
+div[data-testid="stExpander"] summary:hover {
+    background: var(--bg-elevated) !important;
+    color: var(--text-primary) !important;
+}
+div[data-testid="stExpander"] summary svg {
+    fill: var(--text-muted) !important;
+}
+div[data-testid="stExpander"] > div > div {
+    background: var(--bg-surface) !important;
+    padding: 0.5rem 1rem 1rem 1rem !important;
+}
+
+/* ── Alerts / Info / Success / Warning / Error ──────────────── */
+div[data-testid="stAlert"] {
+    border-radius: var(--radius) !important;
+    border: 1px solid var(--border) !important;
+    background: var(--bg-surface) !important;
+}
+div[data-testid="stAlert"][kind="info"],
+div.stAlert[data-baseweb="notification"] {
+    border-left: 3px solid var(--accent) !important;
+    background: rgba(59,130,246,0.07) !important;
+}
+div[data-testid="stAlert"][kind="success"] {
+    border-left: 3px solid var(--success) !important;
+    background: rgba(34,197,94,0.07) !important;
+}
+div[data-testid="stAlert"][kind="warning"] {
+    border-left: 3px solid var(--warning) !important;
+    background: rgba(245,158,11,0.07) !important;
+}
+div[data-testid="stAlert"][kind="error"] {
+    border-left: 3px solid var(--danger) !important;
+    background: rgba(239,68,68,0.07) !important;
+}
+div[data-testid="stAlert"] p,
+div[data-testid="stAlert"] span,
+div[data-testid="stAlert"] div {
+    color: var(--text-secondary) !important;
+}
+
+/* ── Toggles / Checkboxes / Radio / Sliders ─────────────────── */
+div[data-testid="stToggle"] span[data-checked="true"],
+div[data-baseweb="checkbox"] input:checked ~ div {
+    background: var(--accent) !important;
+}
+div[data-testid="stSlider"] div[data-baseweb="slider"] div[role="slider"] {
+    background: var(--accent) !important;
+    border-color: var(--accent) !important;
+}
+div[data-testid="stSlider"] div[data-baseweb="slider"] div[data-testid="stSliderThumbValue"] {
+    color: var(--text-secondary) !important;
+}
+label[data-testid="stWidgetLabel"],
+label[data-baseweb="checkbox"] span,
+div[data-testid="stRadio"] label span {
+    color: var(--text-secondary) !important;
+    font-size: 0.85rem !important;
+}
+div[data-testid="stRadio"] div[role="radiogroup"] label[data-baseweb="radio"] div {
+    border-color: var(--border) !important;
+}
+
+/* ── Markdown & Text ────────────────────────────────────────── */
+.stMarkdown p, .stMarkdown li, .stMarkdown span {
+    color: var(--text-secondary) !important;
+}
+.stMarkdown h1, .stMarkdown h2, .stMarkdown h3,
+.stMarkdown h4, .stMarkdown h5, .stMarkdown h6 {
+    color: var(--text-primary) !important;
+}
+.stMarkdown code, .stMarkdown pre {
+    background: var(--bg-elevated) !important;
+    color: var(--accent) !important;
+    border-radius: 4px !important;
+    font-family: var(--font-mono) !important;
+    border: 1px solid var(--border-subtle) !important;
+}
+div[data-testid="stCaptionContainer"] p,
+small, caption, .stCaption {
+    color: var(--text-muted) !important;
+    font-size: 0.78rem !important;
+}
+hr {
+    border-color: var(--border-subtle) !important;
+    margin: 1.5rem 0 !important;
+}
+/* Spinners */
+div[data-testid="stSpinner"] p { color: var(--text-secondary) !important; }
+
+/* ── Score Circle ───────────────────────────────────────────── */
+.score-block {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    width: 140px;
+    height: 140px;
+    font-size: 2.4rem;
+    font-weight: 700;
+    color: white;
+    margin: 0 auto 1rem auto;
+    box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+.score-pass   { background: linear-gradient(135deg, #22c55e, #16a34a); }
+.score-flag   { background: linear-gradient(135deg, #f59e0b, #d97706); }
+.score-reject { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+
+/* ── Diagnostic Cards ───────────────────────────────────────── */
+.diag-card {
+    border-left: 3px solid var(--accent);
+    background: var(--bg-surface);
+    border-radius: var(--radius);
+    padding: 0.65rem 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    border-top: 1px solid var(--border-subtle);
+    border-right: 1px solid var(--border-subtle);
+    border-bottom: 1px solid var(--border-subtle);
+}
+.diag-critical { border-left-color: var(--critical) !important; }
+.diag-high     { border-left-color: var(--danger) !important; }
+.diag-medium   { border-left-color: var(--warning) !important; }
+.diag-low      { border-left-color: var(--accent) !important; }
+.diag-info     { border-left-color: var(--text-muted) !important; }
+
+/* ── Badges ─────────────────────────────────────────────────── */
+.badge {
+    display: inline-block;
+    border-radius: 4px;
+    padding: 1px 7px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: white;
+    margin-right: 6px;
+    letter-spacing: 0.04em;
+}
+.badge-CRITICAL { background: var(--critical); }
+.badge-HIGH     { background: var(--danger); }
+.badge-MEDIUM   { background: var(--warning); color: #1a1a1a; }
+.badge-LOW      { background: var(--accent); }
+.badge-INFO     { background: var(--text-muted); color: #1a1a1a; }
+
+/* ── Layer Tag ──────────────────────────────────────────────── */
+.layer-tag {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+    background: var(--bg-elevated);
+    border-radius: 3px;
+    padding: 1px 6px;
+    margin-left: 6px;
+    border: 1px solid var(--border-subtle);
+    font-family: var(--font-mono) !important;
+}
+
+/* ── App Header ─────────────────────────────────────────────── */
+.as-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 0 1.25rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 1.5rem;
+}
+.as-header-left { display: flex; align-items: center; gap: 12px; }
+.as-logo-mark {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(59,130,246,0.35);
+}
+.as-logo-mark svg { width: 20px; height: 20px; fill: white; }
+.as-wordmark {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    letter-spacing: -0.02em;
+}
+.as-version-badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    color: var(--accent);
+    background: var(--accent-dim);
+    border: 1px solid rgba(59,130,246,0.25);
+    border-radius: 4px;
+    padding: 1px 7px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+.as-tagline {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    margin: 0;
+    text-align: right;
+    max-width: 340px;
+    line-height: 1.4;
+}
+
+/* ── Sidebar Brand Header ───────────────────────────────────── */
+.as-sidebar-header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0.6rem 0 0.8rem 0;
+    border-bottom: 1px solid var(--border-subtle);
+    margin-bottom: 0.6rem;
+}
+.as-sidebar-logo {
+    width: 28px; height: 28px;
+    background: var(--accent);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+}
+.as-sidebar-logo svg { width: 15px; height: 15px; fill: white; }
+.as-sidebar-brand-text { font-size: 0.95rem; font-weight: 700; color: var(--text-primary); letter-spacing: -0.01em; }
+.as-sidebar-sub { font-size: 0.68rem; color: var(--text-muted); }
+
+/* ── Status / Info Pill ─────────────────────────────────────── */
+.as-status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(34,197,94,0.1);
+    border: 1px solid rgba(34,197,94,0.25);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: #22c55e;
+}
+.as-status-dot {
+    width: 6px; height: 6px;
+    background: #22c55e;
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+}
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+/* ── Section Dividers ───────────────────────────────────────── */
+.as-section-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--text-muted);
+    margin: 1.5rem 0 0.75rem 0;
+    padding-bottom: 0.4rem;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+/* ── Paraphraser Result Card ────────────────────────────────── */
+.as-result-card {
+    background: rgba(34,197,94,0.07);
+    border: 1px solid rgba(34,197,94,0.2);
+    border-radius: var(--radius);
+    padding: 0.9rem 1.1rem;
+    margin-bottom: 0.9rem;
+}
+.as-result-card-title { color: #22c55e; font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; }
+.as-result-card p { color: var(--text-secondary); margin: 0; font-size: 0.875rem; }
+
+/* ── Heatmap Score Cell ─────────────────────────────────────── */
+.heat-cell {
+    border-radius: 6px;
+    padding: 5px 10px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: white;
+}
+
+/* ── Footer ─────────────────────────────────────────────────── */
+.as-footer {
+    text-align: center;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    padding: 1.5rem 0 0.5rem 0;
+    border-top: 1px solid var(--border-subtle);
+    line-height: 1.6;
+}
 </style>
 """,
     unsafe_allow_html=True,
@@ -156,8 +643,22 @@ st.markdown(
 # ─────────────────────────── Sidebar: Config ─────────────────────────────────
 
 with st.sidebar:
-    st.title("⚙️ Settings")
-    st.markdown("---")
+    st.markdown(
+        """
+<div class="as-sidebar-header">
+  <div class="as-sidebar-logo">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7L12 2z"/>
+    </svg>
+  </div>
+  <div>
+    <div class="as-sidebar-brand-text">AntiSlop</div>
+    <div class="as-sidebar-sub">Configuration Panel</div>
+  </div>
+</div>
+""",
+        unsafe_allow_html=True,
+    )
 
     st.subheader("🎭 Genre Profile")
     selected_profile = st.selectbox(
@@ -345,11 +846,22 @@ with st.sidebar:
 
 # ─────────────────────────── Main Layout ─────────────────────────────────────
 
-st.title("🔍 AntiSlop — AI Text Quality Analyzer")
 st.markdown(
-    "Detect and diagnose **AI-generated sloppiness** across lexical clichés, "
-    "Wikipedia editorial tells, Unicode artifacts, and agent-leaked delimiters. "
-    "Upload a **PDF / DOCX / TXT / MD** or paste text directly below."
+    """
+<div class="as-header">
+  <div class="as-header-left">
+    <div class="as-logo-mark">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 2L3 7v5c0 5.25 3.75 10.15 9 11.25C17.25 22.15 21 17.25 21 12V7L12 2z"/>
+      </svg>
+    </div>
+    <span class="as-wordmark">AntiSlop</span>
+    <span class="as-version-badge">v1.1</span>
+  </div>
+  <p class="as-tagline">AI text quality analyzer — deterministic, offline-first, forensic-grade</p>
+</div>
+""",
+    unsafe_allow_html=True,
 )
 
 tab_upload, tab_url, tab_type, tab_miner, tab_guide = st.tabs([
@@ -979,8 +1491,8 @@ if raw_text.strip():
             cadence_expanded = bool(cadence.robotic_zones)
             with st.expander(f"🌊 Sentence Rhythm & Cadence Histogram · {cadence.variance_rating}", expanded=cadence_expanded):
                 cadence_rating_color = (
-                    "green" if "Human" in cadence.variance_rating
-                    else ("orange" if "Moderate" in cadence.variance_rating else "red")
+                    "var(--success)" if "Human" in cadence.variance_rating
+                    else ("var(--warning)" if "Moderate" in cadence.variance_rating else "var(--danger)")
                 )
                 st.markdown(
                     f"**Cadence Rating:** <span style='color:{cadence_rating_color};font-weight:600'>`{cadence.variance_rating}`</span>  ·  "
@@ -1117,15 +1629,15 @@ if raw_text.strip():
                         st.markdown(
                             f'<div class="diag-card {card_cls}">'
                             f'<span class="badge {badge_cls}">{sev}</span>'
-                            f'<strong>{rule_id}</strong>'
+                            f'<strong style="color:var(--text-primary)">{rule_id}</strong>'
                             f'<span class="layer-tag">{d.layer}</span><br>'
-                            f'<span style="color:#374151">{d.message}</span>'
+                            f'<span style="color:var(--text-secondary)">{d.message}</span>'
                             + (
-                                f'<br><code style="font-size:0.8rem;color:#6366f1">Found: "{preview}"</code>'
+                                f'<br><code style="font-size:0.8rem;color:var(--accent);font-family:var(--font-mono)">Found: "{preview}"</code>'
                                 if preview else ""
                             )
                             + (
-                                f'<br><span style="color:#059669;font-size:0.82rem">💡 {d.suggestion}</span>'
+                                f'<br><span style="color:var(--success);font-size:0.82rem">&#128161; {d.suggestion}</span>'
                                 if d.suggestion else ""
                             )
                             + "</div>",
@@ -1198,9 +1710,9 @@ if raw_text.strip():
         with ann_tab1:
             st.markdown(
                 '<div style="font-size:0.8rem;margin-bottom:0.5rem">'
-                '<span style="background:#fee2e2;padding:2px 6px;border-radius:3px;margin-right:6px">■ HIGH/CRITICAL</span>'
-                '<span style="background:#fef3c7;padding:2px 6px;border-radius:3px;margin-right:6px">■ MEDIUM</span>'
-                '<span style="background:#dbeafe;padding:2px 6px;border-radius:3px;margin-right:6px">■ LOW</span>'
+                '<span style="background:rgba(239,68,68,0.2);color:#ef4444;padding:2px 8px;border-radius:4px;margin-right:6px;font-weight:600">■ HIGH/CRITICAL</span>'
+                '<span style="background:rgba(245,158,11,0.2);color:#f59e0b;padding:2px 8px;border-radius:4px;margin-right:6px;font-weight:600">■ MEDIUM</span>'
+                '<span style="background:rgba(59,130,246,0.2);color:#3b82f6;padding:2px 8px;border-radius:4px;margin-right:6px;font-weight:600">■ LOW</span>'
                 '</div>', unsafe_allow_html=True
             )
             if report.diagnostics:
@@ -1245,7 +1757,7 @@ if raw_text.strip():
                 for h in heat_items:
                     col_h1, col_h2, col_h3 = st.columns([1, 4, 1])
                     with col_h1:
-                        st.markdown(f"<div style='background:{h.color_hex};color:white;border-radius:4px;padding:4px 8px;text-align:center;font-weight:700;'>P{h.paragraph_index}: {h.score:.0f}</div>", unsafe_allow_html=True)
+                        st.markdown(f"<div class='heat-cell' style='background:{h.color_hex}'>P{h.paragraph_index}: {h.score:.0f}</div>", unsafe_allow_html=True)
                     with col_h2:
                         st.markdown(f"**{h.word_count} words** · *\"{h.text_preview}\"*")
                         if h.issues:
@@ -1406,12 +1918,12 @@ if raw_text.strip():
             if res:
                 delta_sign = "+" if res.score_delta >= 0 else ""
                 st.markdown(
-                    f'<div style="background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:0.8rem 1rem;margin-bottom:0.8rem">'
-                    f'<strong style="color:#166534">✅ Quality Verified!</strong> '
-                    f'Original Score: <strong>{res.original_report.score:.0f}</strong> ➔ '
-                    f'Verified Score: <strong style="color:#15803d">{res.verification_report.score:.0f}/100</strong> '
-                    f'(<span style="color:#16a34a;font-weight:600">{delta_sign}{res.score_delta:.0f} pts</span>) '
-                    f'· Latency: {res.latency_ms:.0f} ms'
+                    f'<div class="as-result-card">'
+                    f'<div class="as-result-card-title">&#10003; Quality Verified!</div>'
+                    f'<p>Original Score: <strong>{res.original_report.score:.0f}</strong> &rarr; '
+                    f'Verified Score: <strong style="color:var(--success)">{res.verification_report.score:.0f}/100</strong> '
+                    f'(<span style="color:var(--success);font-weight:600">{delta_sign}{res.score_delta:.0f} pts</span>) '
+                    f'&middot; Latency: {res.latency_ms:.0f} ms</p>'
                     f'</div>',
                     unsafe_allow_html=True,
                 )
@@ -1572,12 +2084,11 @@ if raw_text.strip():
 else:
     st.info("👆 Upload a document or type/paste text in the tabs above, then click **Analyze**.")
 
-st.markdown("---")
 st.markdown(
-    '<div style="text-align:center;font-size:0.78rem;color:#6b7280;padding:1rem 0;line-height:1.4">'
-    '<strong>⚖️ AntiSlop Quality & Ethics Notice:</strong> '
+    '<div class="as-footer">'
+    '<strong>&#9878; AntiSlop Quality &amp; Ethics Notice:</strong> '
     'AntiSlop measures mechanical style, informational density, and sentence cadence. '
-    'A low score indicates formulaic, bureaucratic, or low-variety prose—it is <strong>NOT</strong> probabilistic proof of AI authorship '
+    'A low score indicates formulaic, bureaucratic, or low-variety prose&mdash;it is <strong>NOT</strong> probabilistic proof of AI authorship '
     'and must never be used as sole evidence for academic integrity or disciplinary proceedings.'
     '</div>',
     unsafe_allow_html=True,
