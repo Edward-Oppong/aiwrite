@@ -865,12 +865,15 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-tab_upload, tab_url, tab_type, tab_miner, tab_guide = st.tabs([
+tab_upload, tab_url, tab_type, tab_imrad, tab_voiceprint, tab_bib, tab_miner, tab_guide = st.tabs([
     "📂 Upload Document",
     "🌐 Ingest Web / arXiv URL",
     "✏️ Paste / Type Text",
+    "📐 Section-Aware IMRaD",
+    "🧬 Voiceprint & Drift",
+    "📚 BibTeX Auditor",
     "🔬 Dynamic Slop Miner",
-    "📖 Feature Guide & User Manual",
+    "📖 Feature Guide & Developer Hub",
 ])
 
 raw_text = ""
@@ -1020,6 +1023,181 @@ with tab_type:
             st.session_state.current_report = None
             st.session_state._paraphrase_promoted = False
             source_format = "Typed / Pasted"
+
+# ── Tab: Section-Aware IMRaD ─────────────────────────────────────────────────
+
+with tab_imrad:
+    st.markdown("#### 📐 Section-Aware IMRaD Manuscript Calibration")
+    st.caption("Deconstructs your manuscript into sections (Abstract, Introduction, Methods, Results, Discussion) and applies section-calibrated tolerances to eliminate false positives in technical sections.")
+
+    active_doc_text = st.session_state.get("active_text", "")
+    if not active_doc_text.strip():
+        st.info("ℹ️ Please load or paste a document first to run IMRaD section calibration.")
+    else:
+        if st.button("🔬 Calibrate & Audit IMRaD Sections", type="primary", use_container_width=True):
+            with st.spinner("Partitioning manuscript into IMRaD sections and applying calibrated tolerances..."):
+                from antislop.layers.section_calibrator import calibrate_imrad_manuscript
+                st.session_state._imrad_report = calibrate_imrad_manuscript(active_doc_text, pipeline=pipeline)
+
+        imrad_rep = st.session_state.get("_imrad_report")
+        if imrad_rep:
+            c1, c2, c3 = st.columns(3)
+            with c1:
+                st.metric("Overall Calibrated Score", f"{imrad_rep.overall_calibrated_score:.1f}/100")
+                st.caption(f"Status: **{imrad_rep.overall_status}**")
+            with c2:
+                st.metric("Total Manuscript Words", f"{imrad_rep.total_words:,}")
+                st.caption(f"Sections Detected: **{imrad_rep.section_count}**")
+            with c3:
+                imrad_types_str = ", ".join(f"`{t}`" for t in imrad_rep.detected_imrad_types)
+                st.markdown(f"**Detected Types:** {imrad_types_str}")
+                st.caption("Methods & Results calibrated with relaxed cadence.")
+
+            st.markdown("---")
+            st.markdown("##### Section Breakdown & Tolerance Adjustments:")
+            for s in imrad_rep.sections:
+                badge_color = "#22c55e" if s.status == "PASSED" else ("#f59e0b" if s.status == "FLAGGED" else "#ef4444")
+                with st.expander(f"📑 {s.title} ({s.section_type.upper()}) · Score: {s.calibrated_score:.1f}/100", expanded=False):
+                    st.markdown(
+                        f"**Calibrated Score:** <span style='color:{badge_color};font-weight:700'>{s.calibrated_score:.1f}/100 ({s.status})</span> · "
+                        f"Raw Uncalibrated: `{s.raw_score:.1f}` · Words: `{s.word_count:,}` · Diagnostics: `{s.diagnostics_count}`",
+                        unsafe_allow_html=True,
+                    )
+                    st.caption(f"💡 **Calibration Rationale:** {s.pacing_note}")
+                    st.text_area("Section Preview", value=s.text[:1200] + ("…" if len(s.text) > 1200 else ""), height=150, key=f"imrad_prev_{s.title[:15]}")
+
+# ── Tab: Author Voiceprint & Drift ───────────────────────────────────────────
+
+with tab_voiceprint:
+    st.markdown("#### 🧬 Author Voiceprint & Drift Profiler")
+    st.caption("Construct an empirical fingerprint from verified human-written samples, then audit any document to detect AI voice takeover and stylistic divergence.")
+
+    vp_col1, vp_col2 = st.columns(2)
+    with vp_col1:
+        st.markdown("##### 1. Build Author Voiceprint Profile")
+        author_name_input = st.text_input("Author Name", value="Author", key="vp_author_name")
+        human_sample = st.text_area(
+            "Paste Verified Human Writing Sample(s):",
+            height=180,
+            placeholder="Paste 1–3 authentic papers or essays written entirely by the author...",
+            key="vp_sample_input",
+        )
+        if st.button("🧬 Generate Voiceprint Baseline", use_container_width=True):
+            if human_sample.strip():
+                from antislop.layers.voiceprint import build_voiceprint
+                prof = build_voiceprint([human_sample], author_name=author_name_input)
+                st.session_state._active_voiceprint = prof
+                st.success(f"✓ Voiceprint generated for **{author_name_input}** ({prof.total_words:,} words analyzed)!")
+            else:
+                st.warning("Please provide at least one sample text.")
+
+        active_vp = st.session_state.get("_active_voiceprint")
+        if active_vp:
+            st.json({
+                "Author": active_vp.author_name,
+                "Mean Sentence Length": f"{active_vp.mean_sentence_length:.1f} words",
+                "Cadence Burstiness (StdDev)": f"{active_vp.sentence_length_std_dev:.1f}",
+                "Lexical Entropy": f"{active_vp.lexical_entropy:.3f}",
+                "Type-Token Ratio": f"{active_vp.type_token_ratio:.3f}",
+                "Passive Voice": f"{active_vp.passive_voice_ratio:.1f}%",
+            })
+            st.download_button(
+                "⬇ Download Voiceprint Profile (.json)",
+                data=json.dumps(active_vp.to_dict(), indent=2).encode("utf-8"),
+                file_name=f"voiceprint_{active_vp.author_name.lower().replace(' ', '_')}.json",
+                mime="application/json",
+                use_container_width=True,
+            )
+
+    with vp_col2:
+        st.markdown("##### 2. Audit Active Document for Voice Drift")
+        active_doc_text = st.session_state.get("active_text", "")
+        if not active_vp:
+            st.info("👈 Generate or load an author voiceprint baseline on the left first.")
+        elif not active_doc_text.strip():
+            st.info("ℹ️ Load or paste a document to compare against the voiceprint.")
+        else:
+            if st.button("⚖️ Calculate Voice Drift Score", type="primary", use_container_width=True):
+                with st.spinner("Analyzing stylistic delta against baseline voiceprint..."):
+                    from antislop.layers.voiceprint import analyze_voice_drift
+                    st.session_state._drift_report = analyze_voice_drift(active_doc_text, active_vp)
+
+            d_rep = st.session_state.get("_drift_report")
+            if d_rep:
+                drift_color = "#22c55e" if d_rep.overall_drift_score < 25.0 else ("#f59e0b" if d_rep.overall_drift_score < 50.0 else "#ef4444")
+                st.markdown(
+                    f"<div class='as-result-card'>"
+                    f"<div class='as-result-card-title' style='color:{drift_color}'>Voice Drift: {d_rep.overall_drift_score:.1f}% · {d_rep.drift_status}</div>"
+                    f"<p>{d_rep.summary_advice}</p>"
+                    f"</div>",
+                    unsafe_allow_html=True,
+                )
+                m1, m2, m3 = st.columns(3)
+                with m1:
+                    st.metric("Sentence Length", f"{d_rep.target_mean_length:.1f} w", delta=f"{d_rep.metric_deltas.get('mean_length_delta', 0):+.1f} w")
+                with m2:
+                    st.metric("Cadence (Burstiness)", f"{d_rep.target_burstiness:.1f}", delta=f"{d_rep.metric_deltas.get('burstiness_delta', 0):+.1f}")
+                with m3:
+                    st.metric("Lexical Entropy", f"{d_rep.target_entropy:.3f}", delta=f"{d_rep.metric_deltas.get('entropy_delta', 0):+.3f}")
+
+                if d_rep.anomalous_sentences:
+                    st.markdown("##### ⚠️ Stylistic Outlier Sentences (> 2.5 StdDev from author mean):")
+                    for anom in d_rep.anomalous_sentences:
+                        st.markdown(f"- **Sentence {anom.sentence_index}** ({anom.word_count} words, $z={anom.z_score:+.1f}$): *\"{anom.sentence_text}\"* — `{anom.reason}`")
+
+# ── Tab: BibTeX Citation Auditor ─────────────────────────────────────────────
+
+with tab_bib:
+    st.markdown("#### 📚 BibTeX Citation & Phantom Reference Auditor")
+    st.caption("Parses `.bib` bibliographies and queries the Crossref academic DOI registry to uncover hallucinated papers, nonexistent authors, or phantom DOIs generated by LLMs.")
+
+    bib_input = st.text_area(
+        "Paste BibTeX (@article, @inproceedings, @book) here:",
+        height=200,
+        placeholder="@article{smith2024,\n  title={Deep learning in medicine},\n  author={Smith, John},\n  year={2024},\n  doi={10.1000/182}\n}",
+        key="bibtex_audit_input",
+    )
+
+    col_b1, col_b2 = st.columns([1, 2])
+    with col_b1:
+        run_bib_btn = st.button("🛡️ Audit Citations with Crossref", type="primary", use_container_width=True)
+
+    if run_bib_btn and bib_input.strip():
+        with st.spinner("Connecting to Crossref registry to verify citation authenticity..."):
+            from antislop.adapters.bibtex_auditor import audit_bibtex
+            st.session_state._bib_report = audit_bibtex(bib_input.strip(), check_online=True)
+
+    bib_rep = st.session_state.get("_bib_report")
+    if bib_rep:
+        bc1, bc2, bc3 = st.columns(3)
+        with bc1:
+            st.metric("Total References", f"{bib_rep.total_entries}")
+        with bc2:
+            st.metric("Verified Authentic", f"{bib_rep.verified_count}", delta=None)
+        with bc3:
+            st.metric("Suspicious / Unresolved", f"{bib_rep.suspicious_count}", delta=f"{bib_rep.suspicious_count}" if bib_rep.suspicious_count else None)
+
+        st.caption(f"Status: **{bib_rep.status}** · {bib_rep.summary}")
+
+        for e in bib_rep.entries:
+            tag_color = "#22c55e" if e.is_verified else "#ef4444"
+            tag_label = "✅ VERIFIED" if e.is_verified else "⚠️ SUSPICIOUS"
+            doi_str = f" · DOI: `{e.doi}`" if e.doi else " · No DOI provided"
+            with st.expander(f"{tag_label} @{e.entry_type}{{{e.cite_key}}}: \"{e.title[:60]}\"", expanded=not e.is_verified):
+                st.markdown(f"**Title:** {e.title}")
+                st.markdown(f"**Authors:** {e.authors} ({e.year}) · **Venue:** {e.journal_or_booktitle}{doi_str}")
+                if e.is_verified:
+                    st.success(f"✓ {e.verification_source}")
+                else:
+                    st.error(f"⚠️ {e.error_message}")
+
+        st.download_button(
+            "⬇ Download Sanitized BibTeX (.bib)",
+            data=bib_rep.export_clean_bibtex().encode("utf-8"),
+            file_name="verified_citations.bib",
+            mime="text/plain",
+            use_container_width=True,
+        )
 
 # ── Tab 4: Dynamic Slop Miner ────────────────────────────────────────────────
 
@@ -1218,6 +1396,56 @@ Audit documents directly inside your writing environment without switching tabs!
 - **Custom Team Rules:** In the sidebar under **🎯 Custom Team Rules**, you can add internal company or team prohibited phrases with custom replacement suggestions.
 - **Safe Daily Feed Sync:** Click **🔄 Sync Multi-Layer Feeds** to fetch the latest community cliché dictionaries.
 - **Supply-Chain Quarantine:** AntiSlop's built-in **Core Vocabulary Quarantine** blocks community feeds from accidentally or maliciously banning essential words like *data*, *research*, *analysis*, or *patients*.
+""")
+
+    with st.expander("💻 10. Language Server Protocol (LSP) for VS Code, Cursor & Neovim", expanded=False):
+        st.markdown("""
+Run AntiSlop directly inside your code editor with real-time squigglies and 1-click code actions!
+- **Launch Command:**
+  ```bash
+  antislop --lsp
+  ```
+- **VS Code / Cursor Integration:** Configure `settings.json`:
+  ```json
+  "languageserver": {
+    "antislop": {
+      "command": "antislop",
+      "args": ["--lsp"],
+      "filetypes": ["markdown", "latex", "typst", "plaintext"]
+    }
+  }
+  ```
+- **Neovim (nvim-lspconfig):**
+  ```lua
+  vim.lsp.start({
+    name = 'antislop',
+    cmd = {'antislop', '--lsp'},
+    root_dir = vim.fs.dirname(vim.fs.find({'antislop.json', '.git'}, { upward = true })[1]),
+  })
+  ```
+""")
+
+    with st.expander("🤖 11. GitHub Actions & CI/CD Quality Gate", expanded=False):
+        st.markdown("""
+Stop AI slop from merging into production repos and documentation sites!
+- **Workflow YAML (`.github/workflows/antislop.yml`):**
+  ```yaml
+  name: AntiSlop Quality Audit
+  on: [pull_request, push]
+  jobs:
+    audit:
+      runs-on: ubuntu-latest
+      steps:
+        - uses: actions/checkout@v4
+        - uses: antislop/antislop-action@v1
+          with:
+            paths: "docs/**/*.md"
+            fail-under: 75
+  ```
+- **CLI Runner:**
+  ```bash
+  python -m antislop.adapters.github_action docs/ --fail-under=80
+  ```
 """)
 
 # ─────────────────────────── Analysis Trigger ────────────────────────────────

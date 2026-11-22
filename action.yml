@@ -1,0 +1,32 @@
+name: "AntiSlop AI Text Quality Guard"
+description: "Scans pull requests and documentation for AI cliches, monotone cadence, and synthetic puffery"
+author: "AntiSlop Team"
+branding:
+  icon: "shield"
+  color: "blue"
+
+inputs:
+  paths:
+    description: "Paths or glob patterns to inspect (default: .)"
+    required: false
+    default: "."
+  fail-under:
+    description: "Minimum composite quality score to pass CI (0-100)"
+    required: false
+    default: "75"
+  profile:
+    description: "Domain profile (balanced, academic, technical-docs, journalism)"
+    required: false
+    default: "balanced"
+
+runs:
+  using: "composite"
+  steps:
+    - name: Set up Python
+      uses: actions/setup-python@v5
+      with:
+        python-version: "3.11"
+    - name: Run AntiSlop Quality Audit
+      shell: bash
+      run: |
+        python -m antislop.adapters.github_action ${{ inputs.paths }} --fail-under=${{ inputs.fail-under }}

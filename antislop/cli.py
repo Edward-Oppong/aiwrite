@@ -34,8 +34,62 @@ def main() -> int:
     parser.add_argument("--serve", action="store_true", help="Start the headless REST API microservice (FastAPI + OpenAPI docs)")
     parser.add_argument("--port", type=int, default=8000, help="Port for REST API server (default: 8000)")
     parser.add_argument("--host", default="0.0.0.0", help="Host interface for REST API server (default: 0.0.0.0)")
+    parser.add_argument("--lsp", action="store_true", help="Start Language Server Protocol (LSP) daemon for VS Code/Neovim/Cursor")
+    parser.add_argument("--ci", "--github-action", dest="ci", action="store_true", help="Run GitHub Actions / CI audit runner")
+    parser.add_argument("--fail-under", type=float, default=75.0, help="Minimum score threshold for CI quality gate (default: 75.0)")
+    parser.add_argument("--bib", help="Audit a BibTeX (.bib) file for hallucinated/phantom references")
+    parser.add_argument("--imrad", action="store_true", help="Perform section-aware IMRaD manuscript calibration")
+    parser.add_argument("--voiceprint-samples", nargs="+", help="One or more human writing sample files to build author voiceprint")
+    parser.add_argument("--check-drift", help="Compare input document against author voiceprint JSON file")
 
     args = parser.parse_args()
+
+    # Handle Language Server Protocol (LSP) Daemon
+    if args.lsp or (args.input == "lsp"):
+        from antislop.adapters.lsp_server import main as lsp_main
+        lsp_main()
+        return 0
+
+    # Handle CI / GitHub Action runner
+    if args.ci or (args.input == "ci"):
+        from antislop.adapters.github_action import run_github_action_audit
+        target_path = Path(args.file or args.input or ".")
+        files = [target_path] if target_path.is_file() else list(target_path.rglob("*.md")) + list(target_path.rglob("*.tex"))
+        return run_github_action_audit(files, fail_under=args.fail_under)
+
+    # Handle BibTeX Audit
+    if args.bib:
+        from antislop.adapters.bibtex_auditor import audit_bibtex
+        bib_file = Path(args.bib)
+        if not bib_file.exists():
+            print(f"Error: BibTeX file not found: {args.bib}")
+            return 1
+        print(f"\nAuditing BibTeX references in {args.bib} against Crossref registry...")
+        report = audit_bibtex(bib_file.read_text(encoding="utf-8", errors="replace"), check_online=True)
+        print(f"\n{'='*65}\n  BibTeX Audit Status: {report.status}\n{'='*65}")
+        print(f"  • Total References: {report.total_entries}")
+        print(f"  • Verified Authentic: {report.verified_count}")
+        print(f"  • Suspicious / Hallucinated: {report.suspicious_count}\n")
+        for e in report.entries:
+            tag = "✅ VERIFIED" if e.is_verified else "⚠️ SUSPICIOUS"
+            print(f"  [{tag}] @{e.entry_type}{{{e.cite_key}}}: \"{e.title[:65]}\"")
+            if e.error_message:
+                print(f"          Reason: {e.error_message}")
+        print(f"\n{report.summary}\n{'='*65}\n")
+        return 0
+
+    # Handle Voiceprint Creation
+    if args.voiceprint_samples:
+        from antislop.layers.voiceprint import build_voiceprint
+        sample_texts = [Path(p).read_text(encoding="utf-8", errors="replace") for p in args.voiceprint_samples if Path(p).exists()]
+        vp = build_voiceprint(sample_texts, author_name="Author")
+        out_json = json.dumps(vp.to_dict(), indent=2)
+        if args.output:
+            Path(args.output).write_text(out_json, encoding="utf-8")
+            print(f"Author voiceprint profile written to: {args.output}")
+        else:
+            print("\n" + out_json)
+        return 0
 
     # Handle Full-Stack Start (Backend + Frontend)
     if getattr(args, "start", False) or (args.input == "start"):
@@ -156,6 +210,51 @@ def main() -> int:
                 print(f"✓ Successfully saved {len(candidates)} candidate(s) to custom_mined_rules.json (Total rules: {total_rules})\n")
         except Exception as e:
             print(f"Slop mining error: {e}", file=sys.stderr)
+        return 0
+
+    # Handle IMRaD section-aware calibration
+    if args.imrad:
+        from antislop.layers.section_calibrator import calibrate_imrad_manuscript
+        imrad_rep = calibrate_imrad_manuscript(text, pipeline=pipeline)
+        if args.json:
+            print(json.dumps(imrad_rep.to_dict(), indent=2))
+            return 0
+        print("\n" + "=" * 65)
+        print(f" AntiSlop IMRaD Manuscript Audit: {imrad_rep.overall_status} ({imrad_rep.overall_calibrated_score:.1f}/100)")
+        print("=" * 65)
+        print(f"Total Words: {imrad_rep.total_words:,} | Sections Detected: {imrad_rep.section_count}")
+        for s in imrad_rep.sections:
+            icon = "✓" if s.status == "PASSED" else ("⚠" if s.status == "FLAGGED" else "✖")
+            print(f"  [{icon} {s.status:<7}] {s.title:<25} ({s.section_type}) -> Score: {s.calibrated_score:.1f}/100 ({s.diagnostics_count} tells) | {s.pacing_note}")
+        print("\n" + imrad_rep.summary_verdict + "\n" + "=" * 65 + "\n")
+        return 0
+
+    # Handle Voice Drift Check
+    if args.check_drift:
+        from dataclasses import asdict
+        from antislop.layers.voiceprint import VoiceprintProfile, analyze_voice_drift
+        drift_p = Path(args.check_drift)
+        if not drift_p.exists():
+            print(f"Error: Voiceprint file not found: {args.check_drift}")
+            return 1
+        v_prof = VoiceprintProfile.from_dict(json.loads(drift_p.read_text(encoding="utf-8")))
+        drift_rep = analyze_voice_drift(text, v_prof)
+        if args.json:
+            print(json.dumps(asdict(drift_rep), indent=2))
+            return 0
+        print("\n" + "=" * 65)
+        print(f" AntiSlop Voice Drift Audit: {drift_rep.drift_status} (Drift: {drift_rep.overall_drift_score:.1f}%)")
+        print("=" * 65)
+        print(f"  Author Profile:     {drift_rep.author_name}")
+        print(f"  Sentence Cadence:   Target {drift_rep.target_burstiness:.1f} vs Baseline {drift_rep.baseline_burstiness:.1f} (Delta: {drift_rep.metric_deltas.get('burstiness_delta', 0):+.1f})")
+        print(f"  Lexical Entropy:    Target {drift_rep.target_entropy:.3f} vs Baseline {drift_rep.baseline_entropy:.3f}")
+        print(f"  Mean Length:        Target {drift_rep.target_mean_length:.1f} words vs Baseline {drift_rep.baseline_mean_length:.1f} words")
+        if drift_rep.anomalous_sentences:
+            print(f"\n  [Stylistic Outlier Sentences (> 2.5 StdDev from author mean):]")
+            for a in drift_rep.anomalous_sentences:
+                print(f"    • S{a.sentence_index} ({a.word_count} words, z={a.z_score:+.1f}): \"{a.sentence_text}\" ({a.reason})")
+        print("\n  Summary: " + drift_rep.summary_advice)
+        print("=" * 65 + "\n")
         return 0
 
     report = pipeline.analyze(text, auto_sanitize=args.fix)

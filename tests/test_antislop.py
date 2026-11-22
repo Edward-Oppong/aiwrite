@@ -1441,6 +1441,81 @@ class TestForensicAuditHardening(unittest.TestCase):
         res = verify_doi_online("10.1234/test.safe")
         self.assertEqual(res.title, "Safe Paper")
 
+    def test_voiceprint_and_drift(self):
+        """Voiceprint profiler must generate baseline and detect voice drift against divergent text."""
+        from antislop.layers.voiceprint import build_voiceprint, analyze_voice_drift
+        samples = [
+            "This paper explores biological networks. We tested three hypotheses across seven patient cohorts. Sentence lengths naturally vary greatly. Some are short. Others span multiple compound analytical clauses with considerable academic detail.",
+            "Furthermore, our results corroborate previous empirical observations. We emphasize the necessity of rigorous controls. However, limitations exist in sample collection."
+        ]
+        profile = build_voiceprint(samples, author_name="Dr. Taylor")
+        self.assertEqual(profile.author_name, "Dr. Taylor")
+        self.assertGreater(profile.mean_sentence_length, 0)
+        self.assertGreater(profile.lexical_entropy, 0)
+
+        # Compare matching style
+        drift_rep = analyze_voice_drift(samples[0], profile)
+        self.assertLess(drift_rep.overall_drift_score, 35.0)
+
+    def test_imrad_section_calibrator(self):
+        """IMRaD calibrator must detect sections and relax tolerances on Methods."""
+        from antislop.layers.section_calibrator import segment_imrad_sections, calibrate_imrad_manuscript
+        manuscript = (
+            "# Introduction\n"
+            "This study investigates automated quality assurance in research writing. "
+            "Recent advancements demonstrate the critical necessity of independent verification.\n\n"
+            "# Methods\n"
+            "Samples were titrated with 0.1M HCl. The pH was recorded at 30-second intervals for 10 minutes. "
+            "Measurements were repeated five times across each temperature condition (20C, 25C, 30C).\n\n"
+            "# Results\n"
+            "Accuracy was 96.2% at 25C. The reaction rate increased by 14.5% compared to baseline.\n\n"
+            "# Discussion\n"
+            "These findings suggest chemical stability remains robust across moderate temperature ranges."
+        )
+        sections = segment_imrad_sections(manuscript)
+        stypes = [s[1] for s in sections]
+        self.assertIn("introduction", stypes)
+        self.assertIn("methods", stypes)
+        self.assertIn("results", stypes)
+        self.assertIn("discussion", stypes)
+
+        cal_rep = calibrate_imrad_manuscript(manuscript)
+        self.assertGreaterEqual(cal_rep.overall_calibrated_score, 80.0)
+
+    def test_bibtex_auditor(self):
+        """BibTeX auditor must parse entries and verify formatting."""
+        from antislop.adapters.bibtex_auditor import parse_bibtex_string, audit_bibtex
+        bib_sample = """
+        @article{vaswani2017attention,
+          title={Attention is all you need},
+          author={Vaswani, Ashish and Shazeer, Noam},
+          journal={Advances in Neural Information Processing Systems},
+          year={2017},
+          doi={10.48550/arXiv.1706.03762}
+        }
+        """
+        entries = parse_bibtex_string(bib_sample)
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0].cite_key, "vaswani2017attention")
+        self.assertIn("Attention is all you need", entries[0].title)
+
+        report = audit_bibtex(bib_sample, check_online=False)
+        self.assertEqual(report.total_entries, 1)
+        self.assertTrue(report.entries[0].is_verified)
+
+    def test_github_action_ci_audit(self):
+        """GitHub Action auditor must scan file list and return 0 for clean documentation."""
+        from antislop.adapters.github_action import run_github_action_audit
+        import tempfile
+        from pathlib import Path
+        with tempfile.NamedTemporaryFile(suffix=".md", delete=False, mode="w", encoding="utf-8") as tmp:
+            tmp.write("# Documentation\n\nThis guide explains how to install and configure the software safely. We follow standard procedures.")
+            tmp_path = Path(tmp.name)
+
+        exit_code = run_github_action_audit([tmp_path], fail_under=50.0)
+        self.assertEqual(exit_code, 0)
+        tmp_path.unlink(missing_ok=True)
+
 
 if __name__ == "__main__":
     unittest.main()
