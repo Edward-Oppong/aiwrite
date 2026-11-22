@@ -1149,19 +1149,42 @@ if raw_text.strip():
                 "Rewording Engine",
                 [
                     "⚡ Deterministic Synonym Reword (Instant, $0, Offline)",
+                    "🚀 Groq Cloud (Ultra-Fast ~800 tok/sec, Llama 3.3 70B)",
                     "🦙 Local Ollama (Private, Free, localhost:11434)",
-                    "🔑 API Gateway (OpenAI / Gemini / Custom)",
+                    "🔑 Custom API Gateway (OpenAI / Gemini / DeepSeek)",
                 ],
+                index=1,  # Default to Groq Cloud for instant, high-quality rewrites
             )
 
+            groq_api_key = ""
+            groq_model = "llama-3.3-70b-versatile"
             ollama_model = "llama3.2:latest"
             api_key = ""
             api_base = "https://api.openai.com/v1"
             api_model = "gpt-4o-mini"
 
-            if "Local Ollama" in para_mode:
+            if "Groq Cloud" in para_mode:
+                groq_api_key = st.text_input(
+                    "Groq API Key",
+                    type="password",
+                    value=os.environ.get("GROQ_API_KEY", ""),
+                    placeholder="gsk_...",
+                    help="Get a free high-speed Groq API key at https://console.groq.com/keys"
+                )
+                groq_model = st.selectbox(
+                    "Groq Model",
+                    [
+                        "llama-3.3-70b-versatile",
+                        "llama-3.1-8b-instant",
+                        "mixtral-8x7b-32768",
+                        "gemma2-9b-it",
+                    ],
+                    index=0,
+                    help="Llama 3.3 70B Versatile is recommended for state-of-the-art academic de-slopping."
+                )
+            elif "Local Ollama" in para_mode:
                 ollama_model = st.text_input("Ollama Model", value="llama3.2:latest")
-            elif "API Gateway" in para_mode:
+            elif "Custom API" in para_mode:
                 api_key = st.text_input("API Key", type="password")
                 api_base = st.text_input("Base URL", value="https://api.openai.com/v1")
                 api_model = st.text_input("Model Name", value="gpt-4o-mini")
@@ -1217,6 +1240,17 @@ if raw_text.strip():
                         res = None
                         if "Deterministic" in para_mode:
                             res = paraphraser.reword_deterministic(raw_text, length_strategy=selected_strat, profile=selected_profile)
+                        elif "Groq Cloud" in para_mode:
+                            if not groq_api_key.strip():
+                                st.error("Please provide a Groq API Key (get one free at https://console.groq.com/keys).")
+                            else:
+                                res = paraphraser.paraphrase_groq(
+                                    raw_text,
+                                    api_key=groq_api_key.strip(),
+                                    model=groq_model,
+                                    length_strategy=selected_strat,
+                                    profile=selected_profile,
+                                )
                         elif "Local Ollama" in para_mode:
                             res = paraphraser.paraphrase_ollama(raw_text, model=ollama_model, length_strategy=selected_strat, profile=selected_profile)
                         else:

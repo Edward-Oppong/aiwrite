@@ -64,13 +64,13 @@ def analyze_sentence_cadence(text: str, tolerance: int = 2, min_run: int = 3) ->
 
     for s in raw_sentences:
         words = re.findall(r"\b\w+\b", s)
-        # Exclude isolated figure labels, table titles, or headings (< 5 words) that aren't complete sentences
-        if len(words) >= 5:
+        # Exclude single/double-word isolated labels, but keep punchy short sentences (>= 3 words)
+        if len(words) >= 3:
             sentences.append(s)
             lengths.append(len(words))
 
-    if not lengths:
-        return CadenceResult([], [], [], 0.0, 0.0, "Insufficient Text")
+    if not lengths or len(lengths) < 3:
+        return CadenceResult(sentences, lengths, [], 0.0, 0.0, "Sample Too Small (< 3 sentences)")
 
     mean_length = sum(lengths) / len(lengths)
     variance = sum((l - mean_length) ** 2 for l in lengths) / len(lengths)

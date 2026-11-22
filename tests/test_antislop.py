@@ -1151,6 +1151,61 @@ class TestActiveDocumentStateFlow(unittest.TestCase):
         docx_bytes = markdown_to_docx_bytes(md_sample, title="Test Output")
         self.assertGreater(len(docx_bytes), 1000)
 
+    def test_novel_metaphor_evasion_rules(self):
+        """Pipeline must detect synonym-evasion flourishes like 'interwoven mosaic' and 'illuminating guidepost'."""
+        from antislop import AntislopPipeline, AntislopConfig
+        pipeline = AntislopPipeline(AntislopConfig())
+        text = "This discovery represents an interwoven mosaic of insights and an illuminating guidepost for research."
+        report = pipeline.analyze(text, auto_sanitize=False)
+        rule_ids = [d.rule_id for d in report.diagnostics]
+        self.assertTrue(any("CLICHE" in rid for rid in rule_ids))
+
+    def test_small_sample_cadence_graceful(self):
+        """Cadence analyzer must return 'Sample Too Small' without false robotic warnings on short text."""
+        from antislop.adapters.cadence_analyzer import analyze_sentence_cadence
+        short_text = "This is sentence one. This is sentence two."
+        res = analyze_sentence_cadence(short_text)
+        self.assertIn("Sample Too Small", res.variance_rating)
+        self.assertEqual(len(res.robotic_zones), 0)
+
+    def test_multilingual_rhetorical_spanish_french(self):
+        """Rhetorical inspector must detect Spanish and French passive voice and nominalizations."""
+        from antislop.layers.rhetorical_inspector import analyze_passive_voice, analyze_nominalizations
+
+        # Spanish: fue realizado (passive) + investigación, establecimiento (nominalizations)
+        es_text = "La investigación fue realizada por el comité técnico. El establecimiento de protocolos es necesario."
+        es_pas = analyze_passive_voice(es_text)
+        es_nom = analyze_nominalizations(es_text)
+        self.assertGreater(es_pas.passive_ratio_pct, 0.0)
+        self.assertGreater(es_nom.zombie_noun_count, 0)
+
+        # French: a été menée (passive) + utilisation, facilitation (nominalizations)
+        fr_text = "L'évaluation a été menée par les chercheurs. La facilitation des processus demeure essentielle."
+        fr_pas = analyze_passive_voice(fr_text)
+        fr_nom = analyze_nominalizations(fr_text)
+        self.assertGreater(fr_pas.passive_ratio_pct, 0.0)
+        self.assertGreater(fr_nom.zombie_noun_count, 0)
+
+    def test_groq_paraphraser_method(self):
+        """paraphrase_groq must call OpenAI-compatible endpoint with Groq base URL."""
+        from antislop.layers.paraphraser import ClosedLoopParaphraser
+        from antislop import AntislopPipeline, AntislopConfig
+        from unittest.mock import patch
+        import io
+
+        pipeline = AntislopPipeline(AntislopConfig())
+        paraphraser = ClosedLoopParaphraser(pipeline)
+
+        mock_response = io.BytesIO(b'{"choices": [{"message": {"content": "This is a clean, natural rewrite."}}]}')
+        with patch("urllib.request.urlopen", return_value=mock_response):
+            res = paraphraser.paraphrase_groq(
+                text="In today's fast-paced world, we must leverage synergies.",
+                api_key="gsk_test_fake_key",
+                model="llama-3.3-70b-versatile",
+            )
+            self.assertIn("groq", res.mode)
+            self.assertEqual(res.rewritten_text, "This is a clean, natural rewrite.")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -149,6 +149,48 @@
       "category": "corporate_slop",
       "message": "Corporate filler phrase 'circle back to'.",
       "suggestion": "revisit, return to, follow up on"
+    },
+    {
+      "pattern": "\\b(?:dense|interwoven|complex|intricate)\\s+mosaic\\b",
+      "severity": "HIGH",
+      "category": "cliche_metaphor",
+      "message": "AI metaphorical flourish 'interwoven mosaic' (synonym evasion for 'rich tapestry').",
+      "suggestion": "complex network, combination, system"
+    },
+    {
+      "pattern": "\\b(?:illuminating|vital|guiding)\\s+guidepost\\b",
+      "severity": "HIGH",
+      "category": "empty_significance",
+      "message": "AI metaphorical flourish 'guiding guidepost' (synonym evasion for 'beacon of hope').",
+      "suggestion": "standard, reference point, guideline"
+    },
+    {
+      "pattern": "\\bmultifaceted\\s+spectrum\\b",
+      "severity": "MEDIUM",
+      "category": "puffery",
+      "message": "Redundant AI flourish 'multifaceted spectrum'.",
+      "suggestion": "range, variety, diverse aspects"
+    },
+    {
+      "pattern": "\\btransformative\\s+leap\\s+forward\\b",
+      "severity": "HIGH",
+      "category": "empty_significance",
+      "message": "Hyperbolic AI milestone phrase 'transformative leap forward'.",
+      "suggestion": "advancement, marked improvement, progression"
+    },
+    {
+      "pattern": "\\bat\\s+the\\s+vanguard\\s+of\\b",
+      "severity": "HIGH",
+      "category": "empty_significance",
+      "message": "Dramatic AI posture cliché 'at the vanguard of'.",
+      "suggestion": "leading, pioneering, spearheading"
+    },
+    {
+      "pattern": "\\b(?:serves?\\s+as\\s+a\\s+)?cornerstone\\s+of\\b",
+      "severity": "MEDIUM",
+      "category": "cliche_metaphor",
+      "message": "Overused architectural metaphor 'cornerstone of'.",
+      "suggestion": "foundation, core component, basis"
     }
   ]
 }

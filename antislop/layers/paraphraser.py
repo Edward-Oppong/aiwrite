@@ -571,6 +571,7 @@ class ClosedLoopParaphraser:
             raise RuntimeError(f"API request failed: {e}")
 
         # CLOSED-LOOP VERIFICATION: Re-ingest the AI output into our pipeline!
+        verification_report = self.pipeline.analyze(raw_rewritten, auto_sanitize=True, deep_fix=True)
         final_clean = verification_report.remediated_text or raw_rewritten
         fact_warnings = check_factual_preservation(text, final_clean)
         elapsed = (time.perf_counter() - t0) * 1000.0
@@ -593,3 +594,28 @@ class ClosedLoopParaphraser:
             fact_warnings=fact_warnings,
             certificate=cert,
         )
+
+    def paraphrase_groq(
+        self,
+        text: str,
+        api_key: str,
+        model: str = "llama-3.3-70b-versatile",
+        length_strategy: str = "balanced",
+        profile: Optional[str] = None,
+        timeout: float = 30.0,
+    ) -> ParaphraseResult:
+        """
+        Ultra-fast cloud paraphrasing via Groq Cloud (https://api.groq.com/openai/v1)
+        Default model: llama-3.3-70b-versatile (800+ tokens/sec, sub-second latency)
+        """
+        res = self.paraphrase_openai_compatible(
+            text=text,
+            api_key=api_key,
+            base_url="https://api.groq.com/openai/v1",
+            model=model,
+            length_strategy=length_strategy,
+            profile=profile,
+            timeout=timeout,
+        )
+        res.mode = f"groq ({model})"
+        return res

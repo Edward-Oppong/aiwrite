@@ -42,8 +42,11 @@ COMMON_NOMINALIZATIONS: List[Tuple[re.Pattern, str, str]] = [
     (re.compile(r"\bis\s+indicative\s+of\b", re.IGNORECASE), "indicates", "Replace 'is indicative of' with active 'indicates'."),
 ]
 
-# Suffixes that identify stand-alone nominalized zombie nouns
-NOMINAL_SUFFIXES = ("tion", "tions", "ment", "ments", "ence", "ences", "ance", "ances", "ity", "ities")
+# Suffixes that identify stand-alone nominalized zombie nouns (English, Spanish, French)
+NOMINAL_SUFFIXES = (
+    "tion", "tions", "ment", "ments", "ence", "ences", "ance", "ances", "ity", "ities",
+    "ción", "ciones", "sión", "siones", "miento", "mientos", "ité", "ités",
+)
 
 
 @dataclass
@@ -118,7 +121,11 @@ IRREGULAR_PARTICIPLES = {
 PASSIVE_REGEX = re.compile(
     r"\b(?:is|are|was|were|be|been|being)\s+(?:\w+ly\s+)?([a-z]+(?:ed|en|t)|"
     + "|".join(IRREGULAR_PARTICIPLES)
-    + r")\b",
+    + r")\b"
+    # Spanish passive voice: fue/fueron/ha sido + participio
+    + r"|\b(?:fue|fueron|ha\s+sido|han\s+sido|es|son)\s+(?:[a-záéíóúñ]+(?:ado|ada|ados|adas|ido|ida|idos|idas))\b"
+    # French passive voice: a été/ont été/est/sont + participe
+    + r"|\b(?:a\s+été|ont\s+été|fut|furent|est|sont)\s+(?:[a-zàâéèêëîïôùûüÿç]+(?:é|ée|és|ées))\b",
     re.IGNORECASE,
 )
 

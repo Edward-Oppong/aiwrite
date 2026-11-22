@@ -51,11 +51,25 @@ def _pdf_to_markdown(file_bytes: bytes) -> str:
         except Exception:
             pass
 
-        # Fallback to robust direct pymupdf extraction
+        # Fallback to robust direct pymupdf extraction with two-column de-interleaving
         doc = pymupdf.open(tmp_path)
         num_pages = len(doc)
         total_images = sum(len(page.get_images()) for page in doc)
-        pages = [page.get_text() for page in doc if page.get_text().strip()]
+        pages = []
+        for page in doc:
+            blocks = page.get_text("blocks")
+            if not blocks:
+                continue
+            # Column-aware layout sorting to prevent multi-column sentence interleaving
+            page_w = page.rect.width
+            def _block_sort_key(b):
+                center_x = (b[0] + b[2]) / 2.0
+                col_idx = 1 if center_x > (page_w * 0.5) else 0
+                return (col_idx, round(b[1] / 8.0), b[0])
+            sorted_blocks = sorted(blocks, key=_block_sort_key)
+            page_text = "\n\n".join(b[4].strip() for b in sorted_blocks if b[4].strip())
+            if page_text:
+                pages.append(page_text)
         doc.close()
         Path(tmp_path).unlink(missing_ok=True)
 
