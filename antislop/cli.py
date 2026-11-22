@@ -27,6 +27,9 @@ def main() -> int:
     parser.add_argument("--export-vale", help="Export AntiSlop rules as a native Vale style package (.vale/styles/AntiSlop)")
     parser.add_argument("--export-vscode", action="store_true", help="Generate .vscode/settings.json and tasks for real-time editor diagnostics")
     parser.add_argument("--update", action="store_true", help="Sync latest community rulesets and AI slop patterns from remote feeds")
+    parser.add_argument("--url", help="Dynamically ingest directly from an arXiv ID/URL or web page URL")
+    parser.add_argument("--mine-slop", action="store_true", help="Extract emerging AI slop patterns from text using Groq LLM extraction")
+    parser.add_argument("--save-mined", action="store_true", help="Automatically save mined slop candidates to local custom ruleset")
     parser.add_argument("--start", action="store_true", help="Start both the REST API backend and the Streamlit frontend together")
     parser.add_argument("--serve", action="store_true", help="Start the headless REST API microservice (FastAPI + OpenAPI docs)")
     parser.add_argument("--port", type=int, default=8000, help="Port for REST API server (default: 8000)")
@@ -114,7 +117,12 @@ def main() -> int:
     text = ""
     file_path = args.file or (args.input if args.input and Path(args.input).exists() else None)
 
-    if file_path:
+    if args.url:
+        from antislop.adapters.document_converter import fetch_url_to_markdown
+        print(f"\n🌐 Fetching dynamic content from: {args.url} ...")
+        text, detected_type = fetch_url_to_markdown(args.url)
+        print(f"✓ Ingested {len(text.split())} words as {detected_type}\n")
+    elif file_path:
         p = Path(file_path)
         if not p.is_file():
             print(f"Error: File not found: {file_path}", file=sys.stderr)
@@ -127,6 +135,28 @@ def main() -> int:
     else:
         parser.print_help()
         return 1
+
+    # Handle Dynamic Slop Mining via Groq
+    if args.mine_slop:
+        from antislop.adapters.slop_miner import DynamicSlopMiner
+        miner = DynamicSlopMiner(pipeline)
+        print("\n🔬 Mining text for emerging AI slop patterns via Groq LLM...")
+        try:
+            candidates = miner.mine_text(text)
+            print(f"\nFound {len(candidates)} candidate AI slop tell(s):\n")
+            for i, c in enumerate(candidates, 1):
+                print(f"  {i}. \"{c.phrase}\" ({c.category.upper()}) — {c.occurrences} occurrence(s)")
+                print(f"     Explanation: {c.explanation}")
+                if c.suggestion:
+                    print(f"     Suggestion:  \"{c.suggestion}\"")
+                print(f"     Pattern:     {c.pattern}\n")
+
+            if args.save_mined and candidates:
+                total_rules = miner.save_candidates(candidates)
+                print(f"✓ Successfully saved {len(candidates)} candidate(s) to custom_mined_rules.json (Total rules: {total_rules})\n")
+        except Exception as e:
+            print(f"Slop mining error: {e}", file=sys.stderr)
+        return 0
 
     report = pipeline.analyze(text, auto_sanitize=args.fix)
 

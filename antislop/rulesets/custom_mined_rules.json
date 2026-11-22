@@ -1,0 +1,6 @@
+{
+  "version": "1.0",
+  "name": "custom_mined_rules",
+  "description": "Dynamic AI slop rules discovered via Groq Slop Miner",
+  "entries": []
+}

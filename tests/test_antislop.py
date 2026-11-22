@@ -1231,6 +1231,145 @@ class TestActiveDocumentStateFlow(unittest.TestCase):
             self.assertEqual(data["rewritten_text"], "Clean academic summary.")
             self.assertIn("verified_score", data)
 
+    def test_fetch_url_arxiv_to_markdown(self):
+        """fetch_url_to_markdown must query arXiv API and format title, authors, and abstract into Markdown."""
+        from antislop.adapters.document_converter import fetch_url_to_markdown
+        from unittest.mock import patch
+        import io
+
+        mock_xml = b"""<?xml version="1.0" encoding="utf-8"?>
+        <feed xmlns="http://www.w3.org/2005/Atom">
+          <entry>
+            <title>Advances in Multimodal Reasoning</title>
+            <summary>This paper investigates reasoning across vision and language modalities.</summary>
+            <published>2024-03-15T18:00:00Z</published>
+            <author><name>Dr. Jane Doe</name></author>
+            <author><name>Dr. John Smith</name></author>
+          </entry>
+        </feed>"""
+
+        class MockResp:
+            def read(self):
+                return mock_xml
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                pass
+
+        with patch("urllib.request.urlopen", return_value=MockResp()):
+            md, detected = fetch_url_to_markdown("https://arxiv.org/abs/2403.99999")
+            self.assertIn("arXiv (2403.99999)", detected)
+            self.assertIn("# Advances in Multimodal Reasoning", md)
+            self.assertIn("Dr. Jane Doe, Dr. John Smith", md)
+            self.assertIn("## Abstract", md)
+
+    def test_fetch_url_html_to_markdown(self):
+        """fetch_url_to_markdown must extract title and structured markdown from HTML, excluding scripts and nav."""
+        from antislop.adapters.document_converter import fetch_url_to_markdown
+        from unittest.mock import patch
+        import io
+
+        mock_html = b"""<!DOCTYPE html>
+        <html>
+        <head><title>Test Article Title</title></head>
+        <body>
+          <nav>Home | About | Contact</nav>
+          <h1>Main Heading</h1>
+          <p>This is the first paragraph describing the experiment.</p>
+          <h2>Key Highlights</h2>
+          <ul>
+            <li>First point</li>
+            <li>Second point</li>
+          </ul>
+          <script>console.log("suppress me");</script>
+          <footer>Copyright 2026</footer>
+        </body>
+        </html>"""
+
+        class MockResp:
+            headers = {"Content-Type": "text/html; charset=utf-8"}
+            def read(self):
+                return mock_html
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                pass
+
+        with patch("urllib.request.urlopen", return_value=MockResp()):
+            md, detected = fetch_url_to_markdown("https://example.com/blog/ai-ethics")
+            self.assertEqual(detected, "Web Page (HTML)")
+            self.assertIn("Test Article Title", md)
+            self.assertIn("Main Heading", md)
+            self.assertIn("This is the first paragraph", md)
+            self.assertIn("- First point", md)
+            self.assertNotIn("console.log", md)
+            self.assertNotIn("Home | About", md)
+
+    def test_slop_miner_extraction_and_vocabulary_quarantine(self):
+        """DynamicSlopMiner must extract candidate rules while strictly quarantining protected English core words."""
+        from antislop.adapters.slop_miner import DynamicSlopMiner, SlopCandidate
+        from unittest.mock import patch
+        import io, tempfile
+
+        miner = DynamicSlopMiner()
+        sample_doc = "The team embarked on a journey to create a vibrant tapestry of AI solutions. Furthermore, data analysis was conducted."
+
+        mock_json_reply = io.BytesIO(b"""{
+            "choices": [{
+                "message": {
+                    "content": "[{\\"phrase\\": \\"vibrant tapestry\\", \\"category\\": \\"metaphor\\", \\"explanation\\": \\"Overused AI metaphor\\", \\"suggestion\\": \\"diverse collection\\", \\"severity\\": \\"WARNING\\"}, {\\"phrase\\": \\"data\\", \\"category\\": \\"domain\\", \\"explanation\\": \\"Core word\\", \\"suggestion\\": \\"\\", \\"severity\\": \\"WARNING\\"}]"
+                }
+            }]
+        }""")
+
+        with patch("urllib.request.urlopen", return_value=mock_json_reply):
+            candidates = miner.mine_text(sample_doc, api_key="gsk_mock_test_key")
+            phrases = [c.phrase for c in candidates]
+            # 'vibrant tapestry' must be accepted
+            self.assertIn("vibrant tapestry", phrases)
+            # Core scientific word 'data' MUST be quarantined and rejected
+            self.assertNotIn("data", phrases)
+
+    def test_slop_miner_save_and_hot_reload(self):
+        """DynamicSlopMiner.save_candidates must persist rules and hot-reload them into the active pipeline."""
+        from antislop.adapters.slop_miner import DynamicSlopMiner, SlopCandidate
+        from antislop.core.pipeline import AntislopPipeline
+        import tempfile, json
+        from pathlib import Path
+
+        pipeline = AntislopPipeline()
+        with tempfile.NamedTemporaryFile(suffix=".json", delete=False) as tmp:
+            tmp_path = Path(tmp.name)
+
+        miner = DynamicSlopMiner(pipeline)
+        candidate = SlopCandidate(
+            phrase="luminous beacon of progress",
+            pattern=r"\bluminous beacon of progress\b",
+            category="metaphor",
+            explanation="Unusual AI metaphor",
+            suggestion="guiding example",
+            severity="WARNING",
+            occurrences=1,
+        )
+
+        total = miner.save_candidates([candidate], target_file=tmp_path)
+        self.assertEqual(total, 1)
+
+        saved = json.loads(tmp_path.read_text(encoding="utf-8"))
+        self.assertEqual(len(saved["entries"]), 1)
+        self.assertEqual(saved["entries"][0]["pattern"], r"\bluminous beacon of progress\b")
+        tmp_path.unlink(missing_ok=True)
+
+    def test_expanded_feed_registry(self):
+        """MultiLayerFeedEngine must load expanded feeds including custom mined rules and arXiv surge."""
+        from antislop.core.updater import MultiLayerFeedEngine
+        engine = MultiLayerFeedEngine()
+        catalog = engine.get_feed_catalog()
+        feed_ids = [f["id"] for f in catalog]
+        self.assertIn("layer1_custom_mined_rules", feed_ids)
+        self.assertIn("layer1_arxiv_ai_surge", feed_ids)
+        self.assertIn("layer1_wikipedia_ai_tone", feed_ids)
+
 
 if __name__ == "__main__":
     unittest.main()

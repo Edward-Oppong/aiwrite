@@ -14,7 +14,8 @@ from pathlib import Path
 
 import streamlit as st
 
-from antislop.adapters.document_converter import convert_to_markdown
+from antislop.adapters.document_converter import convert_to_markdown, fetch_url_to_markdown
+from antislop.adapters.slop_miner import DynamicSlopMiner, SlopCandidate
 from antislop.core.config import AntislopConfig, PROFILE_PRESETS
 from antislop.core.pipeline import AntislopPipeline
 from antislop.core.types import DiagnosticSeverity
@@ -316,7 +317,13 @@ st.markdown(
     "Upload a **PDF / DOCX / TXT / MD** or paste text directly below."
 )
 
-tab_upload, tab_type, tab_guide = st.tabs(["📂 Upload Document", "✏️ Paste / Type Text", "📖 Feature Guide & User Manual"])
+tab_upload, tab_url, tab_type, tab_miner, tab_guide = st.tabs([
+    "📂 Upload Document",
+    "🌐 Ingest Web / arXiv URL",
+    "✏️ Paste / Type Text",
+    "🔬 Dynamic Slop Miner",
+    "📖 Feature Guide & User Manual",
+])
 
 raw_text = ""
 source_format = "Plain Text"
@@ -414,7 +421,40 @@ with tab_upload:
                     mime="text/markdown",
                 )
 
-# ── Tab 2: Paste Text ────────────────────────────────────────────────────────
+# ── Tab 2: Ingest from Web / arXiv URL ───────────────────────────────────────
+
+with tab_url:
+    st.markdown("#### 🌐 Live Web & arXiv Dynamic Ingestion")
+    st.caption("Directly fetch research papers from arXiv (abstracts or full text), or scrape blogs and web documentation.")
+
+    url_target = st.text_input(
+        "arXiv ID or Web Article URL:",
+        placeholder="e.g. 2401.00000, https://arxiv.org/abs/2401.00000, or https://example.com/article",
+        key="web_ingest_url_input",
+    )
+
+    col_u1, col_u2 = st.columns([1, 2])
+    with col_u1:
+        fetch_btn = st.button("🚀 Fetch & Ingest URL", use_container_width=True)
+
+    if fetch_btn and url_target.strip():
+        with st.spinner(f"Fetching dynamic content from `{url_target.strip()}`..."):
+            try:
+                fetched_md, detected_source = fetch_url_to_markdown(url_target.strip())
+                st.session_state.active_text = fetched_md
+                st.session_state.active_source = f"Web ({detected_source})"
+                clean_name = re.sub(r'[^a-zA-Z0-9_\-]', '_', url_target.strip().split('/')[-1]) or "ingested_doc"
+                st.session_state.active_filename = clean_name[:30]
+                st.session_state.paraphrase_result = None
+                st.session_state.current_report = None
+                st.session_state._paraphrase_promoted = False
+                st.session_state._trigger_analysis = True
+                st.success(f"✓ Ingested {len(fetched_md.split()):,} words as **{detected_source}**!")
+                st.rerun()
+            except Exception as e:
+                st.error(f"Failed to fetch content from URL: {e}")
+
+# ── Tab 3: Paste Text ────────────────────────────────────────────────────────
 
 with tab_type:
     pasted = st.text_area(
@@ -432,6 +472,58 @@ with tab_type:
             st.session_state.current_report = None
             st.session_state._paraphrase_promoted = False
             source_format = "Typed / Pasted"
+
+# ── Tab 4: Dynamic Slop Miner ────────────────────────────────────────────────
+
+with tab_miner:
+    st.markdown("#### 🔬 Dynamic AI Slop Miner (Groq LLM-Powered)")
+    st.caption("Forensically analyze the active document to uncover emerging, uncataloged AI tells, recurring cliches, and robotic metaphors.")
+
+    active_doc_text = st.session_state.get("active_text", "")
+    if not active_doc_text.strip():
+        st.info("ℹ️ Please load or paste a document first (via Upload, Web Ingest, or Paste Text) to mine slop patterns.")
+    else:
+        doc_words = len(re.findall(r"\b\w+\b", active_doc_text))
+        st.write(f"Active Document: **{st.session_state.get('active_source', 'Document')}** ({doc_words:,} words)")
+
+        miner_key = os.environ.get("GROQ_API_KEY", "")
+        m_col1, m_col2 = st.columns([1, 2])
+        with m_col1:
+            mine_btn = st.button("⛏️ Mine Emerging Slop Patterns", use_container_width=True)
+
+        if mine_btn:
+            with st.spinner("Connecting to Groq forensic linguistic extractor..."):
+                try:
+                    miner = DynamicSlopMiner(pipeline)
+                    cands = miner.mine_text(active_doc_text, api_key=miner_key)
+                    st.session_state._mined_candidates = [c.to_dict() for c in cands]
+                    if cands:
+                        st.success(f"Discovered {len(cands)} emerging AI pattern(s) in this document!")
+                    else:
+                        st.info("No new uncataloged AI patterns found. The document either uses clean vocabulary or patterns already cataloged!")
+                except Exception as e:
+                    st.error(f"Mining failed: {e}")
+
+        mined_list = st.session_state.get("_mined_candidates", [])
+        if mined_list:
+            st.markdown(f"**Discovered Candidates ({len(mined_list)}):**")
+            selected_to_save = []
+            for i, cand in enumerate(mined_list):
+                checked = st.checkbox(
+                    f"**\"{cand['phrase']}\"** — Category: `{cand['category']}` ({cand['occurrences']}x) | Reason: {cand['explanation']}",
+                    value=True,
+                    key=f"mine_cand_{i}"
+                )
+                if checked:
+                    selected_to_save.append(cand)
+
+            if selected_to_save and st.button(f"💾 Add {len(selected_to_save)} Selected Rules to AntiSlop Ruleset", use_container_width=True):
+                miner = DynamicSlopMiner(pipeline)
+                obj_cands = [SlopCandidate(**c) for c in selected_to_save]
+                total = miner.save_candidates(obj_cands)
+                st.session_state._mined_candidates = []
+                st.success(f"✓ Saved {len(selected_to_save)} new rules to `custom_mined_rules.json` (Total rules now: {total})! Active pipeline hot-reloaded.")
+                st.rerun()
 
 # ── Resolve raw_text from session state ───────────────────────────────────────
 # active_text is the single source of truth — promoted paraphrase or uploaded file.

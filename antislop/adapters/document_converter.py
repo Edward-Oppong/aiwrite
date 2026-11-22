@@ -1,9 +1,182 @@
 from __future__ import annotations
 
+import html
+import html.parser
 import io
+import re
 import tempfile
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
 from pathlib import Path
 from typing import Optional, Tuple
+
+
+class _SimpleHTMLToMarkdown(html.parser.HTMLParser):
+    """Zero-dependency HTML to clean Markdown converter."""
+
+    def __init__(self):
+        super().__init__()
+        self.output: list[str] = []
+        self.ignored_tags = {"script", "style", "nav", "footer", "header", "aside", "svg", "form", "noscript"}
+        self.in_ignored = 0
+        self.title = ""
+        self.in_title = False
+        self.in_h1 = False
+        self.in_h2 = False
+        self.in_h3 = False
+        self.in_li = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, Optional[str]]]):
+        tag = tag.lower()
+        if tag in self.ignored_tags:
+            self.in_ignored += 1
+            return
+        if self.in_ignored > 0:
+            return
+
+        if tag == "title":
+            self.in_title = True
+        elif tag == "h1":
+            self.output.append("\n\n# ")
+            self.in_h1 = True
+        elif tag == "h2":
+            self.output.append("\n\n## ")
+            self.in_h2 = True
+        elif tag in ("h3", "h4", "h5", "h6"):
+            self.output.append("\n\n### ")
+            self.in_h3 = True
+        elif tag == "p":
+            self.output.append("\n\n")
+        elif tag == "br":
+            self.output.append("\n")
+        elif tag == "li":
+            self.output.append("\n- ")
+            self.in_li = True
+        elif tag == "blockquote":
+            self.output.append("\n\n> ")
+
+    def handle_endtag(self, tag: str):
+        tag = tag.lower()
+        if tag in self.ignored_tags:
+            self.in_ignored = max(0, self.in_ignored - 1)
+            return
+        if self.in_ignored > 0:
+            return
+
+        if tag == "title":
+            self.in_title = False
+        elif tag in ("h1", "h2", "h3", "h4", "h5", "h6", "p", "li", "blockquote"):
+            self.output.append("\n")
+
+    def handle_data(self, data: str):
+        if self.in_ignored > 0:
+            return
+        clean = data.replace("\r", " ")
+        if self.in_title:
+            self.title += clean
+        else:
+            self.output.append(clean)
+
+    def get_markdown(self) -> str:
+        raw = "".join(self.output)
+        # Normalize multiple blank lines to at most two
+        text = re.sub(r"\n{3,}", "\n\n", raw).strip()
+        # Clean entities
+        text = html.unescape(text)
+        return text
+
+
+def fetch_url_to_markdown(url_or_id: str, timeout: float = 12.0) -> Tuple[str, str]:
+    """
+    Dynamically fetches and ingests content from:
+      - arXiv IDs or URLs (e.g., '2401.00000', 'https://arxiv.org/abs/2401.00000')
+      - Web pages / blogs / documentation URLs
+      - Direct online documents (.pdf, .docx, .txt, .md)
+    Returns (markdown_text, detected_source).
+    """
+    clean_target = url_or_id.strip()
+
+    # 1. Check for arXiv identifier / URL
+    arxiv_match = re.search(r"(?:arxiv\.org/(?:abs|pdf)/|arxiv:)?(\d{4}\.\d{4,5}(?:v\d+)?)", clean_target, re.IGNORECASE)
+    if arxiv_match:
+        arxiv_id = arxiv_match.group(1)
+        api_url = f"http://export.arxiv.org/api/query?id_list={arxiv_id}"
+        req = urllib.request.Request(api_url, headers={"User-Agent": "AntiSlop/2.0 Academic Ingest Engine"})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                xml_data = resp.read()
+            root = ET.fromstring(xml_data)
+            ns = {"atom": "http://www.w3.org/2005/Atom", "arxiv": "http://arxiv.org/schemas/atom"}
+            entry = root.find("atom:entry", ns)
+            if entry is not None:
+                title = (entry.findtext("atom:title", default="", namespaces=ns) or "").strip().replace("\n", " ")
+                title = re.sub(r"\s+", " ", title)
+                summary = (entry.findtext("atom:summary", default="", namespaces=ns) or "").strip()
+                summary = re.sub(r"\s+", " ", summary)
+                published = (entry.findtext("atom:published", default="", namespaces=ns) or "")[:10]
+                authors = [a.findtext("atom:name", default="", namespaces=ns) for a in entry.findall("atom:author", ns)]
+                authors_str = ", ".join(filter(None, authors)) or "Unknown"
+
+                md_content = (
+                    f"# {title}\n\n"
+                    f"**Authors:** {authors_str}  \n"
+                    f"**Source:** [arXiv:{arxiv_id}](https://arxiv.org/abs/{arxiv_id}) | **Published:** {published}\n\n"
+                    f"## Abstract\n\n{summary}\n"
+                )
+                return md_content, f"arXiv ({arxiv_id})"
+        except Exception as e:
+            # Fall through to direct HTTP fetch
+            pass
+
+    # 2. General HTTP / HTTPS Fetch
+    if not clean_target.startswith(("http://", "https://")):
+        clean_target = "https://" + clean_target
+
+    req = urllib.request.Request(
+        clean_target,
+        headers={
+            "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/122.0.0.0 Safari/537.36",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,application/pdf,*/*;q=0.8",
+        },
+    )
+
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as response:
+            content_type = ""
+            if hasattr(response, "headers") and hasattr(response.headers, "get"):
+                content_type = str(response.headers.get("Content-Type", "")).lower()
+            data = response.read()
+
+        # Direct PDF
+        if "application/pdf" in content_type or clean_target.lower().endswith(".pdf"):
+            return _pdf_to_markdown(data), "Remote PDF"
+
+        # Direct DOCX
+        if "wordprocessingml" in content_type or clean_target.lower().endswith(".docx"):
+            return _docx_to_markdown(data), "Remote DOCX"
+
+        # HTML page
+        encoding = "utf-8"
+        if hasattr(response, "headers") and hasattr(response.headers, "get_content_charset"):
+            encoding = response.headers.get_content_charset() or "utf-8"
+        elif "charset=" in content_type:
+            encoding = content_type.split("charset=")[-1].split(";")[0].strip()
+
+        html_str = data.decode(encoding, errors="replace")
+
+        parser = _SimpleHTMLToMarkdown()
+        parser.feed(html_str)
+        extracted_md = parser.get_markdown()
+
+        header = f"# Ingested from: {clean_target}\n\n"
+        if parser.title.strip():
+            header = f"# {parser.title.strip()}\n\n> *Source: [{clean_target}]({clean_target})*\n\n"
+
+        return header + extracted_md, "Web Page (HTML)"
+    except Exception as e:
+        raise RuntimeError(f"Could not ingest from URL '{clean_target}': {e}")
 
 
 def convert_to_markdown(file_bytes: bytes, filename: str) -> Tuple[str, str]:

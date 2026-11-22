@@ -57,6 +57,11 @@ class LexicalMatcher:
             })
         return rules
 
+    def reload_rules(self) -> int:
+        """Hot-reloads all JSON rules from rulesets directory."""
+        self.rules = self._load_rules()
+        return len(self.rules)
+
     def scan(self, text: str) -> List[Diagnostic]:
         if not self.config.enabled or not text:
             return []

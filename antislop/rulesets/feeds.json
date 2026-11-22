@@ -174,6 +174,55 @@
         "schema_type": "baselines_v1",
         "required_keys": ["profiles", "version"]
       }
+    },
+    {
+      "id": "layer1_custom_mined_rules",
+      "target_layer": "layer_1_lexical",
+      "target_file": "custom_mined_rules.json",
+      "name": "Dynamic Local Mined Rules (Groq Slop Miner)",
+      "maintainer": "Local Forensic Miner",
+      "source_url": "https://raw.githubusercontent.com/antislop/rulesets/main/custom_mined_rules.json",
+      "fallback_mirrors": [],
+      "category": "custom_mined",
+      "update_frequency": "realtime",
+      "verification": {
+        "schema_type": "entries_v1",
+        "required_keys": ["entries"]
+      }
+    },
+    {
+      "id": "layer1_arxiv_ai_surge",
+      "target_layer": "layer_1_lexical",
+      "target_file": "academic_peer_review_tells.json",
+      "name": "ArXiv AI Surge & Peer-Review Vocabulary Tracker",
+      "maintainer": "Stanford / ArXiv AI Corpus Analysis",
+      "source_url": "https://raw.githubusercontent.com/antislop/rulesets/main/arxiv_surge_tells.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/antislop/rulesets@main/arxiv_surge_tells.json"
+      ],
+      "category": "academic_peer_review",
+      "update_frequency": "monthly",
+      "verification": {
+        "schema_type": "entries_v1",
+        "required_keys": ["entries"]
+      }
+    },
+    {
+      "id": "layer1_wikipedia_ai_tone",
+      "target_layer": "layer_1_lexical",
+      "target_file": "gptslop.json",
+      "name": "Wikipedia Manual of Style AI Cleanup Lexicon",
+      "maintainer": "Wikipedia WikiProject AI Cleanup",
+      "source_url": "https://raw.githubusercontent.com/antislop/rulesets/main/wikipedia_ai_cleanup.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/antislop/rulesets@main/wikipedia_ai_cleanup.json"
+      ],
+      "category": "wikipedia_tells",
+      "update_frequency": "weekly",
+      "verification": {
+        "schema_type": "entries_v1",
+        "required_keys": ["entries"]
+      }
     }
   ]
 }

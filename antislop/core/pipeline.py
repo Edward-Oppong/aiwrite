@@ -54,6 +54,10 @@ class AntislopPipeline:
         self.lexical_layer.rules = self.lexical_layer._load_rules()
         return logs
 
+    def reload_rulesets(self) -> int:
+        """Hot-reload rules from disk without network fetch."""
+        return self.lexical_layer.reload_rules()
+
     def analyze(self, text: str, auto_sanitize: bool = True, deep_fix: bool = False) -> SlopReport:
         if not text or not text.strip():
             return SlopReport(score=100.0, status="PASSED", remediated_text=text)
