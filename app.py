@@ -11,6 +11,7 @@ import os
 import re
 import time
 from pathlib import Path
+from typing import Any
 
 import streamlit as st
 
@@ -1269,6 +1270,13 @@ if raw_text.strip():
         active_label = st.session_state.get("active_source", source_format)
         st.caption(f"📏 {word_count:,} words  ·  {char_count:,} characters  ·  Active Source: **{active_label}**")
 
+    if word_count > 50000:
+        st.warning(
+            f"⚠️ **Large Document Notice ({word_count:,} words):** Documents over 50,000 words run through "
+            "400+ forensic rulesets and multiple lexical/stylometric passes. "
+            "Analysis may take 15–30 seconds. For faster feedback, consider analyzing chapter by chapter."
+        )
+
     should_run = run_analysis or st.session_state.get("_trigger_analysis", False)
     if should_run:
         st.session_state._trigger_analysis = False
@@ -1656,8 +1664,12 @@ if raw_text.strip():
                                     st.rerun()
 
         # ── Citation & DOI Sanity Resolver ───────────────────────────────────
-        from antislop.adapters.citation_resolver import audit_document_citations
-        cite_audit = audit_document_citations(raw_text, check_online=True)
+        @st.cache_data(ttl=300, show_spinner=False)
+        def _cached_citation_audit(text_to_audit: str):
+            from antislop.adapters.citation_resolver import audit_document_citations
+            return audit_document_citations(text_to_audit, check_online=True)
+
+        cite_audit = _cached_citation_audit(raw_text)
         if cite_audit.total_citations_found > 0:
             cite_icon = "✅" if cite_audit.unresolved_count == 0 else "⚠️"
             with st.expander(f"{cite_icon} Citation & DOI Sanity Audit · {cite_audit.status} ({cite_audit.total_citations_found} found)", expanded=False):
@@ -2070,7 +2082,8 @@ if raw_text.strip():
                 )
             with col_sarif:
                 from antislop.adapters.sarif_exporter import export_to_sarif
-                sarif_json = export_to_sarif(report, file_uri=source_format)
+                sarif_doc_uri = st.session_state.get("active_source", source_format)
+                sarif_json = export_to_sarif(report, file_uri=sarif_doc_uri)
                 st.download_button(
                     "⬇ Download OASIS SARIF v2.1.0 (ISO/IEC 5338)",
                     data=json.dumps(sarif_json, indent=2).encode("utf-8"),

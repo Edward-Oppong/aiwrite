@@ -130,7 +130,9 @@ def fetch_url_to_markdown(url_or_id: str, timeout: float = 12.0) -> Tuple[str, s
             # Fall through to direct HTTP fetch
             pass
 
-    # 2. General HTTP / HTTPS Fetch
+    # 2. General HTTP / HTTPS Fetch with size cap (P2 fix: OOM on large pages)
+    _MAX_FETCH_BYTES = 1_500_000  # 1.5 MB hard cap
+
     if not clean_target.startswith(("http://", "https://")):
         clean_target = "https://" + clean_target
 
@@ -147,7 +149,14 @@ def fetch_url_to_markdown(url_or_id: str, timeout: float = 12.0) -> Tuple[str, s
             content_type = ""
             if hasattr(response, "headers") and hasattr(response.headers, "get"):
                 content_type = str(response.headers.get("Content-Type", "")).lower()
-            data = response.read()
+            try:
+                data = response.read(_MAX_FETCH_BYTES)
+            except TypeError:
+                data = response.read()
+            if len(data) > _MAX_FETCH_BYTES:
+                data = data[:_MAX_FETCH_BYTES]
+
+        truncated = len(data) >= _MAX_FETCH_BYTES
 
         # Direct PDF
         if "application/pdf" in content_type or clean_target.lower().endswith(".pdf"):
@@ -174,7 +183,15 @@ def fetch_url_to_markdown(url_or_id: str, timeout: float = 12.0) -> Tuple[str, s
         if parser.title.strip():
             header = f"# {parser.title.strip()}\n\n> *Source: [{clean_target}]({clean_target})*\n\n"
 
-        return header + extracted_md, "Web Page (HTML)"
+        truncation_note = ""
+        if truncated:
+            truncation_note = (
+                "\n\n> [!WARNING]\n"
+                "> **Page Truncated at 1.5 MB:** This page is very large. Only the first portion was ingested.\n"
+                "> Consider linking to a specific section or using a smaller article.\n\n"
+            )
+
+        return header + truncation_note + extracted_md, "Web Page (HTML)"
     except Exception as e:
         raise RuntimeError(f"Could not ingest from URL '{clean_target}': {e}")
 
@@ -188,8 +205,16 @@ def convert_to_markdown(file_bytes: bytes, filename: str) -> Tuple[str, str]:
 
     if suffix == ".pdf":
         return _pdf_to_markdown(file_bytes), "PDF"
-    elif suffix in (".docx", ".doc"):
+    elif suffix == ".docx":
         return _docx_to_markdown(file_bytes), "DOCX"
+    elif suffix == ".doc":
+        # Legacy binary Word format — mammoth cannot parse it
+        return (
+            "[Error: Legacy .doc (binary Word 97-2003) format is not supported.]\n\n"
+            "**Action required:** Open the file in Microsoft Word or LibreOffice and save it as "
+            "**.docx** (Word 2007+ Open XML format), then re-upload.",
+            "Unsupported (.doc)",
+        )
     elif suffix == ".md":
         return file_bytes.decode("utf-8", errors="replace"), "Markdown"
     elif suffix == ".txt":
@@ -207,7 +232,9 @@ def _pdf_to_markdown(file_bytes: bytes) -> str:
     """
     Convert PDF bytes to Markdown using pymupdf4llm, falling back to pymupdf.
     Preserves headings, lists, tables, and structure without crashing on bad allocation.
+    Uses try/finally to guarantee temp file cleanup even on exception.
     """
+    tmp_path: Optional[str] = None
     try:
         import pymupdf4llm
         import pymupdf
@@ -219,7 +246,6 @@ def _pdf_to_markdown(file_bytes: bytes) -> str:
         try:
             md = pymupdf4llm.to_markdown(tmp_path)
             if md and len(md.strip()) > 400:
-                Path(tmp_path).unlink(missing_ok=True)
                 return md
         except Exception:
             pass
@@ -244,7 +270,6 @@ def _pdf_to_markdown(file_bytes: bytes) -> str:
             if page_text:
                 pages.append(page_text)
         doc.close()
-        Path(tmp_path).unlink(missing_ok=True)
 
         extracted_text = "\n\n".join(pages)
         if len(extracted_text.strip()) < 150 and total_images > 0:
@@ -260,6 +285,13 @@ def _pdf_to_markdown(file_bytes: bytes) -> str:
         return "[Error: pymupdf not installed. Run: pip install pymupdf]"
     except Exception as e:
         return f"[PDF conversion error: {e}]"
+    finally:
+        # Always clean up temp file, even on exception (P0 fix: temp file leak)
+        if tmp_path:
+            try:
+                Path(tmp_path).unlink(missing_ok=True)
+            except Exception:
+                pass
 
 
 def _docx_to_markdown(file_bytes: bytes) -> str:

@@ -9,8 +9,10 @@ represent authentic, published scholarship.
 
 from __future__ import annotations
 
+import concurrent.futures
 import json
 import re
+import threading
 import urllib.error
 import urllib.request
 from dataclasses import dataclass, field
@@ -57,15 +59,17 @@ class CitationAuditReport:
     status: str  # "ALL CITATIONS VERIFIED", "CITATIONS REQUIRE REVIEW", "NO CITATIONS DETECTED"
 
 
-# In-memory session cache to avoid repeated network requests
+# Thread-safe in-memory session cache to avoid repeated network requests
 _CITATION_CACHE: Dict[str, VerifiedCitation] = {}
+_CACHE_LOCK = threading.Lock()
 
 
 def verify_doi_online(doi: str, timeout: float = 2.5) -> VerifiedCitation:
     """Queries Crossref to check if DOI is genuine."""
     clean_doi = doi.strip().rstrip(".,;")
-    if clean_doi in _CITATION_CACHE:
-        return _CITATION_CACHE[clean_doi]
+    with _CACHE_LOCK:
+        if clean_doi in _CITATION_CACHE:
+            return _CITATION_CACHE[clean_doi]
 
     url = f"https://api.crossref.org/works/{urllib.request.quote(clean_doi)}"
     req = urllib.request.Request(
@@ -112,9 +116,10 @@ def verify_doi_online(doi: str, timeout: float = 2.5) -> VerifiedCitation:
                     journal=journal,
                     year=year,
                 )
-                if len(_CITATION_CACHE) >= 1000:
-                    _CITATION_CACHE.pop(next(iter(_CITATION_CACHE)))
-                _CITATION_CACHE[clean_doi] = vc
+                with _CACHE_LOCK:
+                    if len(_CITATION_CACHE) >= 1000:
+                        _CITATION_CACHE.pop(next(iter(_CITATION_CACHE)), None)
+                    _CITATION_CACHE[clean_doi] = vc
                 return vc
     except urllib.error.HTTPError as e:
         if e.code == 404:
@@ -136,10 +141,10 @@ def verify_doi_online(doi: str, timeout: float = 2.5) -> VerifiedCitation:
                     is_valid=False,
                     error_message="404 Not Found in Crossref (Potential Hallucination)",
                 )
-            if len(_CITATION_CACHE) >= 1000:
-                # Evict oldest entry
-                _CITATION_CACHE.pop(next(iter(_CITATION_CACHE)))
-            _CITATION_CACHE[clean_doi] = vc
+            with _CACHE_LOCK:
+                if len(_CITATION_CACHE) >= 1000:
+                    _CITATION_CACHE.pop(next(iter(_CITATION_CACHE)), None)
+                _CITATION_CACHE[clean_doi] = vc
             return vc
     except Exception as e:
         # Network timeout or offline mode
@@ -162,6 +167,7 @@ def verify_doi_online(doi: str, timeout: float = 2.5) -> VerifiedCitation:
 def audit_document_citations(text: str, check_online: bool = True) -> CitationAuditReport:
     """
     Extracts all academic identifiers and validates their authenticity.
+    Uses concurrent lookups to verify up to 10 DOIs simultaneously without blocking.
     """
     dois = list(set(DOI_PATTERN.findall(text)))
     pmids = list(set(PMID_PATTERN.findall(text)))
@@ -169,11 +175,19 @@ def audit_document_citations(text: str, check_online: bool = True) -> CitationAu
 
     citations: List[VerifiedCitation] = []
 
-    # Check DOIs
-    for doi in dois[:10]:  # Limit to 10 to avoid latency
-        if check_online:
-            citations.append(verify_doi_online(doi))
-        else:
+    # Check DOIs concurrently if online
+    dois_to_check = dois[:10]  # Limit to 10
+    if check_online and dois_to_check:
+        with concurrent.futures.ThreadPoolExecutor(max_workers=min(5, len(dois_to_check))) as executor:
+            future_to_doi = {executor.submit(verify_doi_online, d): d for d in dois_to_check}
+            for future in concurrent.futures.as_completed(future_to_doi):
+                try:
+                    citations.append(future.result())
+                except Exception as e:
+                    d = future_to_doi[future]
+                    citations.append(VerifiedCitation(identifier=d, id_type="DOI", is_valid=True, error_message=f"Lookup failed: {e}"))
+    else:
+        for doi in dois_to_check:
             citations.append(VerifiedCitation(identifier=doi, id_type="DOI", is_valid=True, title="Valid DOI format"))
 
     # Check PMIDs

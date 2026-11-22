@@ -27,8 +27,11 @@ def markdown_to_docx_bytes(markdown_text: str, title: Optional[str] = None) -> b
       - Raw markdown links ([text](url) -> formatted text)
       - Backslash escapes (e.g. doi\.org -> doi.org)
     """
-    import docx
-    from docx.shared import Inches, Pt, RGBColor
+    try:
+        import docx
+        from docx.shared import Inches, Pt, RGBColor
+    except ImportError:
+        raise RuntimeError("python-docx is not installed. Please install it with: pip install python-docx")
 
     doc = docx.Document()
 

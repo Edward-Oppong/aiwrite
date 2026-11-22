@@ -29,16 +29,19 @@ class ParagraphHeatmapItem:
     issues: List[str] = field(default_factory=list)
 
 
-def generate_paragraph_heatmap(text: str, pipeline: AntislopPipeline) -> List[ParagraphHeatmapItem]:
+def generate_paragraph_heatmap(text: str, pipeline: AntislopPipeline, max_paragraphs: int = 40) -> List[ParagraphHeatmapItem]:
     """
     Splits text into substantive paragraphs and scores each independently.
+    Caps at `max_paragraphs` to preserve high UI responsiveness on massive manuscripts.
     """
     raw_paras = [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
     items: List[ParagraphHeatmapItem] = []
 
     for i, p in enumerate(raw_paras):
+        if len(items) >= max_paragraphs:
+            break
         words = len(re.findall(r"\b\w+\b", p))
-        if words < 10:
+        if words < 15:
             # Skip titles, headings, and single-line artifacts
             continue
 

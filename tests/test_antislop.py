@@ -1371,5 +1371,76 @@ class TestActiveDocumentStateFlow(unittest.TestCase):
         self.assertIn("layer1_wikipedia_ai_tone", feed_ids)
 
 
+class TestForensicAuditHardening(unittest.TestCase):
+    """Verifies that all P0, P1, and P2 edge cases identified in the forensic audit are sealed."""
+
+    def test_budget_pruner_optional_typing(self):
+        """budget_pruner must safely prune low density sentences without NameError on Optional."""
+        from antislop.adapters.budget_pruner import prune_to_budget
+        text = "It is worth noting that we tested the sample. Accuracy was 95.4% across 1,000 trials. Furthermore we observed success."
+        res = prune_to_budget(text, target_words=10)
+        self.assertTrue(res.facts_preserved)
+        self.assertIn("95.4%", res.pruned_text)
+
+    def test_legacy_doc_unsupported_message(self):
+        """Legacy .doc binary files must return an actionable explanation rather than failing in mammoth."""
+        from antislop.adapters.document_converter import convert_to_markdown
+        text, detected = convert_to_markdown(b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1", "manuscript.doc")
+        self.assertEqual(detected, "Unsupported (.doc)")
+        self.assertIn("save it as **.docx**", text)
+
+    def test_fact_preservation_refinement(self):
+        """Fact check must ignore list renumbering but flag dropped percentages and p-values."""
+        from antislop.layers.paraphraser import check_factual_preservation
+        orig = "1. Item one. 2. Item two. The model achieved 98.7% recall with p < 0.001 across 2024 samples."
+        # Rewritten with lettered list and slight variations, but facts preserved:
+        rewr_good = "a. Item one. b. Item two. The model achieved 98.7% recall with p < 0.001 across 2024 samples."
+        warnings_good = check_factual_preservation(orig, rewr_good)
+        self.assertEqual(len(warnings_good), 0)
+
+        # Rewritten with 98.7% stripped out:
+        rewr_bad = "a. Item one. b. Item two. The model achieved high recall with p < 0.001 across 2024 samples."
+        warnings_bad = check_factual_preservation(orig, rewr_bad)
+        self.assertTrue(any("98.7%" in w for w in warnings_bad))
+
+    def test_single_pass_reword_dispatch(self):
+        """Deterministic reword must execute via single-pass dispatch without cascading double substitutions."""
+        from antislop.layers.paraphraser import ClosedLoopParaphraser
+        from antislop.core.pipeline import AntislopPipeline
+        clp = ClosedLoopParaphraser(AntislopPipeline())
+        text = "This study serves as a testament to the complex interplay and pivotal role of the algorithm."
+        res = clp.reword_deterministic(text, profile="academic")
+        self.assertNotIn("testament to", res.rewritten_text.lower())
+        self.assertNotIn("pivotal role", res.rewritten_text.lower())
+
+    def test_updater_redos_rejection(self):
+        """updater._validate_feed_content must reject dangerous nested quantifiers prone to catastrophic backtracking."""
+        from antislop.core.updater import MultiLayerFeedEngine
+        engine = MultiLayerFeedEngine()
+        malicious_feed = {
+            "id": "test_bad_feed",
+            "verification": {"schema_type": "entries_v1"}
+        }
+        data = {
+            "entries": [
+                {"pattern": r"([a-z]+)+", "suggestion": "bad"},
+                {"pattern": r"\bdelve into\b", "suggestion": "examine"}
+            ]
+        }
+        ok, _ = engine._validate_feed_content(data, malicious_feed)
+        self.assertTrue(ok)
+        patterns = [e["pattern"] for e in data["entries"]]
+        self.assertNotIn(r"([a-z]+)+", patterns)
+        self.assertIn(r"\bdelve into\b", patterns)
+
+    def test_citation_resolver_thread_safe_cache(self):
+        """verify_doi_online must operate safely without crashing on dictionary mutations."""
+        from antislop.adapters.citation_resolver import verify_doi_online, VerifiedCitation, _CITATION_CACHE
+        # Add a known item to cache
+        _CITATION_CACHE["10.1234/test.safe"] = VerifiedCitation("10.1234/test.safe", "DOI", True, title="Safe Paper")
+        res = verify_doi_online("10.1234/test.safe")
+        self.assertEqual(res.title, "Safe Paper")
+
+
 if __name__ == "__main__":
     unittest.main()

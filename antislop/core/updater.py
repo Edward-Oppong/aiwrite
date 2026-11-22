@@ -249,8 +249,13 @@ class MultiLayerFeedEngine:
             valid_entries = []
             for entry in entries:
                 pat = entry.get("pattern", "")
-                if not pat:
+                if not pat or len(pat) > 500:
                     continue
+
+                # ReDoS heuristic: reject patterns with dangerous nested quantifiers, e.g. (a+)+ or (.*)*
+                if re.search(r"\([^)]*[\*\+][^)]*\)[\*\+]", pat):
+                    continue
+
                 try:
                     re.compile(pat)
                 except re.error:

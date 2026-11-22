@@ -260,13 +260,22 @@ def check_factual_preservation(original_text: str, rewritten_text: str) -> List[
     Factual Integrity & Entity Preservation Guard.
     Compares numbers, percentages, p-values, and citations between original and rewritten text.
     Warns if the paraphraser altered or erased critical scientific or quantitative facts.
+
+    Only flags SIGNIFICANT numbers (>= 4 digits OR decimals OR percentages) to avoid
+    false-positives from list numbering, years, and ordinals in restructured text.
     """
     warnings: List[str] = []
 
-    # 1. Check numbers & percentages: e.g. 14.2%, 0.05, 1,540
-    num_pattern = r"\b\d+(?:[\.,]\d+)?%?\b"
-    orig_nums = set(re.findall(num_pattern, original_text))
-    rewr_nums = set(re.findall(num_pattern, rewritten_text))
+    # 1. Only flag numbers that are likely facts: decimals, percentages, 4+ digit numbers, p-values
+    #    Excludes: single/double-digit integers (list numbers, ordinals, common counts)
+    num_pattern = r"""
+        \b\d{4,}\b               # 4+ digit integers (years, large counts, IDs)
+        |\b\d+\.\d+%?            # Decimals: 0.05, 14.2, 95.4%
+        |\b\d+%\b                # Bare percentages: 40%
+        |p\s*[<>=]\s*0?\.\d+    # p-values: p < 0.05
+    """
+    orig_nums = set(re.findall(num_pattern, original_text, re.VERBOSE))
+    rewr_nums = set(re.findall(num_pattern, rewritten_text, re.VERBOSE))
     missing_nums = orig_nums - rewr_nums
     if missing_nums:
         sample_missing = sorted(list(missing_nums))[:5]
@@ -350,13 +359,27 @@ class ClosedLoopParaphraser:
         # 1. Analyze original
         orig_report = self.pipeline.analyze(text, auto_sanitize=True)
 
-        # 2. Apply genre-calibrated synonym substitutions (dynamically hot-reloaded)
+        # 2. Apply genre-calibrated synonym substitutions via single-pass combined regex
+        #    to prevent sequential patterns from double-substituting each other.
         active_profile = profile or getattr(getattr(self.pipeline, "config", None), "profile", "balanced")
         from antislop.core.dictionary_manager import dynamic_dict
         synonyms = dynamic_dict.get_genre_synonyms(active_profile) or GENRE_DETERMINISTIC_SYNONYMS.get(active_profile, GENRE_DETERMINISTIC_SYNONYMS["balanced"])
         rewritten = text
-        for pattern, replacement in synonyms:
-            rewritten = re.sub(pattern, replacement, rewritten, flags=re.IGNORECASE)
+        if synonyms:
+            # Build a single combined pattern: matches the longest/first pattern that fires
+            combined = re.compile(
+                "(?:" + "|".join(f"({pat})" for pat, _ in synonyms) + ")",
+                re.IGNORECASE,
+            )
+            replacements = [rep for _, rep in synonyms]
+
+            def _dispatch(m: re.Match) -> str:
+                for i, group in enumerate(m.groups()):
+                    if group is not None:
+                        return replacements[i]
+                return m.group(0)
+
+            rewritten = combined.sub(_dispatch, rewritten)
 
         # 3. Apply structural cleanup (throat-clearing, trailing participles)
         is_polish_mode = (length_strategy in ("readability_cadence", "cadence"))
@@ -483,7 +506,8 @@ class ClosedLoopParaphraser:
                 "Ensure Ollama is running (`ollama serve`) or use Deterministic Reword."
             )
 
-        # CLOSED-LOOP VERIFICATION: Re-ingest the AI output into our pipeline!
+        # CLOSED-LOOP VERIFICATION: Re-ingest the AI output into our pipeline! (P0 fix)
+        verification_report = self.pipeline.analyze(raw_rewritten, auto_sanitize=True, deep_fix=True)
         final_clean = verification_report.remediated_text or raw_rewritten
         fact_warnings = check_factual_preservation(text, final_clean)
         elapsed = (time.perf_counter() - t0) * 1000.0
