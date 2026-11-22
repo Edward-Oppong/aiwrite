@@ -484,6 +484,7 @@ class ClosedLoopParaphraser:
             )
 
         # CLOSED-LOOP VERIFICATION: Re-ingest the AI output into our pipeline!
+        verification_report = self.pipeline.analyze(raw_rewritten, auto_sanitize=True, deep_fix=True)
         final_clean = verification_report.remediated_text or raw_rewritten
         fact_warnings = check_factual_preservation(text, final_clean)
         elapsed = (time.perf_counter() - t0) * 1000.0
@@ -544,13 +545,15 @@ class ClosedLoopParaphraser:
         elif length_strategy in ("readability_cadence", "cadence"):
             system_prompt += "\n8. READABILITY & CADENCE: Maximize sentence rhythm diversity. Alternate between short punchy sentences (4-8 words) and complex sentences. Replace dense Latinate jargon with plain, direct English (e.g. use 'use' instead of 'utilize')."
 
+        system_prompt += "\n\nCRITICAL: Return ONLY the final polished replacement text. Do NOT include introductory conversational phrases ('Here is the rewrite:'), multiple options, or surrounding quotation marks. Output pure clean prose ready for publication."
+
         payload = {
             "model": model,
             "messages": [
                 {"role": "system", "content": system_prompt},
                 {"role": "user", "content": f"Rewrite this text to be clear, natural, and free of AI cliches:\n\n{text}"},
             ],
-            "temperature": 0.7,
+            "temperature": 0.5,
         }
 
         url = f"{base_url.rstrip('/')}/chat/completions"
@@ -560,6 +563,7 @@ class ClosedLoopParaphraser:
             headers={
                 "Content-Type": "application/json",
                 "Authorization": f"Bearer {api_key}",
+                "User-Agent": "AntiSlop/2.0 (Windows NT 10.0; Win64; x64)",
             },
         )
 
@@ -599,14 +603,15 @@ class ClosedLoopParaphraser:
         self,
         text: str,
         api_key: str,
-        model: str = "llama-3.3-70b-versatile",
+        model: str = "qwen/qwen3.8-27b",
         length_strategy: str = "balanced",
         profile: Optional[str] = None,
         timeout: float = 30.0,
     ) -> ParaphraseResult:
         """
         Ultra-fast cloud paraphrasing via Groq Cloud (https://api.groq.com/openai/v1)
-        Default model: llama-3.3-70b-versatile (800+ tokens/sec, sub-second latency)
+        Default model: qwen/qwen3.8-27b (600+ tokens/sec, sub-second latency)
+        Also supports: openai/gpt-oss-120b, openai/gpt-oss-20b, llama-3.3-70b-versatile
         """
         res = self.paraphrase_openai_compatible(
             text=text,

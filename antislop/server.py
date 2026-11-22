@@ -12,6 +12,7 @@ Run standalone:
 from __future__ import annotations
 
 import json
+import os
 from typing import Any, Dict, List, Optional
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
@@ -158,6 +159,16 @@ def paraphrase_text(req: ParaphraseRequest) -> Dict[str, Any]:
             res = paraphraser.reword_deterministic(req.text, length_strategy=strategy)
         elif req.engine == "ollama":
             res = paraphraser.paraphrase_ollama(req.text, model=req.model or "llama3.2:latest", length_strategy=strategy)
+        elif req.engine == "groq":
+            groq_key = req.api_key or os.environ.get("GROQ_API_KEY", "")
+            if not groq_key:
+                raise HTTPException(status_code=400, detail="Groq API key required (pass api_key or set GROQ_API_KEY)")
+            res = paraphraser.paraphrase_groq(
+                req.text,
+                api_key=groq_key,
+                model=req.model or "qwen/qwen3.8-27b",
+                length_strategy=strategy,
+            )
         elif req.engine == "api":
             if not req.api_key:
                 raise HTTPException(status_code=400, detail="api_key required for cloud API gateway")

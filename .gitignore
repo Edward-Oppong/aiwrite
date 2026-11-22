@@ -12,6 +12,9 @@ build/
 .venv/
 venv/
 env/
+.env
+.env.*
+!.env.example
 
 # Streamlit
 .streamlit/

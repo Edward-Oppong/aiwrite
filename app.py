@@ -7,6 +7,7 @@ Run with:
 from __future__ import annotations
 
 import json
+import os
 import re
 import time
 from pathlib import Path
@@ -1149,7 +1150,7 @@ if raw_text.strip():
                 "Rewording Engine",
                 [
                     "⚡ Deterministic Synonym Reword (Instant, $0, Offline)",
-                    "🚀 Groq Cloud (Ultra-Fast ~800 tok/sec, Llama 3.3 70B)",
+                    "🚀 Groq Cloud (Ultra-Fast ~800 tok/sec, Qwen 27B / GPT-OSS)",
                     "🦙 Local Ollama (Private, Free, localhost:11434)",
                     "🔑 Custom API Gateway (OpenAI / Gemini / DeepSeek)",
                 ],
@@ -1157,7 +1158,7 @@ if raw_text.strip():
             )
 
             groq_api_key = ""
-            groq_model = "llama-3.3-70b-versatile"
+            groq_model = "qwen/qwen3.8-27b"
             ollama_model = "llama3.2:latest"
             api_key = ""
             api_base = "https://api.openai.com/v1"
@@ -1174,13 +1175,14 @@ if raw_text.strip():
                 groq_model = st.selectbox(
                     "Groq Model",
                     [
+                        "qwen/qwen3.8-27b",
+                        "openai/gpt-oss-120b",
+                        "openai/gpt-oss-20b",
                         "llama-3.3-70b-versatile",
                         "llama-3.1-8b-instant",
-                        "mixtral-8x7b-32768",
-                        "gemma2-9b-it",
                     ],
                     index=0,
-                    help="Llama 3.3 70B Versatile is recommended for state-of-the-art academic de-slopping."
+                    help="Qwen 27B and GPT-OSS models deliver sub-second, fact-preserving academic rewrites on Groq."
                 )
             elif "Local Ollama" in para_mode:
                 ollama_model = st.text_input("Ollama Model", value="llama3.2:latest")

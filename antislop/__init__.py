@@ -2,6 +2,13 @@
 Antislop: Unified Multimodal Anti-Slop Framework.
 """
 
+import os
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except Exception:
+    pass
+
 from antislop.adapters.stream_interceptor import StreamInterceptor
 from antislop.core.config import AntislopConfig
 from antislop.core.pipeline import AntislopPipeline

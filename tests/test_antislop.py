@@ -1206,6 +1206,31 @@ class TestActiveDocumentStateFlow(unittest.TestCase):
             self.assertIn("groq", res.mode)
             self.assertEqual(res.rewritten_text, "This is a clean, natural rewrite.")
 
+    def test_server_groq_paraphrase_endpoint(self):
+        """FastAPI server endpoint /api/v1/paraphrase must support engine='groq'."""
+        from fastapi.testclient import TestClient
+        from antislop.server import app
+        from unittest.mock import patch
+        import io
+
+        client = TestClient(app)
+        mock_response = io.BytesIO(b'{"choices": [{"message": {"content": "Clean academic summary."}}]}')
+        with patch("urllib.request.urlopen", return_value=mock_response):
+            resp = client.post(
+                "/api/v1/paraphrase",
+                json={
+                    "text": "This serves as a testament to the tapestry of innovation.",
+                    "engine": "groq",
+                    "api_key": "gsk_test_123",
+                    "model": "qwen/qwen3.8-27b",
+                },
+            )
+            self.assertEqual(resp.status_code, 200)
+            data = resp.json()
+            self.assertIn("rewritten_text", data)
+            self.assertEqual(data["rewritten_text"], "Clean academic summary.")
+            self.assertIn("verified_score", data)
+
 
 if __name__ == "__main__":
     unittest.main()
