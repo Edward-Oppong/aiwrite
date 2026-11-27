@@ -53,9 +53,11 @@ Raw Input (Text, Markdown, PDF, DOCX)
    │
    ▼
 [Reporting & Visualization]
-   ├── Interactive Streamlit Web UI (Annotated <mark> highlights & visual diff)
-   ├── Git Pre-Commit Hook Integration (.pre-commit-hooks.yaml)
-   └── JSON / SARIF Diagnostics for CI/CD Pipelines
+   ├── Interactive Streamlit Web UI (3-step workflow, Live Interactive Canvas, visual diff)
+   ├── Next.js 15 Live Studio (`web/` — Workspace, IMRaD Calibrator, BibTeX Auditor)
+   ├── Language Server Protocol (LSP) for VS Code / Cursor / Neovim (`antislop --lsp`)
+   ├── Git Pre-Commit Hook & GitHub Action (`action.yml`, `--ci --fail-under`)
+   └── JSON / OASIS SARIF v2.1.0 Diagnostics for CI/CD Pipelines
 ```
 
 ---
@@ -91,18 +93,20 @@ Raw Input (Text, Markdown, PDF, DOCX)
     - **Microsoft Word (`.docx`)**: Headings, bullets, and bolding render natively; all raw Markdown syntax (`[text](url)`, `![image](url)`, backslashes `\.`) is completely stripped.
     - **Clean Plain Text (`.txt`)**: 100% pure, natural prose with every Markdown tag, heading marker, asterisk, and link stripped.
     - **Clean Markdown (`.md`)**: Preserves technical code fences, inline backticks, and LaTeX formulas.
-14. **Bibliography & Citation-Safe Cadence Tokenization**  
-    Automatically detects and isolates `# References`, `Bibliography`, DOIs, and Markdown image captions so citation lists and author initials are never falsely flagged as repetitive or robotic prose.
-15. **Closed-Loop Output Verification & Live Visual Diff**  
-    Candidate rewrites are automatically re-analyzed to verify score improvement, with live side-by-side additions (green) and deletions (red) in the **Before / After Diff** viewer.
+14. **World Englishes & Scientific Literal Protection (`esl_guard` v1.2.0)**  
+    Protects legitimate regional idioms (Indian, Nigerian, Singaporean/Malaysian, and Hiberno-English) and literal scientific terms (*pivotal trial*, *robust regression*, *energy/fitness/loss landscape*) from false-positive AI slop penalties.
+15. **Section-Aware IMRaD Calibrator, Voiceprint Profiler & BibTeX Auditor**  
+    Deconstructs manuscripts into IMRaD sections with calibrated cadence tolerances, detects AI voice drift against an author's verified baseline, and audits `.bib` references against Crossref to catch hallucinated DOIs.
+16. **Closed-Loop Output Verification, Live Interactive Canvas & Next.js Studio**  
+    Click highlighted phrases inline in the **Live Interactive Canvas** or use the **3-Step Workflow** (**Ingest → Forensic Audit → Humanize & Export**). Also includes a Next.js 15 Live Studio in `web/` (`/`, `/imrad`, `/bib`).
 
 ---
 
 ## Installation
 
 ```bash
-git clone https://github.com/your-org/antislop.git
-cd antislop
+git clone https://github.com/Edward-Oppong/aiwrite.git
+cd aiwrite
 pip install -e .
 ```
 
@@ -202,9 +206,10 @@ Set the appropriate document profile in the sidebar to prevent false positives i
 ### 6. Closed-Loop Paraphraser & Reworder
 Rewrite text without the risk of adding new AI slop:
 - **Rewording Engines:**
-  - **⚡ Deterministic Synonym Reworder:** Instant dictionary lookup, 100% private, $0 token cost.
+  - **🚀 Groq Cloud (`qwen/qwen3.8-27b`, `openai/gpt-oss-120b`):** Ultra-fast diagnostic-guided paraphrasing with factual anchor locks and automatic `<think>` block cleanup. Set `GROQ_API_KEY` in `.env`.
+  - **⚡ Deterministic Synonym Reworder:** Instant dictionary lookup on pre-sanitized text, 100% private, $0 token cost.
   - **🦙 Local Ollama:** Fully private local neural rewriting via `localhost:11434` (e.g. `llama3.2`, `mistral`).
-  - **🔑 API Gateway:** External cloud LLMs (OpenAI, Gemini).
+  - **🔑 Custom API Gateway:** External cloud LLMs (OpenAI, Gemini, DeepSeek).
 - **Pacing Strategies:**
   - **Balanced:** Maintains original document length while polishing vocabulary.
   - **Condense (~80% length):** Actively engages the Fact-Preserving Word Budget Pruner to trim ~18% of low-density filler sentences while strictly protecting all empirical data, numbers, p-values, citations, and formulas.
@@ -342,11 +347,19 @@ antislop -f README.md --badge ai-quality.json
 
 ## Running Tests
 
-The test suite covers Unicode sanitization, lexical matching, Wikipedia rules, stylometrics, diff rendering, pre-commit integration, closed-loop paraphrasing, multilingual detection, stream interception, rhetorical inspection, citation verification, budget pruning, homoglyph normalization, ReDoS validation, clean multi-format export, and code block preservation (78 comprehensive unit tests):
+The test suite covers Unicode sanitization (including soft-hyphen `U+00AD` and homoglyphs), lexical matching, Wikipedia rules, stylometrics, diff rendering, pre-commit integration, closed-loop paraphrasing, multilingual & World Englishes protection, stream interception, rhetorical inspection, citation & BibTeX verification, IMRaD calibration, author voiceprint drift, LSP server, GitHub Action, budget pruning, ReDoS validation, clean multi-format export, and code block preservation (102 comprehensive unit tests):
 
 ```bash
 python -m unittest discover -s tests -v
-# Ran 78 tests in ~8.0s — OK (100% pass)
+# Ran 102 tests in ~6.0s — OK
+```
+
+### Next.js Live Studio (`web/`)
+```bash
+cd web
+npm install
+npm run build
+npm run dev   # http://localhost:3000 (connects to FastAPI on :8000)
 ```
 
 ---
