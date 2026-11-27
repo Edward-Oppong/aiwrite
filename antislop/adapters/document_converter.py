@@ -314,6 +314,9 @@ def _docx_to_markdown(file_bytes: bytes) -> str:
             convert_image=_clean_image,
         )
         md = result.value
+        # Unescape mammoth's over-eager Markdown backslash escapes (e.g., \-, \_, \., \(, \), \[, \])
+        # so downstream regex matchers see clean prose & intact delimiters (<|im_start|>, fast-paced, 94.6%)
+        md = re.sub(r"\\([.\-_*\[\]()<>#+!~`])", r"\1", md)
 
         if result.messages:
             warnings = "\n".join(f"<!-- Warning: {m.message} -->" for m in result.messages)

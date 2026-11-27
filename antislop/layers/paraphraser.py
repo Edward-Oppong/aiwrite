@@ -360,11 +360,11 @@ class ClosedLoopParaphraser:
         orig_report = self.pipeline.analyze(text, auto_sanitize=True)
 
         # 2. Apply genre-calibrated synonym substitutions via single-pass combined regex
-        #    to prevent sequential patterns from double-substituting each other.
+        #    starting from Unicode-sanitized text so invisible tokens/delimiters don't leak into output.
         active_profile = profile or getattr(getattr(self.pipeline, "config", None), "profile", "balanced")
         from antislop.core.dictionary_manager import dynamic_dict
         synonyms = dynamic_dict.get_genre_synonyms(active_profile) or GENRE_DETERMINISTIC_SYNONYMS.get(active_profile, GENRE_DETERMINISTIC_SYNONYMS["balanced"])
-        rewritten = text
+        rewritten = orig_report.remediated_text or text
         if synonyms:
             # Build a single combined pattern: matches the longest/first pattern that fires
             combined = re.compile(

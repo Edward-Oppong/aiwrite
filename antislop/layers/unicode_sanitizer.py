@@ -176,8 +176,8 @@ class UnicodeSanitizer:
         modified = False
 
         for i, ch in enumerate(chars):
-            # 1. Unconditional zero-width slop tokens
-            if ch in ("\u200b", "\ufeff", "\u2060"):
+            # 1. Unconditional zero-width & invisible soft-hyphen slop tokens
+            if ch in ("\u200b", "\ufeff", "\u2060", "\u00ad"):
                 diags.append(
                     Diagnostic(
                         layer="unicode",
