@@ -25,3 +25,7 @@ antislop_report.json
 antislop_cleaned.txt
 .edge_debug_profile/
 *.png
+
+# Next.js web frontend
+web/node_modules/
+web/.next/

@@ -23,6 +23,12 @@ LITERAL_EXEMPTIONS = [
     (r"\bnext-generation\s+(?:sequencing|sequencer|sequencers|technology|technologies|therapeutics|vaccines|phenotyping|proteomics)\b", "next-generation"),
     # Direct mention with acronym: "Next-generation sequencing (NGS)"
     (r"\bnext-generation\s+(?:sequencing\s+)?\(NGS\)", "next-generation"),
+    # Scientific/optimization/ecology landscape: "energy landscape", "fitness landscape", "topographic landscape"
+    (r"\b(?:energy|fitness|loss|topographic|urban|rural|alpine|coastal|political|desert)\s+landscape\b", "landscape"),
+    # Statistical robustness: "robust regression", "robust standard errors", "robustness check"
+    (r"\brobust\s+(?:regression|standard\s+errors?|estimator|estimation|control|optimization)\b", "robust"),
+    # Clinical trials: "pivotal trial", "pivotal Phase 3"
+    (r"\bpivotal\s+(?:trial|trials|study|phase\s+(?:2|3|II|III))\b", "pivotal"),
 ]
 
 

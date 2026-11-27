@@ -206,6 +206,29 @@ def get_badge(score: int = Query(100, ge=0, le=100)):
     }
 
 
+@app.post("/api/v1/imrad")
+def analyze_imrad(req: AnalyzeRequest) -> Dict[str, Any]:
+    """Section-aware IMRaD manuscript calibration endpoint."""
+    from antislop.layers.section_calibrator import calibrate_imrad_manuscript
+    cfg = AntislopConfig.from_dict({"profile": req.profile or "academic"})
+    pipe = AntislopPipeline(cfg)
+    rep = calibrate_imrad_manuscript(req.text, pipeline=pipe)
+    return rep.to_dict()
+
+
+class BibtexRequest(BaseModel):
+    bibtex: str = Field(..., min_length=5)
+    check_online: bool = Field(True)
+
+
+@app.post("/api/v1/bibtex")
+def audit_bibtex_endpoint(req: BibtexRequest) -> Dict[str, Any]:
+    """BibTeX hallucination & DOI verification endpoint."""
+    from antislop.adapters.bibtex_auditor import audit_bibtex
+    rep = audit_bibtex(req.bibtex, check_online=req.check_online)
+    return rep.to_dict()
+
+
 def start_server(host: str = "0.0.0.0", port: int = 8000):
     import uvicorn
     print(f"\n🚀 Starting AntiSlop REST API Server on http://{host}:{port} ...")

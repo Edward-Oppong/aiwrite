@@ -1945,7 +1945,18 @@ if raw_text.strip():
 
         st.markdown("---")
         st.subheader("🔍 Annotated View")
-        ann_tab1, ann_tab2, ann_tab3 = st.tabs(["🎨 Highlighted Source", "⚡ Before / After Diff", "🗺️ Paragraph Heatmap"])
+        ann_tab_live, ann_tab1, ann_tab2, ann_tab3 = st.tabs([
+            "✨ Live Interactive Canvas",
+            "🎨 Highlighted Source",
+            "⚡ Before / After Diff",
+            "🗺️ Paragraph Heatmap",
+        ])
+
+        with ann_tab_live:
+            from antislop.adapters.live_canvas import render_live_canvas_html
+            st.caption("Click any highlighted phrase directly inside the editor to replace it with 1 click, recalculate the score live, and copy clean prose.")
+            canvas_html = render_live_canvas_html(raw_text, report.diagnostics, initial_score=report.score)
+            components.html(canvas_html, height=480, scrolling=False)
 
         with ann_tab1:
             st.markdown(

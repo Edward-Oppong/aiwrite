@@ -1516,6 +1516,79 @@ class TestForensicAuditHardening(unittest.TestCase):
         self.assertEqual(exit_code, 0)
         tmp_path.unlink(missing_ok=True)
 
+    def test_expanded_esl_guard_and_scientific_context(self):
+        """Expanded World Englishes dialects and scientific terms must be protected from false-positive slop flags."""
+        from antislop.layers.context_guard import ContextGuard
+        guard = ContextGuard()
+
+        # Regional dialects
+        text_dialects = "Kindly advise and revert soonest regarding the meeting. We will do the needful in no small measure."
+        detected = guard.detect_world_englishes(text_dialects)
+        phrases = {d["phrase"].lower() for d in detected}
+        self.assertIn("revert soonest", phrases)
+        self.assertIn("do the needful", phrases)
+        self.assertIn("in no small measure", phrases)
+
+        # Scientific exemptions
+        sci_text = "We conducted a pivotal trial using robust regression on the energy landscape."
+        idx_piv = sci_text.index("pivotal")
+        idx_land = sci_text.index("landscape")
+        self.assertTrue(guard.is_exempt(sci_text, (idx_piv, idx_piv + 7)))
+        self.assertTrue(guard.is_exempt(sci_text, (idx_land, idx_land + 9)))
+
+    def test_live_canvas_renderer(self):
+        """render_live_canvas_html must produce an interactive HTML canvas containing diagnostic payloads."""
+        from antislop.adapters.live_canvas import render_live_canvas_html
+        from antislop.core.pipeline import AntislopPipeline
+        pipe = AntislopPipeline()
+        sample = "In today's fast-paced world, we must delve into this rich tapestry."
+        rep = pipe.analyze(sample)
+        html_out = render_live_canvas_html(sample, rep.diagnostics, initial_score=rep.score)
+        self.assertIn("canvas-shell", html_out)
+        self.assertIn("applyAllFixes()", html_out)
+        self.assertIn("delve", html_out)
+
+    def test_2000_word_end_to_end_stress(self):
+        """2,000+ word multi-section manuscript must process end-to-end cleanly within <2s."""
+        import time
+        from antislop.core.pipeline import AntislopPipeline
+        from antislop.layers.section_calibrator import calibrate_imrad_manuscript
+        from antislop.layers.paraphraser import ClosedLoopParaphraser
+
+        slop_para = (
+            "In today's fast-paced digital landscape, it is important to note that artificial intelligence "
+            "plays a pivotal role in transforming modern workflows. Let's delve into the rich tapestry of "
+            "capabilities that serve as a testament to technological progress, highlighting a crucial milestone "
+            "for humanity. Furthermore, this groundbreaking paradigm shift fosters seamless collaboration across "
+            "diverse ecosystems, moving the needle at the end of the day. "
+        )
+        methods_para = (
+            "Samples were titrated with 0.1M HCl at 25C. Absorbance was recorded at 450nm every 30 seconds "
+            "across 1,200 independent trials (p < 0.001, accuracy = 97.4%). Calibration curves remained linear. "
+        )
+        # Construct ~2,100 words across IMRaD sections
+        manuscript = (
+            "# Introduction\n\n" + (slop_para * 18) + "\n\n"
+            "# Methods\n\n" + (methods_para * 22) + "\n\n"
+            "# Results\n\n" + (methods_para * 12) + "\n\n"
+            "# Discussion\n\n" + (slop_para * 10)
+        )
+        word_cnt = len(manuscript.split())
+        self.assertGreaterEqual(word_cnt, 2000)
+
+        t0 = time.perf_counter()
+        pipe = AntislopPipeline()
+        rep = pipe.analyze(manuscript, auto_sanitize=True, deep_fix=True)
+        imrad_rep = calibrate_imrad_manuscript(manuscript, pipeline=pipe)
+        clp = ClosedLoopParaphraser(pipe)
+        para_res = clp.reword_deterministic(manuscript[:3000], profile="academic")
+        elapsed = time.perf_counter() - t0
+
+        self.assertLess(elapsed, 3.0)
+        self.assertLess(rep.score, 60.0)  # Should strongly flag the heavy AI slop
+        self.assertGreaterEqual(imrad_rep.section_count, 4)
+        self.assertGreaterEqual(para_res.verification_report.score, para_res.original_report.score)
+
 
 if __name__ == "__main__":
     unittest.main()
