@@ -1,0 +1,71 @@
+{
+  "version": "1.0",
+  "name": "linkedin_hype_slop",
+  "description": "LinkedIn, thought-leadership, and viral social-media AI slop patterns.",
+  "entries": [
+    {
+      "id": "li_001",
+      "pattern": "(?i)\\blet'?s\\s+unpack\\s+(?:this|that|what)\\b",
+      "suggestion": "examine, explain",
+      "severity": "MEDIUM",
+      "category": "linkedin_slop",
+      "message": "Overused LinkedIn/AI framing phrase ('let's unpack this')."
+    },
+    {
+      "id": "li_002",
+      "pattern": "(?i)\\bhere'?s\\s+the\\s+(?:kicker|catch|truth|thing)\\s*[:\\u2014-]",
+      "suggestion": "however, notably",
+      "severity": "MEDIUM",
+      "category": "linkedin_slop",
+      "message": "Clickbait AI hook ('here's the kicker')."
+    },
+    {
+      "id": "li_003",
+      "pattern": "(?i)\\bread\\s+that\\s+again\\b",
+      "suggestion": "Omit dramatic filler",
+      "severity": "HIGH",
+      "category": "linkedin_slop",
+      "message": "Synthetic social-media emphasis ('read that again')."
+    },
+    {
+      "id": "li_004",
+      "pattern": "(?i)\\b(?:humbled|thrilled|delighted)\\s+and\\s+(?:honored|excited|thrilled)\\s+to\\s+announce\\b",
+      "suggestion": "pleased to share, announcing",
+      "severity": "MEDIUM",
+      "category": "linkedin_slop",
+      "message": "Formulaic announcement cliché."
+    },
+    {
+      "id": "li_005",
+      "pattern": "(?i)\\bthe\\s+secret\\s+sauce\\b",
+      "suggestion": "key factor, core method",
+      "severity": "MEDIUM",
+      "category": "linkedin_slop",
+      "message": "Overused startup/AI cliché ('secret sauce')."
+    },
+    {
+      "id": "li_006",
+      "pattern": "(?i)\\b(?:10x|100x)\\s+(?:your|the)\\s+\\w+\\b",
+      "suggestion": "improve, accelerate",
+      "severity": "MEDIUM",
+      "category": "linkedin_slop",
+      "message": "Hyperbolic multiplier buzzword."
+    },
+    {
+      "id": "li_007",
+      "pattern": "(?i)\\bat\\s+the\\s+end\\s+of\\s+the\\s+day\\b",
+      "suggestion": "ultimately, in practice",
+      "severity": "LOW",
+      "category": "linkedin_slop",
+      "message": "Conversational filler idiom ('at the end of the day')."
+    },
+    {
+      "id": "li_008",
+      "pattern": "(?i)\\bgame[-\\s]changer\\b",
+      "suggestion": "major advance, significant shift",
+      "severity": "MEDIUM",
+      "category": "linkedin_slop",
+      "message": "Overused hype cliché ('game-changer')."
+    }
+  ]
+}

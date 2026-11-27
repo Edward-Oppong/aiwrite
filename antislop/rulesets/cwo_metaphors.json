@@ -1,0 +1,286 @@
+{
+  "version": "1.0",
+  "name": "layer1_cwo_metaphors",
+  "entries": [
+    {
+      "id": "cwo_0000",
+      "pattern": "(?i)\\bJourney\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Journey', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0001",
+      "pattern": "(?i)\\bNavigate\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Navigate', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0002",
+      "pattern": "(?i)\\bLandscape\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Landscape', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0003",
+      "pattern": "(?i)\\bRealm\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Realm', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0004",
+      "pattern": "(?i)\\bEcosystem\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Ecosystem', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0005",
+      "pattern": "(?i)\\bTapestry\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Tapestry', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0006",
+      "pattern": "(?i)\\bBeacon\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Beacon', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0007",
+      "pattern": "(?i)\\bDelve\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Delve', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0008",
+      "pattern": "(?i)\\bDive\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Dive', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0009",
+      "pattern": "(?i)\\bExplore\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Explore', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0010",
+      "pattern": "(?i)\\bUnlock\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Unlock', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0011",
+      "pattern": "(?i)\\bHarness\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Harness', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0012",
+      "pattern": "(?i)\\bCultivate\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Cultivate', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0013",
+      "pattern": "(?i)\\bArchitect\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Architect', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0014",
+      "pattern": "(?i)\\bBlueprint\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Blueprint', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0015",
+      "pattern": "(?i)\\bForge\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Forge', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0016",
+      "pattern": "(?i)\\bCatalyze\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Catalyze', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0017",
+      "pattern": "(?i)\\bFuel\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Fuel', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0018",
+      "pattern": "(?i)\\bIlluminate\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Illuminate', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0019",
+      "pattern": "(?i)\\bSculpt\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Sculpt', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0020",
+      "pattern": "(?i)\\bWeave\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Weave', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0021",
+      "pattern": "(?i)\\bCrystallize\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Crystallize', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0022",
+      "pattern": "(?i)\\bIgnite\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Ignite', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0023",
+      "pattern": "(?i)\\bCurate\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Curate', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0024",
+      "pattern": "(?i)\\bGateway\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Gateway', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0025",
+      "pattern": "(?i)\\bUnravel\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Unravel', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0026",
+      "pattern": "(?i)\\bBridge\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Bridge', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0027",
+      "pattern": "(?i)\\bRoadmap\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Roadmap', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0028",
+      "pattern": "(?i)\\bCornerstone\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Cornerstone', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0029",
+      "pattern": "(?i)\\bTreasure\\ trove\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Treasure trove', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0030",
+      "pattern": "(?i)\\bIn\\ the\\ world\\ of\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('In the world of', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0031",
+      "pattern": "(?i)\\bShedding\\ light\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Shedding light', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0032",
+      "pattern": "(?i)\\bUnsung\\ hero\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Unsung hero', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0033",
+      "pattern": "(?i)\\bLinchpin\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Linchpin', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0034",
+      "pattern": "(?i)\\bCrucible\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "metaphorical_slop",
+      "message": "Community AI lexicon marker ('Crucible', CWOnline/AIWords)."
+    }
+  ]
+}

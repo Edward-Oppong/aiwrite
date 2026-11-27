@@ -1,0 +1,63 @@
+{
+  "version": "1.0",
+  "name": "bureaucratic_hedging",
+  "description": "Formulaic hedging, throat-clearing, and bureaucratic filler common in LLM prose.",
+  "entries": [
+    {
+      "id": "bh_001",
+      "pattern": "(?i)\\bit\\s+is\\s+imperative\\s+that\\b",
+      "suggestion": "we must, it is essential that",
+      "severity": "MEDIUM",
+      "category": "bureaucratic_hedging",
+      "message": "Overly stiff AI urgency phrase ('it is imperative that')."
+    },
+    {
+      "id": "bh_002",
+      "pattern": "(?i)\\b(?:needless|suffice\\s+it)\\s+to\\s+say\\b",
+      "suggestion": "Omit filler phrase",
+      "severity": "MEDIUM",
+      "category": "bureaucratic_hedging",
+      "message": "Empty rhetorical filler ('needless/suffice it to say')."
+    },
+    {
+      "id": "bh_003",
+      "pattern": "(?i)\\b(?:with\\s+that\\s+being\\s+said|having\\s+said\\s+that)\\b",
+      "suggestion": "however, still",
+      "severity": "MEDIUM",
+      "category": "bureaucratic_hedging",
+      "message": "Wordy AI transition ('with that being said')."
+    },
+    {
+      "id": "bh_004",
+      "pattern": "(?i)\\bfor\\s+all\\s+intents\\s+and\\s+purposes\\b",
+      "suggestion": "effectively, in practice",
+      "severity": "MEDIUM",
+      "category": "bureaucratic_hedging",
+      "message": "Redundant cliché ('for all intents and purposes')."
+    },
+    {
+      "id": "bh_005",
+      "pattern": "(?i)\\bin\\s+the\\s+grand\\s+scheme\\s+of\\s+things\\b",
+      "suggestion": "overall, broadly",
+      "severity": "MEDIUM",
+      "category": "bureaucratic_hedging",
+      "message": "Melodramatic AI filler ('in the grand scheme of things')."
+    },
+    {
+      "id": "bh_006",
+      "pattern": "(?i)\\bplays\\s+an\\s+instrumental\\s+role\\b",
+      "suggestion": "is central to, drives",
+      "severity": "HIGH",
+      "category": "bureaucratic_hedging",
+      "message": "Overused AI significance cliché ('plays an instrumental role')."
+    },
+    {
+      "id": "bh_007",
+      "pattern": "(?i)\\bsheds\\s+light\\s+on\\b",
+      "suggestion": "clarifies, explains, reveals",
+      "severity": "MEDIUM",
+      "category": "bureaucratic_hedging",
+      "message": "Overused academic AI metaphor ('sheds light on')."
+    }
+  ]
+}

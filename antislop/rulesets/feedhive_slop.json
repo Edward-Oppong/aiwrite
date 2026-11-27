@@ -1,0 +1,30 @@
+{
+  "version": "1.0",
+  "name": "feedhive_slop",
+  "entries": [
+    {
+      "id": "fh_B-04_0",
+      "pattern": "(?i)\\bHere\\ is\\ a\\ polished\\ version\\ of\\ your\\ post:\\b",
+      "suggestion": "Delete the line.",
+      "severity": "MEDIUM",
+      "category": "feedhive_chatbot_residue",
+      "message": "FeedHive AI Slop (Here is a...): Here is a polished version of your post:"
+    },
+    {
+      "id": "fh_B-07_0",
+      "pattern": "(?i)\\bBased\\ on\\ available\\ information\\b",
+      "suggestion": "Find the figure or don't mention it.",
+      "severity": "MEDIUM",
+      "category": "feedhive_chatbot_residue",
+      "message": "FeedHive AI Slop (Source hedging): Based on available information"
+    },
+    {
+      "id": "fh_B-07_1",
+      "pattern": "(?i)\\bspecific\\ details\\ are\\ limited\\b",
+      "suggestion": "Find the figure or don't mention it.",
+      "severity": "MEDIUM",
+      "category": "feedhive_chatbot_residue",
+      "message": "FeedHive AI Slop (Source hedging): specific details are limited"
+    }
+  ]
+}

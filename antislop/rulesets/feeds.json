@@ -223,6 +223,76 @@
         "schema_type": "entries_v1",
         "required_keys": ["entries"]
       }
+    },
+    {
+      "id": "layer1_berenslab_excess_vocab",
+      "target_layer": "layer_1_lexical",
+      "target_file": "berenslab_excess_vocab.json",
+      "name": "Kobak & Berens LLM Excess Vocabulary (14M+ PubMed Abstracts)",
+      "maintainer": "Berens Lab, University of Tübingen (Science Advances 2025)",
+      "source_url": "https://raw.githubusercontent.com/berenslab/llm-excess-vocab/main/results/excess_words.csv",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/berenslab/llm-excess-vocab@main/results/excess_words.csv"
+      ],
+      "category": "academic_excess_vocab",
+      "update_frequency": "quarterly",
+      "verification": {
+        "schema_type": "csv_excess_vocab",
+        "required_keys": ["entries"]
+      }
+    },
+    {
+      "id": "layer1_cwo_metaphors",
+      "target_layer": "layer_1_lexical",
+      "target_file": "cwo_metaphors.json",
+      "name": "CWOnline AIWords — Metaphorical Patterns",
+      "maintainer": "CWOnline / AIWords Community Lexicon",
+      "source_url": "https://raw.githubusercontent.com/CWOnline/AIWords/main/json/metaphorical-patterns.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/CWOnline/AIWords@main/json/metaphorical-patterns.json"
+      ],
+      "category": "metaphorical_slop",
+      "update_frequency": "weekly",
+      "verification": {
+        "schema_type": "cwo_word_list",
+        "list_key": "metaphoricalPatterns",
+        "required_keys": ["entries"]
+      }
+    },
+    {
+      "id": "layer1_cwo_transitions",
+      "target_layer": "layer_1_lexical",
+      "target_file": "cwo_transitions.json",
+      "name": "CWOnline AIWords — Transition Phrases",
+      "maintainer": "CWOnline / AIWords Community Lexicon",
+      "source_url": "https://raw.githubusercontent.com/CWOnline/AIWords/main/json/transition-phrases.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/CWOnline/AIWords@main/json/transition-phrases.json"
+      ],
+      "category": "formulaic_transitions",
+      "update_frequency": "weekly",
+      "verification": {
+        "schema_type": "cwo_word_list",
+        "list_key": "transitionPhrases",
+        "required_keys": ["entries"]
+      }
+    },
+    {
+      "id": "layer1_feedhive_slop",
+      "target_layer": "layer_1_lexical",
+      "target_file": "feedhive_slop.json",
+      "name": "FeedHive AI Slop Detector Patterns",
+      "maintainer": "FeedHive Open Source",
+      "source_url": "https://raw.githubusercontent.com/FeedHive/ai-slop-detector/main/patterns.json",
+      "fallback_mirrors": [
+        "https://cdn.jsdelivr.net/gh/FeedHive/ai-slop-detector@main/patterns.json"
+      ],
+      "category": "feedhive_slop",
+      "update_frequency": "weekly",
+      "verification": {
+        "schema_type": "feedhive_patterns",
+        "required_keys": ["entries"]
+      }
     }
   ]
 }

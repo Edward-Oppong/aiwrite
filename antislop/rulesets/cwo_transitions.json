@@ -1,0 +1,270 @@
+{
+  "version": "1.0",
+  "name": "layer1_cwo_transitions",
+  "entries": [
+    {
+      "id": "cwo_0000",
+      "pattern": "(?i)\\bFirst\\ and\\ foremost\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('First and foremost', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0001",
+      "pattern": "(?i)\\bFirstly\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('Firstly', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0002",
+      "pattern": "(?i)\\bSecondly\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('Secondly', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0003",
+      "pattern": "(?i)\\bFinally\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('Finally', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0004",
+      "pattern": "(?i)\\bIn\\ summary\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('In summary', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0005",
+      "pattern": "(?i)\\bIn\\ conclusion\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('In conclusion', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0006",
+      "pattern": "(?i)\\bIn\\ a\\ nutshell\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('In a nutshell', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0007",
+      "pattern": "(?i)\\bIt's\\ worth\\ noting\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('It's worth noting', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0008",
+      "pattern": "(?i)\\bOn\\ the\\ other\\ hand\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('On the other hand', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0009",
+      "pattern": "(?i)\\bFurthermore\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('Furthermore', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0010",
+      "pattern": "(?i)\\bAdditionally\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('Additionally', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0011",
+      "pattern": "(?i)\\bMoreover\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('Moreover', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0012",
+      "pattern": "(?i)\\bFor\\ instance\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('For instance', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0013",
+      "pattern": "(?i)\\bTo\\ illustrate\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('To illustrate', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0014",
+      "pattern": "(?i)\\bIn\\ particular\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('In particular', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0015",
+      "pattern": "(?i)\\bIn\\ the\\ context\\ of\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('In the context of', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0016",
+      "pattern": "(?i)\\bIn\\ this\\ article\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('In this article', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0017",
+      "pattern": "(?i)\\bIn\\ the\\ next\\ section\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('In the next section', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0018",
+      "pattern": "(?i)\\bLet's\\ explore\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('Let's explore', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0019",
+      "pattern": "(?i)\\bLet's\\ delve\\ into\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('Let's delve into', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0020",
+      "pattern": "(?i)\\bI\\ hope\\ you\\ are\\ doing\\ well\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('I hope you are doing well', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0021",
+      "pattern": "(?i)\\bI'm\\ sorry,\\ I\\ don't\\ have\\ that\\ information\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('I'm sorry, I don't have that information', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0022",
+      "pattern": "(?i)\\bIt\\ depends\\ on\\ the\\ context\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('It depends on the context', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0023",
+      "pattern": "(?i)\\bIn\\ the\\ era\\ of\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('In the era of', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0024",
+      "pattern": "(?i)\\bIn\\ the\\ landscape\\ of\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('In the landscape of', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0025",
+      "pattern": "(?i)\\bIn\\ the\\ world\\ of\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('In the world of', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0026",
+      "pattern": "(?i)\\bIn\\ this\\ digital\\ age\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('In this digital age', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0027",
+      "pattern": "(?i)\\bIt's\\ essential\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('It's essential', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0028",
+      "pattern": "(?i)\\bIt's\\ not\\ just\\ about\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('It's not just about', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0029",
+      "pattern": "(?i)\\bThis\\ is\\ not\\ just\\ a\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('This is not just a', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0030",
+      "pattern": "(?i)\\bNot\\ just\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('Not just', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0031",
+      "pattern": "(?i)\\bPlays\\ a\\ crucial\\ role\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('Plays a crucial role', CWOnline/AIWords)."
+    },
+    {
+      "id": "cwo_0032",
+      "pattern": "(?i)\\bIs\\ key\\ to\\b",
+      "suggestion": "Replace with concrete, direct phrasing",
+      "severity": "LOW",
+      "category": "formulaic_transitions",
+      "message": "Community AI lexicon marker ('Is key to', CWOnline/AIWords)."
+    }
+  ]
+}

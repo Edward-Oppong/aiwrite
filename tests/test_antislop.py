@@ -1610,6 +1610,49 @@ class TestForensicAuditHardening(unittest.TestCase):
         cleaned = _clean_llm_output(raw_qwen)
         self.assertEqual(cleaned, "The study achieved 94.6% accuracy (p < 0.001) [1].")
 
+    def test_builtin_linkedin_tech_and_bureaucratic_rulesets(self):
+        """New built-in static rulesets must flag LinkedIn hype, code-comment slop, and bureaucratic hedging."""
+        from antislop.core.pipeline import AntislopPipeline
+        pipe = AntislopPipeline()
+        text = (
+            "Let's unpack this game-changer. Under the hood, this function is responsible for "
+            "processing data. With that being said, it is imperative that we proceed."
+        )
+        rep = pipe.analyze(text)
+        matched = {d.match_text.lower() for d in rep.diagnostics}
+        self.assertTrue(any("unpack" in m for m in matched))
+        self.assertTrue(any("game-changer" in m for m in matched))
+        self.assertTrue(any("under the hood" in m for m in matched))
+        self.assertTrue(any("is imperative that" in m for m in matched))
+
+    def test_external_feed_payload_parsers(self):
+        """MultiLayerFeedEngine._parse_upstream_payload must normalize CSV excess vocab, CWOnline JSON, and FeedHive JSON."""
+        from antislop.core.updater import MultiLayerFeedEngine
+        eng = MultiLayerFeedEngine()
+
+        # 1. Berenslab CSV excess vocab (filters type=style & skips core stopwords)
+        csv_sample = ',"word","type","part_of_speech","comment"\n0,"data","style","noun",""\n1,"underscore","style","verb",""\n2,"meticulous","style","adj",""\n3,"glucose","content","noun",""\n'
+        parsed_csv = eng._parse_upstream_payload(csv_sample, {"id": "berens", "verification": {"schema_type": "csv_excess_vocab"}})
+        pats = [e["pattern"] for e in parsed_csv["entries"]]
+        self.assertTrue(any("underscore" in p for p in pats))
+        self.assertTrue(any("meticulous" in p for p in pats))
+        self.assertFalse(any("\\bdata\\b" in p for p in pats))
+        self.assertFalse(any("glucose" in p for p in pats))
+
+        # 2. CWOnline word list
+        cwo_sample = '{"metaphoricalPatterns": ["Tapestry", "Beacon"]}'
+        parsed_cwo = eng._parse_upstream_payload(
+            cwo_sample,
+            {"id": "cwo", "category": "metaphorical_slop", "verification": {"schema_type": "cwo_word_list", "list_key": "metaphoricalPatterns"}},
+        )
+        self.assertEqual(len(parsed_cwo["entries"]), 2)
+
+        # 3. FeedHive patterns.json
+        fh_sample = '{"categories": [{"id": "chatbot-residue", "patterns": [{"id": "C-01", "name": "Greeting", "description": "Avoid \\"Great question!\\"", "better": "\\"Here is the answer.\\""}]}]}'
+        parsed_fh = eng._parse_upstream_payload(fh_sample, {"id": "fh", "verification": {"schema_type": "feedhive_patterns"}})
+        self.assertEqual(len(parsed_fh["entries"]), 1)
+        self.assertIn("Great question!", parsed_fh["entries"][0]["message"])
+
 
 if __name__ == "__main__":
     unittest.main()

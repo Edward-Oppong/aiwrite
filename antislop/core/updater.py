@@ -199,8 +199,8 @@ class MultiLayerFeedEngine:
                     last_error = content_or_err
                     continue
 
-                # Validate data integrity & regex safety
-                data = json.loads(content_or_err)
+                # Parse upstream payload (native JSON, external JSON schemas, or CSV)
+                data = self._parse_upstream_payload(content_or_err, feed)
                 valid, val_err = self._validate_feed_content(data, feed)
                 if not valid:
                     last_error = f"Validation failed: {val_err}"
@@ -231,6 +231,112 @@ class MultiLayerFeedEngine:
         except Exception as e:
             return False, str(e)
 
+    def _parse_upstream_payload(self, raw_text: str, feed: Dict[str, Any]) -> Dict[str, Any]:
+        """
+        Normalizes native JSON, third-party JSON lexicons (CWOnline/AIWords, FeedHive),
+        and academic CSV datasets (berenslab/llm-excess-vocab) into AntiSlop's
+        standard `entries_v1` schema before regex & poisoning validation.
+        """
+        schema_type = feed.get("verification", {}).get("schema_type", "entries_v1")
+
+        if schema_type == "csv_excess_vocab":
+            import csv
+            import io
+            # Skip everyday academic verbs/prepositions that would cause false positives
+            common_skip = PROTECTED_CORE_VOCABULARY | {
+                "across", "address", "addresses", "addressing", "achieving", "acknowledges",
+                "acknowledging", "additionally", "advancement", "advancements", "advancing",
+                "align", "aligned", "aligning", "alongside", "although", "among", "another",
+                "assess", "assessed", "assessing", "associated", "because", "between",
+                "beyond", "broad", "broader", "broadly", "central", "challenges", "complex",
+                "comprehensive", "crucial", "current", "currently", "demonstrate",
+                "demonstrated", "demonstrates", "demonstrating", "despite", "detailed",
+                "distinct", "diverse", "effective", "effectively", "emerging", "emphasize",
+                "emphasized", "emphasizes", "emphasizing", "enable", "enabled", "enables",
+                "enabling", "enhance", "enhanced", "enhances", "enhancing", "ensure",
+                "ensuring", "essential", "essentially", "evaluate", "evaluated", "evaluating",
+                "evolving", "examine", "examined", "examining", "existing", "explore",
+                "explored", "exploring", "extensive", "extensively", "facilitate",
+                "facilitated", "facilitates", "facilitating", "findings", "focus", "focused",
+                "focusing", "furthermore", "future", "highlight", "highlighted", "highlighting",
+                "highlights", "however", "identify", "identified", "identifying", "impact",
+                "important", "importantly", "improve", "improved", "improving", "including",
+                "increasingly", "indicate", "indicated", "indicates", "indicating", "insights",
+                "integrate", "integrated", "integrating", "integration", "key", "large",
+                "limited", "maintain", "major", "moreover", "multiple", "notably", "novel",
+                "numerous", "offer", "offers", "often", "ongoing", "overall", "particular",
+                "particularly", "potential", "potentially", "present", "presents", "primary",
+                "provide", "provided", "provides", "providing", "recent", "recently",
+                "regarding", "relevant", "remain", "remains", "require", "requires",
+                "reveal", "revealed", "revealing", "reveals", "several", "significant",
+                "significantly", "similar", "similarly", "specific", "specifically",
+                "strategies", "strategy", "strong", "studies", "substantial", "substantially",
+                "suggest", "suggested", "suggesting", "suggests", "support", "supports",
+                "therefore", "thus", "toward", "towards", "understanding", "unique",
+                "various", "within", "without",
+            }
+            entries = []
+            reader = csv.DictReader(io.StringIO(raw_text))
+            for idx, row in enumerate(reader):
+                if row.get("type") != "style":
+                    continue
+                word = (row.get("word") or "").strip().lower()
+                if not word or len(word) < 5 or word in common_skip or not word.isalpha():
+                    continue
+                entries.append({
+                    "id": f"berens_{idx:04d}",
+                    "pattern": f"(?i)\\b{re.escape(word)}\\b",
+                    "suggestion": "Use a simpler, concrete term",
+                    "severity": "LOW",
+                    "category": "academic_excess_vocab",
+                    "message": f"LLM excess-vocabulary marker ('{word}', Kobak et al. 2024/2025).",
+                })
+            return {"version": "1.0", "name": feed.get("id", "csv_excess_vocab"), "entries": entries}
+
+        parsed = json.loads(raw_text)
+
+        if schema_type == "cwo_word_list":
+            list_key = feed.get("verification", {}).get("list_key", "")
+            items = parsed.get(list_key, []) if isinstance(parsed, dict) else []
+            entries = []
+            for idx, phrase in enumerate(items):
+                clean = str(phrase).strip()
+                if len(clean) < 4 or clean.lower() in PROTECTED_CORE_VOCABULARY:
+                    continue
+                entries.append({
+                    "id": f"cwo_{idx:04d}",
+                    "pattern": f"(?i)\\b{re.escape(clean)}\\b",
+                    "suggestion": "Replace with concrete, direct phrasing",
+                    "severity": "LOW",
+                    "category": feed.get("category", "lexical_cliches"),
+                    "message": f"Community AI lexicon marker ('{clean}', CWOnline/AIWords).",
+                })
+            return {"version": "1.0", "name": feed.get("id", "cwo_word_list"), "entries": entries}
+
+        if schema_type == "feedhive_patterns":
+            entries = []
+            target_cats = {"chatbot-residue", "stock-phrases"}
+            for cat in parsed.get("categories", []):
+                cid = cat.get("id", "")
+                if cid not in target_cats:
+                    continue
+                for p in cat.get("patterns", []):
+                    desc = p.get("description", "")
+                    better = p.get("better", "Rephrase directly")
+                    # Extract quoted or comma-separated phrases from description if short
+                    for idx_t, token in enumerate(re.findall(r'"([^"]{4,60})"', desc)):
+                        entries.append({
+                            "id": f"fh_{p.get('id', 'x')}_{idx_t}",
+                            "pattern": f"(?i)\\b{re.escape(token.strip())}\\b",
+                            "suggestion": str(better).strip('"'),
+                            "severity": "MEDIUM" if cid == "chatbot-residue" else "LOW",
+                            "category": f"feedhive_{cid.replace('-', '_')}",
+                            "message": f"FeedHive AI Slop ({p.get('name', cid)}): {token}",
+                        })
+            return {"version": "1.0", "name": "feedhive_slop", "entries": entries}
+
+        return parsed
+
     def _validate_feed_content(self, data: Any, feed: Dict[str, Any]) -> Tuple[bool, str]:
         """
         Guarantees that fetched content matches expected schema and that
@@ -241,7 +347,7 @@ class MultiLayerFeedEngine:
 
         schema_type = feed.get("verification", {}).get("schema_type", "entries_v1")
 
-        if schema_type == "entries_v1":
+        if schema_type in ("entries_v1", "csv_excess_vocab", "cwo_word_list", "feedhive_patterns"):
             entries = data.get("entries")
             if not isinstance(entries, list):
                 return False, "Missing 'entries' list"

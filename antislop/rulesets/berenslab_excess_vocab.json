@@ -1,0 +1,2526 @@
+{
+  "version": "1.0",
+  "name": "layer1_berenslab_excess_vocab",
+  "entries": [
+    {
+      "id": "berens_0001",
+      "pattern": "(?i)\\baccentuates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('accentuates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0012",
+      "pattern": "(?i)\\badept\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('adept', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0013",
+      "pattern": "(?i)\\badhered\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('adhered', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0014",
+      "pattern": "(?i)\\badhering\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('adhering', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0022",
+      "pattern": "(?i)\\badvocates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('advocates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0023",
+      "pattern": "(?i)\\badvocating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('advocating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0025",
+      "pattern": "(?i)\\baffirming\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('affirming', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0026",
+      "pattern": "(?i)\\bafflicted\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('afflicted', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0028",
+      "pattern": "(?i)\\baiding\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('aiding', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0033",
+      "pattern": "(?i)\\baligns\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('aligns', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0037",
+      "pattern": "(?i)\\bamidst\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('amidst', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0041",
+      "pattern": "(?i)\\bannounced\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('announced', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0047",
+      "pattern": "(?i)\\bapologizes\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('apologizes', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0058",
+      "pattern": "(?i)\\bassessments\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('assessments', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0060",
+      "pattern": "(?i)\\battains\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('attains', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0062",
+      "pattern": "(?i)\\battributed\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('attributed', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0063",
+      "pattern": "(?i)\\baugmenting\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('augmenting', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0067",
+      "pattern": "(?i)\\bavenue\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('avenue', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0068",
+      "pattern": "(?i)\\bavenues\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('avenues', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0071",
+      "pattern": "(?i)\\bbased\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('based', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0081",
+      "pattern": "(?i)\\bbolster\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('bolster', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0082",
+      "pattern": "(?i)\\bbolstered\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('bolstered', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0083",
+      "pattern": "(?i)\\bbolstering\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('bolstering', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0090",
+      "pattern": "(?i)\\bburgeoning\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('burgeoning', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0092",
+      "pattern": "(?i)\\bcapabilities\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('capabilities', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0093",
+      "pattern": "(?i)\\bcapitalizing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('capitalizing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0096",
+      "pattern": "(?i)\\bcategorized\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('categorized', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0097",
+      "pattern": "(?i)\\bcategorizes\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('categorizes', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0098",
+      "pattern": "(?i)\\bcategorizing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('categorizing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0105",
+      "pattern": "(?i)\\bchallenge\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('challenge', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0124",
+      "pattern": "(?i)\\bcombating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('combating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0126",
+      "pattern": "(?i)\\bcommendable\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('commendable', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0127",
+      "pattern": "(?i)\\bcompelling\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('compelling', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0130",
+      "pattern": "(?i)\\bcomplicates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('complicates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0131",
+      "pattern": "(?i)\\bcomplicating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('complicating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0132",
+      "pattern": "(?i)\\bcomprehend\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('comprehend', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0133",
+      "pattern": "(?i)\\bcomprehending\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('comprehending', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0136",
+      "pattern": "(?i)\\bcomprising\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('comprising', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0139",
+      "pattern": "(?i)\\bconditions\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('conditions', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0140",
+      "pattern": "(?i)\\bconducted\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('conducted', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0143",
+      "pattern": "(?i)\\bconsequently\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('consequently', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0144",
+      "pattern": "(?i)\\bconsolidates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('consolidates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0151",
+      "pattern": "(?i)\\bcontributing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('contributing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0154",
+      "pattern": "(?i)\\bconversely\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('conversely', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0164",
+      "pattern": "(?i)\\bcorrelating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('correlating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0168",
+      "pattern": "(?i)\\bcrafted\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('crafted', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0169",
+      "pattern": "(?i)\\bcrafting\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('crafting', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0175",
+      "pattern": "(?i)\\bculminating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('culminating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0177",
+      "pattern": "(?i)\\bcustomizing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('customizing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0181",
+      "pattern": "(?i)\\bdeclare\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('declare', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0182",
+      "pattern": "(?i)\\bdeclared\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('declared', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0184",
+      "pattern": "(?i)\\bdeductively\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('deductively', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0187",
+      "pattern": "(?i)\\bdelineates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('delineates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0190",
+      "pattern": "(?i)\\bdelve\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('delve', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0191",
+      "pattern": "(?i)\\bdelved\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('delved', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0192",
+      "pattern": "(?i)\\bdelves\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('delves', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0193",
+      "pattern": "(?i)\\bdelving\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('delving', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0197",
+      "pattern": "(?i)\\bdependability\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('dependability', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0198",
+      "pattern": "(?i)\\bdependable\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('dependable', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0201",
+      "pattern": "(?i)\\bdetailing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('detailing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0202",
+      "pattern": "(?i)\\bdetrimentally\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('detrimentally', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0204",
+      "pattern": "(?i)\\bdiminishes\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('diminishes', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0205",
+      "pattern": "(?i)\\bdiminishing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('diminishing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0206",
+      "pattern": "(?i)\\bdiscern\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('discern', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0207",
+      "pattern": "(?i)\\bdiscerned\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('discerned', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0208",
+      "pattern": "(?i)\\bdiscernible\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('discernible', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0209",
+      "pattern": "(?i)\\bdiscerning\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('discerning', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0211",
+      "pattern": "(?i)\\bdisplaying\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('displaying', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0212",
+      "pattern": "(?i)\\bdisrupts\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('disrupts', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0215",
+      "pattern": "(?i)\\bdistinctions\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('distinctions', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0216",
+      "pattern": "(?i)\\bdistinctive\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('distinctive', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0221",
+      "pattern": "(?i)\\bduring\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('during', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0223",
+      "pattern": "(?i)\\beasing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('easing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0235",
+      "pattern": "(?i)\\belevate\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('elevate', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0236",
+      "pattern": "(?i)\\belevated\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('elevated', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0237",
+      "pattern": "(?i)\\belevates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('elevates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0238",
+      "pattern": "(?i)\\belevating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('elevating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0239",
+      "pattern": "(?i)\\belucidate\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('elucidate', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0240",
+      "pattern": "(?i)\\belucidates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('elucidates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0241",
+      "pattern": "(?i)\\belucidating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('elucidating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0243",
+      "pattern": "(?i)\\bembracing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('embracing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0244",
+      "pattern": "(?i)\\bemerged\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('emerged', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0246",
+      "pattern": "(?i)\\bemerges\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('emerges', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0248",
+      "pattern": "(?i)\\bemphasises\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('emphasises', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0249",
+      "pattern": "(?i)\\bemphasising\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('emphasising', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0253",
+      "pattern": "(?i)\\bemployed\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('employed', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0254",
+      "pattern": "(?i)\\bemploying\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('employing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0255",
+      "pattern": "(?i)\\bemploys\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('employs', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0256",
+      "pattern": "(?i)\\bempowers\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('empowers', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0257",
+      "pattern": "(?i)\\bemulating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('emulating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0258",
+      "pattern": "(?i)\\bemulation\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('emulation', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0260",
+      "pattern": "(?i)\\bencapsulates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('encapsulates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0262",
+      "pattern": "(?i)\\bencompass\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('encompass', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0263",
+      "pattern": "(?i)\\bencompassed\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('encompassed', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0264",
+      "pattern": "(?i)\\bencompasses\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('encompasses', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0265",
+      "pattern": "(?i)\\bencompassing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('encompassing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0267",
+      "pattern": "(?i)\\bendangering\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('endangering', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0268",
+      "pattern": "(?i)\\bendeavors\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('endeavors', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0269",
+      "pattern": "(?i)\\bendeavours\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('endeavours', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0271",
+      "pattern": "(?i)\\benduring\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('enduring', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0274",
+      "pattern": "(?i)\\benhancements\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('enhancements', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0284",
+      "pattern": "(?i)\\bequipping\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('equipping', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0285",
+      "pattern": "(?i)\\bescalating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('escalating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0286",
+      "pattern": "(?i)\\bessentials\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('essentials', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0287",
+      "pattern": "(?i)\\bevaluates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('evaluates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0290",
+      "pattern": "(?i)\\bexacerbating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('exacerbating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0291",
+      "pattern": "(?i)\\bexamines\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('examines', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0292",
+      "pattern": "(?i)\\bexceeding\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('exceeding', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0293",
+      "pattern": "(?i)\\bexcels\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('excels', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0294",
+      "pattern": "(?i)\\bexceptional\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('exceptional', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0295",
+      "pattern": "(?i)\\bexceptionally\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('exceptionally', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0296",
+      "pattern": "(?i)\\bexerting\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('exerting', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0297",
+      "pattern": "(?i)\\bexhibit\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('exhibit', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0298",
+      "pattern": "(?i)\\bexhibited\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('exhibited', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0299",
+      "pattern": "(?i)\\bexhibiting\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('exhibiting', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0300",
+      "pattern": "(?i)\\bexhibits\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('exhibits', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0301",
+      "pattern": "(?i)\\bexpedite\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('expedite', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0302",
+      "pattern": "(?i)\\bexpediting\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('expediting', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0304",
+      "pattern": "(?i)\\bexploration\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('exploration', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0305",
+      "pattern": "(?i)\\bexplores\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('explores', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0313",
+      "pattern": "(?i)\\bfeaturing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('featuring', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0316",
+      "pattern": "(?i)\\bfight\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('fight', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0323",
+      "pattern": "(?i)\\bformidable\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('formidable', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0324",
+      "pattern": "(?i)\\bfostering\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('fostering', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0325",
+      "pattern": "(?i)\\bfosters\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('fosters', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0326",
+      "pattern": "(?i)\\bfoundational\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('foundational', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0329",
+      "pattern": "(?i)\\bfurnish\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('furnish', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0332",
+      "pattern": "(?i)\\bgarnered\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('garnered', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0333",
+      "pattern": "(?i)\\bgarnering\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('garnering', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0334",
+      "pattern": "(?i)\\bgauged\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('gauged', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0341",
+      "pattern": "(?i)\\bgrappling\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('grappling', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0342",
+      "pattern": "(?i)\\bgroundbreaking\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('groundbreaking', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0343",
+      "pattern": "(?i)\\bgroundwork\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('groundwork', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0348",
+      "pattern": "(?i)\\bhardest\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('hardest', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0350",
+      "pattern": "(?i)\\bharness\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('harness', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0351",
+      "pattern": "(?i)\\bharnesses\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('harnesses', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0352",
+      "pattern": "(?i)\\bharnessing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('harnessing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0356",
+      "pattern": "(?i)\\bheighten\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('heighten', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0357",
+      "pattern": "(?i)\\bheightened\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('heightened', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0368",
+      "pattern": "(?i)\\bhinder\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('hinder', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0369",
+      "pattern": "(?i)\\bhinges\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('hinges', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0370",
+      "pattern": "(?i)\\bhinting\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('hinting', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0373",
+      "pattern": "(?i)\\bholds\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('holds', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0390",
+      "pattern": "(?i)\\billuminates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('illuminates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0391",
+      "pattern": "(?i)\\billuminating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('illuminating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0392",
+      "pattern": "(?i)\\bimbalances\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('imbalances', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0394",
+      "pattern": "(?i)\\bimpactful\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('impactful', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0395",
+      "pattern": "(?i)\\bimpacting\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('impacting', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0396",
+      "pattern": "(?i)\\bimpede\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('impede', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0397",
+      "pattern": "(?i)\\bimpeding\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('impeding', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0398",
+      "pattern": "(?i)\\bimperative\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('imperative', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0399",
+      "pattern": "(?i)\\bimpressive\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('impressive', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0401",
+      "pattern": "(?i)\\binadequately\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('inadequately', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0404",
+      "pattern": "(?i)\\bincorporates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('incorporates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0405",
+      "pattern": "(?i)\\bincorporating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('incorporating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0407",
+      "pattern": "(?i)\\bindividuals\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('individuals', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0411",
+      "pattern": "(?i)\\binfluencing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('influencing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0412",
+      "pattern": "(?i)\\binherent\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('inherent', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0413",
+      "pattern": "(?i)\\binitially\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('initially', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0414",
+      "pattern": "(?i)\\binnovative\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('innovative', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0415",
+      "pattern": "(?i)\\binquiries\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('inquiries', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0417",
+      "pattern": "(?i)\\bintegrates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('integrates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0420",
+      "pattern": "(?i)\\binterconnectedness\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('interconnectedness', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0421",
+      "pattern": "(?i)\\binterplay\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('interplay', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0426",
+      "pattern": "(?i)\\bintricacies\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('intricacies', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0427",
+      "pattern": "(?i)\\bintricate\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('intricate', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0428",
+      "pattern": "(?i)\\bintricately\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('intricately', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0429",
+      "pattern": "(?i)\\bintroduces\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('introduces', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0430",
+      "pattern": "(?i)\\binvaluable\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('invaluable', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0431",
+      "pattern": "(?i)\\binvestigates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('investigates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0434",
+      "pattern": "(?i)\\binvolves\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('involves', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0435",
+      "pattern": "(?i)\\binvolving\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('involving', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0438",
+      "pattern": "(?i)\\bjuxtaposed\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('juxtaposed', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0448",
+      "pattern": "(?i)\\bleading\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('leading', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0451",
+      "pattern": "(?i)\\bleverages\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('leverages', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0452",
+      "pattern": "(?i)\\bleveraging\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('leveraging', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0456",
+      "pattern": "(?i)\\blimitations\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('limitations', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0457",
+      "pattern": "(?i)\\blinked\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('linked', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0475",
+      "pattern": "(?i)\\bmaintaining\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('maintaining', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0487",
+      "pattern": "(?i)\\bmerges\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('merges', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0490",
+      "pattern": "(?i)\\bmethodologies\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('methodologies', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0492",
+      "pattern": "(?i)\\bmeticulous\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('meticulous', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0493",
+      "pattern": "(?i)\\bmeticulously\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('meticulously', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0495",
+      "pattern": "(?i)\\bmidst\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('midst', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0516",
+      "pattern": "(?i)\\bmultifaceted\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('multifaceted', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0523",
+      "pattern": "(?i)\\bnecessitate\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('necessitate', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0524",
+      "pattern": "(?i)\\bnecessitates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('necessitates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0525",
+      "pattern": "(?i)\\bnecessitating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('necessitating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0526",
+      "pattern": "(?i)\\bnecessity\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('necessity', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0538",
+      "pattern": "(?i)\\bnotable\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('notable', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0540",
+      "pattern": "(?i)\\bnoteworthy\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('noteworthy', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0542",
+      "pattern": "(?i)\\bnuanced\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('nuanced', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0543",
+      "pattern": "(?i)\\bnuances\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('nuances', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0545",
+      "pattern": "(?i)\\bobserved\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('observed', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0547",
+      "pattern": "(?i)\\boffering\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('offering', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0554",
+      "pattern": "(?i)\\boptimizing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('optimizing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0556",
+      "pattern": "(?i)\\borchestrating\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('orchestrating', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0560",
+      "pattern": "(?i)\\boutcomes\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('outcomes', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0561",
+      "pattern": "(?i)\\boutlines\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('outlines', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0563",
+      "pattern": "(?i)\\boverlook\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('overlook', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0564",
+      "pattern": "(?i)\\boverlooking\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('overlooking', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0566",
+      "pattern": "(?i)\\boverwhelmed\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('overwhelmed', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0573",
+      "pattern": "(?i)\\bpaving\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('paving', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0578",
+      "pattern": "(?i)\\bpersist\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('persist', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0585",
+      "pattern": "(?i)\\bpinpoint\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('pinpoint', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0586",
+      "pattern": "(?i)\\bpinpointed\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('pinpointed', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0587",
+      "pattern": "(?i)\\bpinpointing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('pinpointing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0588",
+      "pattern": "(?i)\\bpioneering\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('pioneering', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0589",
+      "pattern": "(?i)\\bpioneers\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('pioneers', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0590",
+      "pattern": "(?i)\\bpivotal\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('pivotal', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0594",
+      "pattern": "(?i)\\bpoised\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('poised', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0599",
+      "pattern": "(?i)\\bposed\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('posed', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0600",
+      "pattern": "(?i)\\bposes\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('poses', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0601",
+      "pattern": "(?i)\\bposing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('posing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0602",
+      "pattern": "(?i)\\bpostponed\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('postponed', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0607",
+      "pattern": "(?i)\\bprecise\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('precise', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0608",
+      "pattern": "(?i)\\bpredominantly\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('predominantly', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0612",
+      "pattern": "(?i)\\bpreserving\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('preserving', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0613",
+      "pattern": "(?i)\\bpressing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('pressing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0616",
+      "pattern": "(?i)\\bprevalent\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('prevalent', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0617",
+      "pattern": "(?i)\\bprimarily\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('primarily', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0626",
+      "pattern": "(?i)\\bpromise\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('promise', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0627",
+      "pattern": "(?i)\\bpromising\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('promising', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0631",
+      "pattern": "(?i)\\bpronounced\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('pronounced', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0632",
+      "pattern": "(?i)\\bpropelling\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('propelling', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0651",
+      "pattern": "(?i)\\brealizes\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('realizes', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0652",
+      "pattern": "(?i)\\brealm\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('realm', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0653",
+      "pattern": "(?i)\\brealms\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('realms', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0654",
+      "pattern": "(?i)\\brecognizing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('recognizing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0656",
+      "pattern": "(?i)\\brefine\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('refine', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0657",
+      "pattern": "(?i)\\brefines\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('refines', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0658",
+      "pattern": "(?i)\\brefining\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('refining', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0659",
+      "pattern": "(?i)\\breframing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('reframing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0664",
+      "pattern": "(?i)\\bremarkable\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('remarkable', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0667",
+      "pattern": "(?i)\\brenowned\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('renowned', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0676",
+      "pattern": "(?i)\\bresulting\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('resulting', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0678",
+      "pattern": "(?i)\\brethink\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('rethink', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0684",
+      "pattern": "(?i)\\brevolutionize\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('revolutionize', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0685",
+      "pattern": "(?i)\\brevolutionizing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('revolutionizing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0686",
+      "pattern": "(?i)\\brevolves\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('revolves', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0703",
+      "pattern": "(?i)\\bscrutinize\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('scrutinize', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0704",
+      "pattern": "(?i)\\bscrutinized\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('scrutinized', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0705",
+      "pattern": "(?i)\\bscrutinizing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('scrutinizing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0707",
+      "pattern": "(?i)\\bseamless\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('seamless', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0708",
+      "pattern": "(?i)\\bseamlessly\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('seamlessly', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0709",
+      "pattern": "(?i)\\bseeks\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('seeks', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0712",
+      "pattern": "(?i)\\bserves\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('serves', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0713",
+      "pattern": "(?i)\\bserving\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('serving', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0717",
+      "pattern": "(?i)\\bshaping\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('shaping', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0719",
+      "pattern": "(?i)\\bshedding\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('shedding', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0723",
+      "pattern": "(?i)\\bshowcased\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('showcased', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0724",
+      "pattern": "(?i)\\bshowcases\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('showcases', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0725",
+      "pattern": "(?i)\\bshowcasing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('showcasing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0729",
+      "pattern": "(?i)\\bsignifying\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('signifying', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0735",
+      "pattern": "(?i)\\bsolidify\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('solidify', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0738",
+      "pattern": "(?i)\\bspanned\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('spanned', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0739",
+      "pattern": "(?i)\\bspanning\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('spanning', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0745",
+      "pattern": "(?i)\\bspurred\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('spurred', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0749",
+      "pattern": "(?i)\\bstands\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('stands', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0751",
+      "pattern": "(?i)\\bstatement\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('statement', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0753",
+      "pattern": "(?i)\\bstemming\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('stemming', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0755",
+      "pattern": "(?i)\\bstrategically\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('strategically', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0757",
+      "pattern": "(?i)\\bstreamline\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('streamline', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0758",
+      "pattern": "(?i)\\bstreamlined\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('streamlined', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0759",
+      "pattern": "(?i)\\bstreamlines\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('streamlines', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0760",
+      "pattern": "(?i)\\bstreamlining\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('streamlining', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0764",
+      "pattern": "(?i)\\bstruggle\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('struggle', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0767",
+      "pattern": "(?i)\\bsubsequently\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('subsequently', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0769",
+      "pattern": "(?i)\\bsubstantiated\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('substantiated', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0770",
+      "pattern": "(?i)\\bsubstantiates\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('substantiates', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0773",
+      "pattern": "(?i)\\bsurged\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('surged', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0774",
+      "pattern": "(?i)\\bsurmount\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('surmount', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0775",
+      "pattern": "(?i)\\bsurpass\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('surpass', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0776",
+      "pattern": "(?i)\\bsurpassed\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('surpassed', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0777",
+      "pattern": "(?i)\\bsurpasses\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('surpasses', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0778",
+      "pattern": "(?i)\\bsurpassing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('surpassing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0781",
+      "pattern": "(?i)\\bswift\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('swift', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0782",
+      "pattern": "(?i)\\bswiftly\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('swiftly', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0793",
+      "pattern": "(?i)\\btechniques\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('techniques', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0800",
+      "pattern": "(?i)\\bthereby\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('thereby', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0803",
+      "pattern": "(?i)\\bthorough\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('thorough', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0804",
+      "pattern": "(?i)\\bthrough\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('through', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0813",
+      "pattern": "(?i)\\btransformative\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('transformative', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0827",
+      "pattern": "(?i)\\btypically\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('typically', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0829",
+      "pattern": "(?i)\\bultimately\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('ultimately', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0830",
+      "pattern": "(?i)\\buncharted\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('uncharted', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0831",
+      "pattern": "(?i)\\buncovering\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('uncovering', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0832",
+      "pattern": "(?i)\\bunderexplored\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('underexplored', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0833",
+      "pattern": "(?i)\\bunderscore\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('underscore', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0834",
+      "pattern": "(?i)\\bunderscored\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('underscored', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0835",
+      "pattern": "(?i)\\bunderscores\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('underscores', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0836",
+      "pattern": "(?i)\\bunderscoring\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('underscoring', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0838",
+      "pattern": "(?i)\\bunexplored\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('unexplored', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0839",
+      "pattern": "(?i)\\bunlocking\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('unlocking', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0840",
+      "pattern": "(?i)\\bunparalleled\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('unparalleled', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0841",
+      "pattern": "(?i)\\bunraveling\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('unraveling', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0843",
+      "pattern": "(?i)\\bunveil\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('unveil', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0844",
+      "pattern": "(?i)\\bunveiled\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('unveiled', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0845",
+      "pattern": "(?i)\\bunveiling\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('unveiling', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0846",
+      "pattern": "(?i)\\bunveils\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('unveils', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0848",
+      "pattern": "(?i)\\buphold\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('uphold', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0849",
+      "pattern": "(?i)\\bupholding\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('upholding', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0850",
+      "pattern": "(?i)\\burging\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('urging', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0851",
+      "pattern": "(?i)\\busing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('using', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0852",
+      "pattern": "(?i)\\butilized\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('utilized', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0853",
+      "pattern": "(?i)\\butilizes\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('utilizes', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0854",
+      "pattern": "(?i)\\butilizing\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('utilizing', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0862",
+      "pattern": "(?i)\\bvaluable\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('valuable', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0866",
+      "pattern": "(?i)\\bvarying\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('varying', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0870",
+      "pattern": "(?i)\\bverifies\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('verifies', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0871",
+      "pattern": "(?i)\\bversatility\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('versatility', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0877",
+      "pattern": "(?i)\\bwandering\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('wandering', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0880",
+      "pattern": "(?i)\\bwarranting\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('warranting', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0886",
+      "pattern": "(?i)\\bwhile\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('while', Kobak et al. 2024/2025)."
+    },
+    {
+      "id": "berens_0894",
+      "pattern": "(?i)\\byielding\\b",
+      "suggestion": "Use a simpler, concrete term",
+      "severity": "LOW",
+      "category": "academic_excess_vocab",
+      "message": "LLM excess-vocabulary marker ('yielding', Kobak et al. 2024/2025)."
+    }
+  ]
+}
