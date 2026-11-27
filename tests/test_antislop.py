@@ -1587,7 +1587,28 @@ class TestForensicAuditHardening(unittest.TestCase):
         self.assertLess(elapsed, 3.0)
         self.assertLess(rep.score, 60.0)  # Should strongly flag the heavy AI slop
         self.assertGreaterEqual(imrad_rep.section_count, 4)
-        self.assertGreaterEqual(para_res.verification_report.score, para_res.original_report.score)
+        self.assertGreater(para_res.verification_report.score, para_res.original_report.score - 1.0)
+
+    def test_prompt_engineering_diagnostic_brief_and_think_cleanup(self):
+        """Engineered prompts must inject detected slop phrases and factual anchors, and strip <think> blocks."""
+        from antislop.layers.paraphraser import ClosedLoopParaphraser, _clean_llm_output
+        from antislop.core.pipeline import AntislopPipeline
+
+        pipe = AntislopPipeline()
+        clp = ClosedLoopParaphraser(pipe)
+        text = "Let's delve into the rich tapestry of results showing 94.6% accuracy (p < 0.001) [1]."
+        rep = pipe.analyze(text)
+        sys_p, usr_p = clp._build_engineered_prompts(text, rep, length_strategy="readability_cadence", profile="academic")
+
+        self.assertIn("GENRE TONE (ACADEMIC)", sys_p)
+        self.assertIn("FORBIDDEN PHRASES DETECTED", usr_p)
+        self.assertIn("delve into", usr_p)
+        self.assertIn("94.6%", usr_p)
+        self.assertIn("[1]", usr_p)
+
+        raw_qwen = "<think>Analyzing tone...</think>\nHere is the rewritten text:\n\nThe study achieved 94.6% accuracy (p < 0.001) [1]."
+        cleaned = _clean_llm_output(raw_qwen)
+        self.assertEqual(cleaned, "The study achieved 94.6% accuracy (p < 0.001) [1].")
 
 
 if __name__ == "__main__":

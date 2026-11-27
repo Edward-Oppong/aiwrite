@@ -16,17 +16,45 @@ if TYPE_CHECKING:
 from antislop.core.types import SlopReport
 
 
-SYSTEM_PROMPT_HUMANIZER = """You are a ruthless, expert human editor. Your job is to rewrite the provided text to eliminate ALL AI writing tells, generic corporate filler, and formulaic structures.
+SYSTEM_PROMPT_HUMANIZER = """You are a ruthless, precision human editor. Your job is to rewrite the provided text to eliminate ALL AI writing tells, generic filler, false dichotomies, and formulaic cadence.
 
 STRICT EDITING RULES:
-1. BANNED WORDS/PHRASES: Never use 'delve', 'testament', 'tapestry', 'beacon', 'pivotal', 'seamless', 'foster', 'multifaceted', 'world-class', 'cutting-edge', 'synergy', 'game-changer', or 'at the end of the day'.
-2. NO THROAT-CLEARING: Strip openers like "In today's fast-paced world...", "It is important to note...", or "Let's explore...". Start directly with the subject.
-3. NO EMPTY PARTICIPLE CLAUSES: Eliminate trailing ", highlighting a crucial milestone..." or ", reflecting ongoing commitments...".
-4. BURSTINESS: Vary your sentence lengths dramatically. Mix very short, punchy statements with longer, detailed sentences.
-5. NO FORMULAIC LISTICLES: Convert symmetrical bold-colon lists into cohesive, fluid prose paragraphs.
-6. TONE: Objective, concrete, active voice, and grounded in verifiable facts.
-7. Return ONLY the rewritten text with no preamble, conversational remarks, or commentary.
+1. BANNED VOCABULARY: Never use 'delve', 'testament', 'tapestry', 'beacon', 'pivotal', 'seamless', 'foster', 'multifaceted', 'world-class', 'cutting-edge', 'synergy', 'game-changer', 'landscape', 'paradigm shift', 'underscore', 'leverage', 'unlock', 'at the end of the day', or 'moving the needle'.
+2. NO THROAT-CLEARING: Strip empty preambles ("In today's fast-paced world...", "It is important to note...", "Let's explore..."). Start directly with the subject or evidence.
+3. NO EMPTY PARTICIPLE CLAUSES: Eliminate trailing ", highlighting a crucial milestone..." or ", reflecting ongoing commitments..." or ", underscoring the importance of...".
+4. NO FALSE DICHOTOMIES: Never write "It is not just about X; it is about Y" or "not merely X, but Y". State Y directly.
+5. RHYTHMIC BURSTINESS: Vary sentence lengths sharply. Mix punchy 4–8 word statements with detailed 18–26 word analytical sentences. Never write 3+ consecutive sentences of the same length.
+6. PUNCTUATION HYGIENE: Minimize em-dashes (—). Prefer periods, commas, or parentheses.
+7. FACTUAL LOCK: Preserve EVERY number, percentage, p-value, date, unit, DOI, and citation ([1], \\cite{...}) verbatim.
+8. OUTPUT FORMAT: Return ONLY the final rewritten prose. No preamble ("Here is..."), no commentary, no markdown fences, and no <think> blocks.
 """
+
+
+def _extract_factual_anchors(text: str) -> List[str]:
+    """Extracts critical empirical numbers, percentages, p-values, and citations to lock verbatim."""
+    anchors: List[str] = []
+    num_pattern = r"\b\d{4,}\b|\b\d+\.\d+%?|\b\d+%\b|p\s*[<>=]\s*0?\.\d+"
+    cite_pattern = r"\\cite\{[^\}]+\}|\[\d+\]|\[[A-Za-z\s]+,\s*\d{4}\]"
+    for pat in (num_pattern, cite_pattern):
+        for m in re.findall(pat, text):
+            if m not in anchors:
+                anchors.append(m)
+    return anchors[:25]
+
+
+def _clean_llm_output(raw_text: str) -> str:
+    """Strips Qwen/reasoning <think> blocks, markdown code fences, and conversational preambles."""
+    cleaned = re.sub(r"<think>[\s\S]*?</think>", "", raw_text, flags=re.IGNORECASE).strip()
+    if cleaned.startswith("```") and cleaned.endswith("```"):
+        cleaned = re.sub(r"^```[a-zA-Z0-9_-]*\n?", "", cleaned)
+        cleaned = re.sub(r"\n?```$", "", cleaned).strip()
+    cleaned = re.sub(
+        r"^(?:Here is the rewritten text|Here's the polished version|Rewritten text)\s*:\s*\n+",
+        "",
+        cleaned,
+        flags=re.IGNORECASE,
+    ).strip()
+    return cleaned
 
 
 # ── Genre-Calibrated Deterministic Synonyms ─────────────────────────────────
@@ -444,6 +472,72 @@ class ClosedLoopParaphraser:
             certificate=cert,
         )
 
+    def _build_engineered_prompts(
+        self,
+        text: str,
+        orig_report: SlopReport,
+        length_strategy: str = "balanced",
+        profile: Optional[str] = None,
+    ) -> Tuple[str, str]:
+        """
+        Builds a diagnostic-guided system prompt and factual-locked user prompt
+        using live telemetry from the AntiSlop pipeline.
+        """
+        system_prompt = SYSTEM_PROMPT_HUMANIZER
+        active_profile = profile or getattr(getattr(self.pipeline, "config", None), "profile", "balanced")
+
+        genre_directives = {
+            "academic": "GENRE TONE (ACADEMIC): Maintain rigorous, formal scholarly English. Avoid informal idioms or business buzzwords (no 'quick wins', 'teamwork', 'game-changer'). Use precise empirical formulations.",
+            "technical-docs": "GENRE TONE (TECHNICAL DOCS): Use clear, direct, developer-focused imperative prose. Prioritize unambiguous functional descriptions over decorative language.",
+            "legal-brief": "GENRE TONE (LEGAL): Adhere to formal legal precision, statutory clarity, and evidentiary framing.",
+            "journalism": "GENRE TONE (JOURNALISM): Use active voice, punchy pacing, concrete verbs, and direct reporting.",
+            "creative-essay": "GENRE TONE (CREATIVE ESSAY): Preserve expressive voice and varied cadence while eliminating synthetic LLM clichés.",
+        }
+        if active_profile in genre_directives:
+            system_prompt += f"\n9. {genre_directives[active_profile]}"
+
+        strategy_directives = {
+            "condense": "WORD BUDGET: Compress total length by ~20% by cutting redundant filler while retaining every factual figure, entity, and citation.",
+            "expand": "WORD BUDGET: Elaborate with clear, substantive, multi-sentence explanations. Zero filler or puffery.",
+            "readability_cadence": "READABILITY & CADENCE: Maximize sentence rhythm diversity. Alternate between short 4–8 word sentences and complex analytical sentences. Replace dense Latinate jargon with plain English (e.g., 'use' instead of 'utilize').",
+            "cadence": "READABILITY & CADENCE: Maximize sentence rhythm diversity. Alternate between short 4–8 word sentences and complex analytical sentences.",
+        }
+        if length_strategy in strategy_directives:
+            system_prompt += f"\n10. {strategy_directives[length_strategy]}"
+
+        # Inject specific diagnostics detected in this document as hard negative constraints
+        clean_source = orig_report.remediated_text or text
+        flagged_phrases: List[str] = []
+        for d in orig_report.diagnostics:
+            if d.match_text and d.match_text.strip() and d.layer in ("lexical", "wikipedia"):
+                phrase = d.match_text.strip().replace("\n", " ")[:60]
+                if phrase not in flagged_phrases:
+                    flagged_phrases.append(phrase)
+
+        telemetry_notes: List[str] = []
+        m = orig_report.metrics
+        if m.burstiness < 6.0:
+            telemetry_notes.append(f"- Cadence is flat (burstiness={m.burstiness:.1f}). Break up uniform sentence lengths.")
+        if m.em_dash_rate > 1.5:
+            telemetry_notes.append(f"- Excessive em-dashes ({m.em_dash_rate:.1f}/1k words). Replace em-dashes with periods, commas, or parentheses.")
+        if flagged_phrases:
+            forbidden_str = ", ".join(f'"{p}"' for p in flagged_phrases[:15])
+            telemetry_notes.append(f"- FORBIDDEN PHRASES DETECTED (must be eliminated): {forbidden_str}")
+
+        anchors = _extract_factual_anchors(clean_source)
+        if anchors:
+            telemetry_notes.append(f"- MANDATORY FACTUAL ANCHORS (preserve verbatim): {', '.join(anchors)}")
+
+        diagnostic_brief = "\n".join(telemetry_notes) if telemetry_notes else "- General polish: improve natural cadence and clarity."
+
+        user_prompt = (
+            f"DIAGNOSTIC BRIEF FOR THIS REWRITE:\n{diagnostic_brief}\n\n"
+            f"TASK: Rewrite the text below into clean, natural human prose that resolves every item in the diagnostic brief. "
+            f"Return ONLY the rewritten text.\n\n"
+            f"TEXT TO REWRITE:\n{clean_source}"
+        )
+        return system_prompt, user_prompt
+
     def paraphrase_ollama(
         self,
         text: str,
@@ -461,32 +555,13 @@ class ClosedLoopParaphraser:
         t0 = time.perf_counter()
 
         orig_report = self.pipeline.analyze(text, auto_sanitize=True)
-
-        system_prompt = SYSTEM_PROMPT_HUMANIZER
-        active_profile = profile or getattr(getattr(self.pipeline, "config", None), "profile", "balanced")
-        if active_profile == "academic":
-            system_prompt += "\n9. GENRE TONE (ACADEMIC): Maintain rigorous, formal scholarly English. Do not use informal creative words or business buzzwords (e.g. avoid 'quick wins', 'teamwork', 'game-changer'). Use precise academic formulations (e.g. 'preliminary objectives', 'collaborative research')."
-        elif active_profile == "technical-docs":
-            system_prompt += "\n9. GENRE TONE (TECHNICAL DOCS): Use clear, direct, developer-focused language. Prioritize unambiguous functional descriptions over decorative prose."
-        elif active_profile == "legal-brief":
-            system_prompt += "\n9. GENRE TONE (LEGAL): Adhere to formal legal precision and evidentiary framing."
-        elif active_profile == "journalism":
-            system_prompt += "\n9. GENRE TONE (JOURNALISM): Use active voice, punchy pacing, and direct reporting."
-
-        if length_strategy == "condense":
-            system_prompt += "\n8. WORD BUDGET: Be extremely concise. Compress length by ~20% by cutting redundant filler while retaining every single factual number, entity, and citation."
-        elif length_strategy == "expand":
-            system_prompt += "\n8. WORD BUDGET: Elaborate with clear, substantive, multi-sentence explanations. Do not use filler or slop."
-        elif length_strategy in ("readability_cadence", "cadence"):
-            system_prompt += "\n8. READABILITY & CADENCE: Maximize sentence rhythm diversity. Alternate between short punchy sentences (4-8 words) and complex sentences. Replace dense Latinate jargon with plain, direct English (e.g. use 'use' instead of 'utilize')."
-
-        prompt = f"Please rewrite this text to remove all AI cliches, increase sentence variety, and make it read like natural human prose:\n\n{text}"
+        system_prompt, prompt = self._build_engineered_prompts(text, orig_report, length_strategy, profile)
         payload = {
             "model": model,
             "prompt": prompt,
             "system": system_prompt,
             "stream": False,
-            "options": {"temperature": 0.7, "top_p": 0.9},
+            "options": {"temperature": 0.6, "top_p": 0.9},
         }
 
         url = f"{endpoint.rstrip('/')}/api/generate"
@@ -499,7 +574,7 @@ class ClosedLoopParaphraser:
         try:
             with urllib.request.urlopen(req, timeout=timeout) as response:
                 res_data = json.loads(response.read().decode("utf-8"))
-                raw_rewritten = res_data.get("response", "").strip()
+                raw_rewritten = _clean_llm_output(res_data.get("response", ""))
         except urllib.error.URLError as e:
             raise ConnectionError(
                 f"Could not connect to local Ollama instance at {endpoint} ({e.reason}). "
@@ -549,34 +624,15 @@ class ClosedLoopParaphraser:
         t0 = time.perf_counter()
 
         orig_report = self.pipeline.analyze(text, auto_sanitize=True)
-
-        system_prompt = SYSTEM_PROMPT_HUMANIZER
-        active_profile = profile or getattr(getattr(self.pipeline, "config", None), "profile", "balanced")
-        if active_profile == "academic":
-            system_prompt += "\n9. GENRE TONE (ACADEMIC): Maintain rigorous, formal scholarly English. Do not use informal creative words or business buzzwords (e.g. avoid 'quick wins', 'teamwork', 'game-changer'). Use precise academic formulations (e.g. 'preliminary objectives', 'collaborative research')."
-        elif active_profile == "technical-docs":
-            system_prompt += "\n9. GENRE TONE (TECHNICAL DOCS): Use clear, direct, developer-focused language. Prioritize unambiguous functional descriptions over decorative prose."
-        elif active_profile == "legal-brief":
-            system_prompt += "\n9. GENRE TONE (LEGAL): Adhere to formal legal precision and evidentiary framing."
-        elif active_profile == "journalism":
-            system_prompt += "\n9. GENRE TONE (JOURNALISM): Use active voice, punchy pacing, and direct reporting."
-
-        if length_strategy == "condense":
-            system_prompt += "\n8. WORD BUDGET: Be extremely concise. Compress length by ~20% by cutting redundant filler while retaining every single factual number, entity, and citation."
-        elif length_strategy == "expand":
-            system_prompt += "\n8. WORD BUDGET: Elaborate with clear, substantive, multi-sentence explanations. Do not use filler or slop."
-        elif length_strategy in ("readability_cadence", "cadence"):
-            system_prompt += "\n8. READABILITY & CADENCE: Maximize sentence rhythm diversity. Alternate between short punchy sentences (4-8 words) and complex sentences. Replace dense Latinate jargon with plain, direct English (e.g. use 'use' instead of 'utilize')."
-
-        system_prompt += "\n\nCRITICAL: Return ONLY the final polished replacement text. Do NOT include introductory conversational phrases ('Here is the rewrite:'), multiple options, or surrounding quotation marks. Output pure clean prose ready for publication."
+        system_prompt, user_prompt = self._build_engineered_prompts(text, orig_report, length_strategy, profile)
 
         payload = {
             "model": model,
             "messages": [
                 {"role": "system", "content": system_prompt},
-                {"role": "user", "content": f"Rewrite this text to be clear, natural, and free of AI cliches:\n\n{text}"},
+                {"role": "user", "content": user_prompt},
             ],
-            "temperature": 0.5,
+            "temperature": 0.45,
         }
 
         url = f"{base_url.rstrip('/')}/chat/completions"
@@ -593,7 +649,7 @@ class ClosedLoopParaphraser:
         try:
             with urllib.request.urlopen(req, timeout=timeout) as response:
                 res_data = json.loads(response.read().decode("utf-8"))
-                raw_rewritten = res_data["choices"][0]["message"]["content"].strip()
+                raw_rewritten = _clean_llm_output(res_data["choices"][0]["message"]["content"])
         except Exception as e:
             raise RuntimeError(f"API request failed: {e}")
 
