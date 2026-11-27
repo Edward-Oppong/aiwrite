@@ -627,6 +627,64 @@ div[data-testid="stSpinner"] p { color: var(--text-secondary) !important; }
     color: white;
 }
 
+/* ── 3-Step Workflow Stepper ────────────────────────────────── */
+.as-stepper {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 1.25rem;
+}
+.as-step {
+    background: var(--bg-surface);
+    border: 1px solid var(--border-subtle);
+    border-radius: var(--radius);
+    padding: 0.65rem 0.9rem;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    opacity: 0.55;
+    transition: all 0.2s ease;
+}
+.as-step-active {
+    opacity: 1;
+    border-color: var(--accent);
+    background: rgba(59,130,246,0.08);
+}
+.as-step-done {
+    opacity: 0.9;
+    border-color: rgba(34,197,94,0.4);
+}
+.as-step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.as-step-active .as-step-num { background: var(--accent); color: white; }
+.as-step-done .as-step-num   { background: var(--success); color: white; }
+.as-step-title { font-size: 0.82rem; font-weight: 600; color: var(--text-primary); }
+.as-step-sub   { font-size: 0.7rem; color: var(--text-muted); }
+
+/* ── Active Document Pill Bar ───────────────────────────────── */
+.as-doc-bar {
+    background: var(--bg-surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 0.65rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 0.83rem;
+    color: var(--text-secondary);
+}
+
 /* ── Footer ─────────────────────────────────────────────────── */
 .as-footer {
     text-align: center;
@@ -677,22 +735,8 @@ with st.sidebar:
         st.session_state["slider_entr"] = float(preset_info.get("stylometrics", {}).get("min_entropy", 0.65))
         st.session_state["slider_em"] = float(preset_info.get("lexical", {}).get("max_em_dashes_per_1000_words", 1.5))
 
-    st.subheader("Analysis Layers")
-    run_unicode = st.toggle("Layer 0: Unicode Sanitizer", value=True)
-    run_lexical = st.toggle("Layer 1A: GPT Cliché Lexicon", value=True)
-    run_wiki    = st.toggle("Layer 1B: Wikipedia WP:AISIGNS", value=True)
-    run_stylo   = st.toggle("Layer 2: Stylometrics & Entropy", value=True)
-
-    st.markdown("---")
-    st.subheader("Thresholds")
-    min_burst = st.slider("Min Burstiness (sentence rhythm)", 0.0, 20.0, key="slider_burst", step=0.5)
-    min_entr  = st.slider("Min Lexical Entropy", 0.0, 1.0, key="slider_entr", step=0.01)
-    max_em    = st.slider("Max em-dashes per 1k words", 0.0, 10.0, key="slider_em", step=0.5)
-
-    st.markdown("---")
-    st.subheader("📏 Word Budget & Target")
     target_words_input = st.number_input(
-        "Target Word Limit (0 = unconstrained)",
+        "📏 Target Word Budget (0 = none)",
         min_value=0,
         max_value=100000,
         value=0,
@@ -700,11 +744,20 @@ with st.sidebar:
         help="Tracks your target assignment length (e.g. 1,500 words) and advises on trimming or expansion.",
     )
 
-    st.markdown("---")
     auto_fix = st.toggle("Auto-sanitize Unicode on upload", value=True)
     deep_fix = st.toggle("🔧 Deep Fix (strip throat-clearing & participles)", value=False)
     show_md  = st.toggle("Show Markdown preview of converted file", value=True)
     show_rem = st.toggle("Show remediated text output", value=True)
+
+    with st.expander("🎛️ Detection Layers & Thresholds", expanded=False):
+        run_unicode = st.toggle("Layer 0: Unicode Sanitizer", value=True)
+        run_lexical = st.toggle("Layer 1A: GPT Cliché Lexicon", value=True)
+        run_wiki    = st.toggle("Layer 1B: Wikipedia WP:AISIGNS", value=True)
+        run_stylo   = st.toggle("Layer 2: Stylometrics & Entropy", value=True)
+        st.markdown("---")
+        min_burst = st.slider("Min Burstiness (sentence rhythm)", 0.0, 20.0, key="slider_burst", step=0.5)
+        min_entr  = st.slider("Min Lexical Entropy", 0.0, 1.0, key="slider_entr", step=0.01)
+        max_em    = st.slider("Max em-dashes per 1k words", 0.0, 10.0, key="slider_em", step=0.5)
 
     # Instantiate pipeline with active settings
     pipeline = _get_pipeline(
@@ -865,21 +918,6 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-tab_upload, tab_url, tab_type, tab_imrad, tab_voiceprint, tab_bib, tab_miner, tab_guide = st.tabs([
-    "📂 Upload Document",
-    "🌐 Ingest Web / arXiv URL",
-    "✏️ Paste / Type Text",
-    "📐 Section-Aware IMRaD",
-    "🧬 Voiceprint & Drift",
-    "📚 BibTeX Auditor",
-    "🔬 Dynamic Slop Miner",
-    "📖 Feature Guide & Developer Hub",
-])
-
-raw_text = ""
-source_format = "Plain Text"
-converted_md = ""
-
 # ── Session State: Active Working Document ────────────────────────────────────
 # active_text        : The text that ▶ Analyze will score.
 # active_source      : Human-readable label shown in the word-count caption.
@@ -907,6 +945,59 @@ for _key, _default in [
 ]:
     if _key not in st.session_state:
         st.session_state[_key] = _default
+
+# ── 3-Step Workflow Stepper ───────────────────────────────────────────────────
+_has_doc = bool(st.session_state.get("active_text", "").strip())
+_has_rep = st.session_state.get("current_report") is not None
+_has_para = st.session_state.get("paraphrase_result") is not None or st.session_state.get("_paraphrase_promoted", False)
+
+_s1_cls = "as-step-done" if _has_doc else "as-step-active"
+_s2_cls = "as-step-done" if _has_rep else ("as-step-active" if _has_doc else "")
+_s3_cls = "as-step-done" if _has_para else ("as-step-active" if _has_rep else "")
+
+st.markdown(
+    f"""
+<div class="as-stepper">
+  <div class="as-step {_s1_cls}">
+    <div class="as-step-num">{"✓" if _has_doc else "1"}</div>
+    <div>
+      <div class="as-step-title">Ingest Document</div>
+      <div class="as-step-sub">Upload DOCX/PDF, URL, or paste</div>
+    </div>
+  </div>
+  <div class="as-step {_s2_cls}">
+    <div class="as-step-num">{"✓" if _has_rep else "2"}</div>
+    <div>
+      <div class="as-step-title">Forensic Audit &amp; Live Canvas</div>
+      <div class="as-step-sub">Inspect tells, cadence &amp; fix inline</div>
+    </div>
+  </div>
+  <div class="as-step {_s3_cls}">
+    <div class="as-step-num">{"✓" if _has_para else "3"}</div>
+    <div>
+      <div class="as-step-title">Humanize &amp; Export</div>
+      <div class="as-step-sub">Groq rewrite, verify &amp; download</div>
+    </div>
+  </div>
+</div>
+""",
+    unsafe_allow_html=True,
+)
+
+tab_upload, tab_url, tab_type, tab_imrad, tab_voiceprint, tab_bib, tab_miner, tab_guide = st.tabs([
+    "📂 Upload Document",
+    "🌐 Ingest Web / arXiv URL",
+    "✏️ Paste / Type Text",
+    "📐 Section-Aware IMRaD",
+    "🧬 Voiceprint & Drift",
+    "📚 BibTeX Auditor",
+    "🔬 Dynamic Slop Miner",
+    "📖 Feature Guide & Developer Hub",
+])
+
+raw_text = ""
+source_format = "Plain Text"
+converted_md = ""
 
 # ── Tab 1: File Upload ───────────────────────────────────────────────────────
 
@@ -940,6 +1031,7 @@ with tab_upload:
             st.session_state.paraphrase_result = None
             st.session_state.current_report = None
             st.session_state._paraphrase_promoted = False
+            st.session_state._trigger_analysis = True
         else:
             converted_md = st.session_state.get("_cached_md", "")
             source_format = st.session_state.get("_cached_format", "Plain Text")
@@ -1488,15 +1580,29 @@ if raw_text.strip():
                 "Switch Document Profile in the sidebar to **'technical-docs'** to enable developer imperative cadence benchmarks."
             )
 
-    col_btn, col_words = st.columns([1, 3])
+    word_count = len(re.findall(r"\b\w+\b", raw_text))
+    char_count = len(raw_text)
+    active_label = st.session_state.get("active_source", source_format)
+
+    col_btn, col_words, col_rst = st.columns([1.2, 3.6, 0.8])
     with col_btn:
         run_analysis = st.button("▶ Analyze", type="primary", use_container_width=True)
     with col_words:
-        # Use standard NLP regex word boundary matching for 100% consistency across all tabs and metrics
-        word_count = len(re.findall(r"\b\w+\b", raw_text))
-        char_count = len(raw_text)
-        active_label = st.session_state.get("active_source", source_format)
-        st.caption(f"📏 {word_count:,} words  ·  {char_count:,} characters  ·  Active Source: **{active_label}**")
+        st.markdown(
+            f'<div class="as-doc-bar">'
+            f'<span><strong>Active Source:</strong> {active_label}</span>'
+            f'<span><strong>{word_count:,}</strong> words &middot; <strong>{char_count:,}</strong> chars</span>'
+            f'</div>',
+            unsafe_allow_html=True,
+        )
+    with col_rst:
+        if st.button("🗑️ Reset", use_container_width=True, help="Clear active document and start fresh"):
+            for k in ("active_text", "paraphrase_result", "current_report", "_cached_upload_id", "_cached_md", "_last_pasted"):
+                st.session_state[k] = "" if k in ("active_text", "_cached_md", "_last_pasted") else None
+            st.session_state.active_source = "Plain Text"
+            st.session_state._paraphrase_promoted = False
+            st.session_state._trigger_analysis = False
+            st.rerun()
 
     if word_count > 50000:
         st.warning(
