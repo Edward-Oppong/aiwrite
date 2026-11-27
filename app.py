@@ -1625,7 +1625,46 @@ if raw_text.strip():
         # ── Score Header ──────────────────────────────────────────────────────
 
         st.markdown("---")
-        st.subheader("📊 Results")
+
+        # ── Styled Score Card header ──────────────────────────────────────────
+        _sc = report.score
+        _st = report.status
+        _sc_col = "#22c55e" if _st == "PASSED" else ("#f59e0b" if _st == "FLAGGED" else "#ef4444")
+        _sc_bg  = "rgba(34,197,94,0.1)" if _st == "PASSED" else ("rgba(245,158,11,0.1)" if _st == "FLAGGED" else "rgba(239,68,68,0.1)")
+        _sc_brd = "rgba(34,197,94,0.3)" if _st == "PASSED" else ("rgba(245,158,11,0.3)" if _st == "FLAGGED" else "rgba(239,68,68,0.3)")
+        _sc_icon = "✓" if _st == "PASSED" else ("⚠" if _st == "FLAGGED" else "✖")
+        st.markdown(
+            f"""
+<div style="display:flex;align-items:center;gap:1rem;background:{_sc_bg};border:1px solid {_sc_brd};
+     border-radius:12px;padding:1rem 1.4rem;margin-bottom:1.25rem" id="results-section">
+  <div style="font-size:3rem;font-weight:800;color:{_sc_col};line-height:1;min-width:80px;text-align:center">
+    {_sc:.0f}<span style="font-size:1.1rem;font-weight:400;color:var(--text-muted)">/100</span>
+  </div>
+  <div>
+    <div style="font-size:1.1rem;font-weight:700;color:{_sc_col}">{_sc_icon}&nbsp;{_st}</div>
+    <div style="font-size:0.8rem;color:var(--text-muted)">AI Slop Quality Score</div>
+  </div>
+  <div style="margin-left:auto;display:flex;gap:8px;flex-wrap:wrap">
+    <span style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:6px;
+      padding:3px 10px;font-size:0.75rem;color:var(--text-secondary)">
+      🌊 Burstiness {report.metrics.burstiness:.1f}
+    </span>
+    <span style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:6px;
+      padding:3px 10px;font-size:0.75rem;color:var(--text-secondary)">
+      📚 Entropy {report.metrics.lexical_entropy:.3f}
+    </span>
+    <span style="background:var(--bg-elevated);border:1px solid var(--border-subtle);border-radius:6px;
+      padding:3px 10px;font-size:0.75rem;color:var(--text-secondary)">
+      💉 Slop {report.metrics.slop_density:.1f}%
+    </span>
+  </div>
+</div>""",
+            unsafe_allow_html=True,
+        )
+        # Celebrate a perfect score!
+        if _sc >= 100.0 and _st == "PASSED":
+            st.balloons()
+            st.success("🎉 **Perfect Score!** This document has zero AI slop artifacts. It's ready to publish.")
 
         # Instant download bar if viewing verified/paraphrased document
         if is_paraphrased_active:
@@ -1677,35 +1716,9 @@ if raw_text.strip():
 
         score = report.score
         status = report.status
+        m = report.metrics
 
-        score_class = (
-            "score-pass" if status == "PASSED"
-            else "score-flag" if status == "FLAGGED"
-            else "score-reject"
-        )
-        status_icon = "✓" if status == "PASSED" else ("⚠" if status == "FLAGGED" else "✖")
-
-        c1, c2, c3, c4, c5 = st.columns(5)
-        with c1:
-            st.markdown(
-                f'<div class="score-block {score_class}">'
-                f'{score:.0f}<br><span style="font-size:0.65rem;font-weight:400">/100</span>'
-                f"</div>"
-                f'<div style="text-align:center;font-weight:600;font-size:1rem">{status_icon} {status}</div>',
-                unsafe_allow_html=True,
-            )
-        with c2:
-            m = report.metrics
-            st.metric("🌊 Burstiness", f"{m.burstiness:.1f}", help="Sentence-length StdDev. Higher = more varied = more natural.")
-        with c3:
-            m = report.metrics
-            st.metric("📚 Lexical Entropy", f"{m.lexical_entropy:.3f}", help="Normalized Shannon entropy. Higher = richer vocabulary.")
-        with c4:
-            st.metric("💉 Slop Density", f"{m.slop_density:.1f}%", help="Violations per 100 words.")
-        with c5:
-            st.metric("— Em-Dash Rate", f"{m.em_dash_rate:.1f}/1k", help="Em-dashes per 1,000 words.")
-
-        st.caption(f"Analysis completed in {analysis_ms:.0f} ms  ·  {m.total_words:,} words  ·  {m.total_sentences} sentences  ·  {len(report.diagnostics)} diagnostic(s)")
+        st.caption(f"Analysis completed in {analysis_ms:.0f} ms  ·  {m.total_words:,} words  ·  {m.total_sentences} sentences  ·  {len(report.diagnostics)} diagnostic(s)  ·  Em-dashes {m.em_dash_rate:.1f}/1k")
 
         # Readability & Compliance row
         from antislop.core.config import get_profile_benchmarks
@@ -2134,256 +2147,269 @@ if raw_text.strip():
 
         # ── Closed-Loop Paraphraser Section ──────────────────────────────────
         st.markdown("---")
-        st.subheader("🪄 Closed-Loop Paraphraser & Reworder")
+        st.markdown('<div id="humanize-section"></div>', unsafe_allow_html=True)
+        st.subheader("🪄 Step 3 · Humanize & Export")
         st.caption("Rewrite this text and immediately verify the output through AntiSlop to guarantee zero residual slop.")
         active_source_label = st.session_state.get("active_source", source_format)
         active_words = len(re.findall(r"\b\w+\b", raw_text))
         st.info(f"📥 **Active Input Fed to Paraphraser:** `{active_source_label}` · **{active_words:,} words**")
 
-        para_col1, para_col2 = st.columns([1, 2])
-        with para_col1:
-            para_mode = st.radio(
+        # ── Compact engine selector row ────────────────────────────────────────
+        _has_groq_key = bool(os.environ.get("GROQ_API_KEY", "").strip())
+        _engine_options = [
+            "🚀 Groq Cloud (Ultra-Fast, Qwen 27B)",
+            "⚡ Deterministic Synonym Reword (Offline, $0)",
+            "🦙 Local Ollama (Private, localhost:11434)",
+            "🔑 Custom API Gateway (OpenAI / Gemini / DeepSeek)",
+        ]
+        _engine_default = 0  # Default to Groq if key is set, else deterministic
+        if not _has_groq_key:
+            _engine_default = 1
+
+        eng_col, strat_col, btn_col = st.columns([2.2, 2, 1])
+        with eng_col:
+            engine_choice = st.selectbox(
                 "Rewording Engine",
-                [
-                    "⚡ Deterministic Synonym Reword (Instant, $0, Offline)",
-                    "🚀 Groq Cloud (Ultra-Fast ~800 tok/sec, Qwen 27B / GPT-OSS)",
-                    "🦙 Local Ollama (Private, Free, localhost:11434)",
-                    "🔑 Custom API Gateway (OpenAI / Gemini / DeepSeek)",
-                ],
-                index=1,  # Default to Groq Cloud for instant, high-quality rewrites
+                _engine_options,
+                index=_engine_default,
+                label_visibility="collapsed",
+                help="Groq is fastest (~800 tok/sec). Deterministic is instant, offline, free.",
             )
-
-            groq_api_key = ""
-            groq_model = "qwen/qwen3.8-27b"
-            ollama_model = "llama3.2:latest"
-            api_key = ""
-            api_base = "https://api.openai.com/v1"
-            api_model = "gpt-4o-mini"
-
-            if "Groq Cloud" in para_mode:
-                groq_api_key = st.text_input(
-                    "Groq API Key",
-                    type="password",
-                    value=os.environ.get("GROQ_API_KEY", ""),
-                    placeholder="gsk_...",
-                    help="Get a free high-speed Groq API key at https://console.groq.com/keys"
-                )
-                groq_model = st.selectbox(
-                    "Groq Model",
-                    [
-                        "qwen/qwen3.8-27b",
-                        "openai/gpt-oss-120b",
-                        "openai/gpt-oss-20b",
-                        "llama-3.3-70b-versatile",
-                        "llama-3.1-8b-instant",
-                    ],
-                    index=0,
-                    help="Qwen 27B and GPT-OSS models deliver sub-second, fact-preserving academic rewrites on Groq."
-                )
-            elif "Local Ollama" in para_mode:
-                ollama_model = st.text_input("Ollama Model", value="llama3.2:latest")
-            elif "Custom API" in para_mode:
-                api_key = st.text_input("API Key", type="password")
-                api_base = st.text_input("Base URL", value="https://api.openai.com/v1")
-                api_model = st.text_input("Model Name", value="gpt-4o-mini")
-
-            length_choice = st.radio(
+        with strat_col:
+            length_choice = st.selectbox(
                 "Word Budget Strategy",
                 [
                     "Balanced (Maintain ~100% length)",
                     "Condense (~80% length to fit tight limits)",
                     "Expand (Substantive elaboration)",
-                    "Readability & Cadence Polish (Boost Flesch & vary rhythm)",
+                    "Readability & Cadence Polish",
                 ],
+                label_visibility="collapsed",
             )
-            strat_map = {
-                "Balanced (Maintain ~100% length)": "balanced",
-                "Condense (~80% length to fit tight limits)": "condense",
-                "Expand (Substantive elaboration)": "expand",
-                "Readability & Cadence Polish (Boost Flesch & vary rhythm)": "readability_cadence",
-            }
-            selected_strat = strat_map[length_choice]
+        with btn_col:
+            btn_paraphrase = st.button("🤖 Humanize", type="primary", use_container_width=True)
 
-            # ── Contextual hint for Readability & Cadence Polish ──────────────
-            if selected_strat == "readability_cadence":
-                from antislop.core.config import get_profile_benchmarks
-                prof_bench = get_profile_benchmarks(selected_profile)
-                current_fre = report.metrics.flesch_reading_ease if report else 0.0
-                fre_min = prof_bench["reading_ease_min"]
-                fre_max = prof_bench.get("reading_ease_max", 100)
-                in_range = fre_min <= current_fre <= fre_max
-                if in_range:
-                    st.info(
-                        f"ℹ️ **Flesch Reading Ease: {current_fre:.1f}** is already in the optimal range "
-                        f"for `{selected_profile}` ({fre_min:.0f}–{fre_max:.0f}).  \n"
-                        f"The optimizer will still split long compound sentences to **break robotic cadence zones**, "
-                        f"apply available plain-language substitutions, and normalize punctuation. "
-                        f"For STEM/academic documents the dominant Flesch constraint is unavoidable domain vocabulary "
-                        f"(`nucleotides`, `sequencing`, etc.) — cadence improvement will be the main visible gain."
-                    )
-                else:
-                    st.info(
-                        f"ℹ️ **Flesch Reading Ease: {current_fre:.1f}** — target for `{selected_profile}` is {fre_min:.0f}–{fre_max:.0f}.  \n"
-                        f"The optimizer will substitute plain-language alternatives and split long sentences to close this gap."
-                    )
+        # ── Engine-specific credential inputs (shown below the compact row) ───
+        para_mode = engine_choice
+        groq_api_key = ""
+        groq_model = "qwen/qwen3.8-27b"
+        ollama_model = "llama3.2:latest"
+        api_key = ""
+        api_base = "https://api.openai.com/v1"
+        api_model = "gpt-4o-mini"
 
-            btn_paraphrase = st.button("🚀 Paraphrase & Verify Output", type="primary", use_container_width=True)
+        if "Groq Cloud" in para_mode:
+            cred_col1, cred_col2 = st.columns([2, 1])
+            with cred_col1:
+                groq_api_key = st.text_input(
+                    "Groq API Key",
+                    type="password",
+                    value=os.environ.get("GROQ_API_KEY", ""),
+                    placeholder="gsk_...",
+                    help="Get a free high-speed Groq API key at https://console.groq.com/keys",
+                )
+            with cred_col2:
+                groq_model = st.selectbox(
+                    "Groq Model",
+                    ["qwen/qwen3.8-27b", "openai/gpt-oss-120b", "openai/gpt-oss-20b", "llama-3.3-70b-versatile", "llama-3.1-8b-instant"],
+                    index=0,
+                    help="Qwen 27B = highest quality. GPT-OSS-120B = best factual lock. Llama 3.1 8B = fastest.",
+                )
+        elif "Local Ollama" in para_mode:
+            ollama_model = st.text_input("Ollama Model", value="llama3.2:latest")
+        elif "Custom API" in para_mode:
+            cr1, cr2, cr3 = st.columns(3)
+            with cr1: api_key = st.text_input("API Key", type="password")
+            with cr2: api_base = st.text_input("Base URL", value="https://api.openai.com/v1")
+            with cr3: api_model = st.text_input("Model", value="gpt-4o-mini")
 
-        with para_col2:
-            if btn_paraphrase:
-                from antislop.layers.paraphraser import ClosedLoopParaphraser
-                paraphraser = ClosedLoopParaphraser(pipeline)
-                with st.spinner("Paraphrasing and running closed-loop AntiSlop verification..."):
-                    try:
-                        res = None
-                        if "Deterministic" in para_mode:
-                            res = paraphraser.reword_deterministic(raw_text, length_strategy=selected_strat, profile=selected_profile)
-                        elif "Groq Cloud" in para_mode:
-                            if not groq_api_key.strip():
-                                st.error("Please provide a Groq API Key (get one free at https://console.groq.com/keys).")
-                            else:
-                                res = paraphraser.paraphrase_groq(
-                                    raw_text,
-                                    api_key=groq_api_key.strip(),
-                                    model=groq_model,
-                                    length_strategy=selected_strat,
-                                    profile=selected_profile,
-                                )
-                        elif "Local Ollama" in para_mode:
-                            res = paraphraser.paraphrase_ollama(raw_text, model=ollama_model, length_strategy=selected_strat, profile=selected_profile)
+        strat_map = {
+            "Balanced (Maintain ~100% length)": "balanced",
+            "Condense (~80% length to fit tight limits)": "condense",
+            "Expand (Substantive elaboration)": "expand",
+            "Readability & Cadence Polish": "readability_cadence",
+        }
+        selected_strat = strat_map[length_choice]
+
+        # ── Contextual hint for Readability & Cadence Polish ──────────────
+        if selected_strat == "readability_cadence" and report:
+            from antislop.core.config import get_profile_benchmarks
+            prof_bench = get_profile_benchmarks(selected_profile)
+            current_fre = report.metrics.flesch_reading_ease
+            fre_min = prof_bench["reading_ease_min"]
+            fre_max = prof_bench.get("reading_ease_max", 100)
+            in_range = fre_min <= current_fre <= fre_max
+            if in_range:
+                st.info(
+                    f"ℹ️ **Flesch Reading Ease: {current_fre:.1f}** is already in the optimal range "
+                    f"for `{selected_profile}` ({fre_min:.0f}–{fre_max:.0f}).  \n"
+                    f"The optimizer will split long compound sentences to **break robotic cadence zones**, "
+                    f"apply plain-language substitutions, and normalize punctuation."
+                )
+            else:
+                st.info(
+                    f"ℹ️ **Flesch Reading Ease: {current_fre:.1f}** — target for `{selected_profile}` is {fre_min:.0f}–{fre_max:.0f}.  \n"
+                    f"The optimizer will substitute plain-language alternatives and split long sentences to close this gap."
+                )
+
+        para_col2 = st  # output at full width below the compact selector row
+        if btn_paraphrase:
+            from antislop.layers.paraphraser import ClosedLoopParaphraser
+            paraphraser = ClosedLoopParaphraser(pipeline)
+            with st.spinner("Paraphrasing and running closed-loop AntiSlop verification..."):
+                try:
+                    res = None
+                    if "Deterministic" in para_mode:
+                        res = paraphraser.reword_deterministic(raw_text, length_strategy=selected_strat, profile=selected_profile)
+                    elif "Groq Cloud" in para_mode:
+                        if not groq_api_key.strip():
+                            st.error("Please provide a Groq API Key (get one free at https://console.groq.com/keys).")
                         else:
-                            if not api_key:
-                                st.error("Please provide an API key.")
-                            else:
-                                res = paraphraser.paraphrase_openai_compatible(
-                                    raw_text,
-                                    api_key=api_key,
-                                    base_url=api_base,
-                                    model=api_model,
-                                    length_strategy=selected_strat,
-                                    profile=selected_profile,
-                                )
+                            res = paraphraser.paraphrase_groq(
+                                raw_text,
+                                api_key=groq_api_key.strip(),
+                                model=groq_model,
+                                length_strategy=selected_strat,
+                                profile=selected_profile,
+                            )
+                    elif "Local Ollama" in para_mode:
+                        res = paraphraser.paraphrase_ollama(raw_text, model=ollama_model, length_strategy=selected_strat, profile=selected_profile)
+                    else:
+                        if not api_key:
+                            st.error("Please provide an API key.")
+                        else:
+                            res = paraphraser.paraphrase_openai_compatible(
+                                raw_text,
+                                api_key=api_key,
+                                base_url=api_base,
+                                model=api_model,
+                                length_strategy=selected_strat,
+                                profile=selected_profile,
+                            )
 
-                        if res:
-                            # Save result to session state so it persists across reruns
-                            st.session_state.paraphrase_result = res
-                    except Exception as e:
-                        st.error(f"Paraphrase failed: {e}")
+                    if res:
+                        # Save result to session state so it persists across reruns
+                        st.session_state.paraphrase_result = res
+                except Exception as e:
+                    st.error(f"Paraphrase failed: {e}")
 
-            # ── Persistent paraphrase output (shown after button click and on reruns)
-            res = st.session_state.get("paraphrase_result")
-            if res:
-                delta_sign = "+" if res.score_delta >= 0 else ""
-                st.markdown(
-                    f'<div class="as-result-card">'
-                    f'<div class="as-result-card-title">&#10003; Quality Verified!</div>'
-                    f'<p>Original Score: <strong>{res.original_report.score:.0f}</strong> &rarr; '
-                    f'Verified Score: <strong style="color:var(--success)">{res.verification_report.score:.0f}/100</strong> '
-                    f'(<span style="color:var(--success);font-weight:600">{delta_sign}{res.score_delta:.0f} pts</span>) '
-                    f'&middot; Latency: {res.latency_ms:.0f} ms</p>'
-                    f'</div>',
-                    unsafe_allow_html=True,
-                )
-                if res.fact_warnings:
-                    for fw in res.fact_warnings:
-                        st.warning(f"⚠️ **Factual Integrity Warning:** {fw}")
-                else:
-                    st.caption("🛡️ **Factual Consistency:** All numerical figures, percentages, and citations are preserved.")
+        # ── Persistent paraphrase output (shown after button click and on reruns)
+        res = st.session_state.get("paraphrase_result")
+        if res:
+            delta_sign = "+" if res.score_delta >= 0 else ""
+            # Celebrate verified 100 score
+            if res.verification_report.score >= 100.0:
+                st.balloons()
+            st.markdown(
+                f'<div class="as-result-card">'
+                f'<div class="as-result-card-title">&#10003; Quality Verified!</div>'
+                f'<p>Original Score: <strong>{res.original_report.score:.0f}</strong> &rarr; '
+                f'Verified Score: <strong style="color:var(--success)">{res.verification_report.score:.0f}/100</strong> '
+                f'(<span style="color:var(--success);font-weight:600">{delta_sign}{res.score_delta:.0f} pts</span>) '
+                f'&middot; Latency: {res.latency_ms:.0f} ms</p>'
+                f'</div>',
+                unsafe_allow_html=True,
+            )
+            if res.fact_warnings:
+                for fw in res.fact_warnings:
+                    st.warning(f"⚠️ **Factual Integrity Warning:** {fw}")
+            else:
+                st.caption("🛡️ **Factual Consistency:** All numerical figures, percentages, and citations are preserved.")
 
-                # ── Before/After Flesch delta for Readability & Cadence strategy ──
-                if selected_strat == "readability_cadence":
-                    fre_orig = res.original_report.metrics.flesch_reading_ease
-                    fre_new = res.verification_report.metrics.flesch_reading_ease
-                    fre_delta = fre_new - fre_orig
-                    cad_orig = res.original_report.metrics.burstiness
-                    cad_new = res.verification_report.metrics.burstiness
-                    cad_delta = cad_new - cad_orig
-                    flesch_col1, flesch_col2 = st.columns(2)
-                    with flesch_col1:
-                        st.metric(
-                            "📖 Flesch Reading Ease",
-                            f"{fre_new:.1f}",
-                            delta=f"{fre_delta:+.1f} pts",
-                            help="Higher = easier to read. Scientific domain vocabulary limits FRE gains; cadence improvement is the primary lever."
-                        )
-                    with flesch_col2:
-                        st.metric(
-                            "🌊 Sentence Rhythm (Burstiness)",
-                            f"{cad_new:.1f}",
-                            delta=f"{cad_delta:+.1f}",
-                            help="Higher StdDev = more natural rhythmic variance. Long compound sentences split to break monotonic patterns."
-                        )
-                    if abs(fre_delta) < 1.0:
-                        st.caption(
-                            "ℹ️ Flesch improved by less than 1 point — this is expected for STEM/academic documents "
-                            "where the main FRE constraint is multi-syllabic domain terminology, not filler language. "
-                            "Check the cadence histogram below — sentence rhythm variance should have increased."
-                        )
-
-                st.text_area("✏️ Rewritten Text (ready for download or analysis)", value=res.rewritten_text, height=220)
-
-                # ── Set as Active Document ──────────────────────────────────
-                st.markdown("**🔄 Use this Rewritten Text for the Next Analysis?**")
-                st.caption(
-                    "By default, the original uploaded/pasted document stays active. "
-                    "Click below to make the rewritten version the new active document so that "
-                    "clicking **▶ Analyze** will score the corrected text — not the original."
-                )
-                if st.button("✅ Set Rewritten Text as Active Document & Re-Analyze Now", type="primary", use_container_width=True):
-                    st.session_state.active_text = res.rewritten_text
-                    st.session_state.active_source = f"✅ Paraphrased ({res.mode})"
-                    # Lock flag: prevents the file-uploader rerun from overwriting this
-                    st.session_state._paraphrase_promoted = True
-                    st.session_state._trigger_analysis = True
-                    st.rerun()
-
-                st.markdown("---")
-                st.markdown("#### 📥 Download Corrected Document")
-
-                fname_base = st.session_state.get("active_filename", "verified_document")
-                from antislop.adapters.docx_exporter import markdown_to_docx_bytes, strip_markdown_to_plain_text
-
-                col_dl1, col_dl2, col_dl3, col_dl4 = st.columns(4)
-                with col_dl1:
-                    st.download_button(
-                        "📄 Download as Word (.docx)",
-                        data=markdown_to_docx_bytes(res.rewritten_text, title=f"{fname_base} — Verified"),
-                        file_name=f"{fname_base}_verified.docx",
-                        mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        use_container_width=True,
-                        help="Fully formatted Microsoft Word document — raw Markdown symbols are stripped.",
+            # ── Before/After Flesch delta for Readability & Cadence strategy ──
+            if selected_strat == "readability_cadence":
+                fre_orig = res.original_report.metrics.flesch_reading_ease
+                fre_new = res.verification_report.metrics.flesch_reading_ease
+                fre_delta = fre_new - fre_orig
+                cad_orig = res.original_report.metrics.burstiness
+                cad_new = res.verification_report.metrics.burstiness
+                cad_delta = cad_new - cad_orig
+                flesch_col1, flesch_col2 = st.columns(2)
+                with flesch_col1:
+                    st.metric(
+                        "📖 Flesch Reading Ease",
+                        f"{fre_new:.1f}",
+                        delta=f"{fre_delta:+.1f} pts",
+                        help="Higher = easier to read. Scientific domain vocabulary limits FRE gains; cadence improvement is the primary lever."
                     )
-                with col_dl2:
-                    clean_para_txt = strip_markdown_to_plain_text(res.rewritten_text)
-                    st.download_button(
-                        "📝 Download Plain Text (.txt)",
-                        data=clean_para_txt.encode("utf-8"),
-                        file_name=f"{fname_base}_verified.txt",
-                        mime="text/plain",
-                        use_container_width=True,
-                        help="Pure prose without any Markdown symbols, hashes, asterisks, or links.",
+                with flesch_col2:
+                    st.metric(
+                        "🌊 Sentence Rhythm (Burstiness)",
+                        f"{cad_new:.1f}",
+                        delta=f"{cad_delta:+.1f}",
+                        help="Higher StdDev = more natural rhythmic variance. Long compound sentences split to break monotonic patterns."
                     )
-                with col_dl3:
+                if abs(fre_delta) < 1.0:
+                    st.caption(
+                        "ℹ️ Flesch improved by less than 1 point — this is expected for STEM/academic documents "
+                        "where the main FRE constraint is multi-syllabic domain terminology, not filler language. "
+                        "Check the cadence histogram below — sentence rhythm variance should have increased."
+                    )
+
+            st.text_area("✏️ Rewritten Text (ready for download or analysis)", value=res.rewritten_text, height=220)
+
+            # ── Set as Active Document ──────────────────────────────────
+            st.markdown("**🔄 Use this Rewritten Text for the Next Analysis?**")
+            st.caption(
+                "By default, the original uploaded/pasted document stays active. "
+                "Click below to make the rewritten version the new active document so that "
+                "clicking **▶ Analyze** will score the corrected text — not the original."
+            )
+            if st.button("✅ Set Rewritten Text as Active Document & Re-Analyze Now", type="primary", use_container_width=True):
+                st.session_state.active_text = res.rewritten_text
+                st.session_state.active_source = f"✅ Paraphrased ({res.mode})"
+                # Lock flag: prevents the file-uploader rerun from overwriting this
+                st.session_state._paraphrase_promoted = True
+                st.session_state._trigger_analysis = True
+                st.rerun()
+
+            st.markdown("---")
+            st.markdown("#### 📥 Download Corrected Document")
+
+            fname_base = st.session_state.get("active_filename", "verified_document")
+            from antislop.adapters.docx_exporter import markdown_to_docx_bytes, strip_markdown_to_plain_text
+
+            col_dl1, col_dl2, col_dl3, col_dl4 = st.columns(4)
+            with col_dl1:
+                st.download_button(
+                    "📄 Download as Word (.docx)",
+                    data=markdown_to_docx_bytes(res.rewritten_text, title=f"{fname_base} — Verified"),
+                    file_name=f"{fname_base}_verified.docx",
+                    mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    use_container_width=True,
+                    help="Fully formatted Microsoft Word document — raw Markdown symbols are stripped.",
+                )
+            with col_dl2:
+                clean_para_txt = strip_markdown_to_plain_text(res.rewritten_text)
+                st.download_button(
+                    "📝 Download Plain Text (.txt)",
+                    data=clean_para_txt.encode("utf-8"),
+                    file_name=f"{fname_base}_verified.txt",
+                    mime="text/plain",
+                    use_container_width=True,
+                    help="Pure prose without any Markdown symbols, hashes, asterisks, or links.",
+                )
+            with col_dl3:
+                st.download_button(
+                    "📥 Download as Markdown (.md)",
+                    data=res.rewritten_text.encode("utf-8"),
+                    file_name=f"{fname_base}_verified.md",
+                    mime="text/markdown",
+                    use_container_width=True,
+                    help="Plain Markdown — ideal for Overleaf, GitHub, Obsidian, or any text editor.",
+                )
+            with col_dl4:
+                if res.certificate:
                     st.download_button(
-                        "📥 Download as Markdown (.md)",
-                        data=res.rewritten_text.encode("utf-8"),
-                        file_name=f"{fname_base}_verified.md",
+                        "📜 Revision Certificate (.md)",
+                        data=res.certificate.to_markdown().encode("utf-8"),
+                        file_name=f"{res.certificate.certificate_id}.md",
                         mime="text/markdown",
                         use_container_width=True,
-                        help="Plain Markdown — ideal for Overleaf, GitHub, Obsidian, or any text editor.",
+                        help="Academic provenance certificate with SHA-256 hashes for journal submission.",
                     )
-                with col_dl4:
-                    if res.certificate:
-                        st.download_button(
-                            "📜 Revision Certificate (.md)",
-                            data=res.certificate.to_markdown().encode("utf-8"),
-                            file_name=f"{res.certificate.certificate_id}.md",
-                            mime="text/markdown",
-                            use_container_width=True,
-                            help="Academic provenance certificate with SHA-256 hashes for journal submission.",
-                        )
-                    else:
-                        st.button("📜 Revision Certificate", disabled=True, use_container_width=True, help="Run paraphrase to generate certificate.")
+                else:
+                    st.button("📜 Revision Certificate", disabled=True, use_container_width=True, help="Run paraphrase to generate certificate.")
 
         # ── Remediated Output ─────────────────────────────────────────────────
 
