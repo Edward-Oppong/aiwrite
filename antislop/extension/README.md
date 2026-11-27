@@ -1,6 +1,24 @@
-# AntiSlop Browser Extension & Userscript (Overleaf + Google Docs)
+# 🛡️ AntiSlop Browser Extension & Userscript (Overleaf + Google Docs)
+
+![Target](https://img.shields.io/badge/Editors-Overleaf_%7C_Google_Docs-22c55e?style=flat-square)
+![Backend](https://img.shields.io/badge/Local_API-localhost%3A8000-3b82f6?style=flat-square)
+![Privacy](https://img.shields.io/badge/Privacy-100%25_Local-a855f7?style=flat-square)
 
 Zero-friction, real-time writing hygiene and sentence cadence linter directly embedded in your writing workflows.
+
+## 🔄 How It Works
+
+```mermaid
+flowchart LR
+    A["📝 Highlight Paragraph<br/>(Overleaf / Google Docs)"] --> B["⌨️ Press Ctrl+Shift+S<br/>or Click Audit Selection"]
+    B --> C["⚡ Local FastAPI<br/>localhost:8000/scan"]
+    C --> D["🎯 Inline Score &<br/>1-Click Clean Copy"]
+
+    style A fill:#18181b,stroke:#3f3f46,color:#fafafa
+    style B fill:#1e3a8a,stroke:#3b82f6,color:#fafafa
+    style C fill:#3b0764,stroke:#a855f7,color:#fafafa
+    style D fill:#052e16,stroke:#22c55e,color:#fafafa
+```
 
 ## Features
 - **Overleaf & Google Docs Integration:** Floating inspection badge in the bottom-right corner of your editor.

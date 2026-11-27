@@ -1,64 +1,63 @@
-# AntiSlop: Unified Multimodal Anti-Slop & Quality Framework
+<p align="center">
+  <img src="docs/assets/antislop_hero.jpg" alt="AntiSlop — Forensic AI Text Quality & Humanization Framework" width="100%" />
+</p>
 
-An open-source, deterministic, offline-first quality framework designed to detect, sanitize, and de-slop AI-generated text, technical documentation, code, and agent outputs.
+<p align="center">
+  <img src="https://img.shields.io/badge/Python-3.10%2B-3b82f6?style=for-the-badge&logo=python&logoColor=white" alt="Python 3.10+" />
+  <img src="https://img.shields.io/badge/Tests-105_Passing-22c55e?style=for-the-badge&logo=pytest&logoColor=white" alt="105 Tests Passing" />
+  <img src="https://img.shields.io/badge/Next.js-15_Studio-000000?style=for-the-badge&logo=nextdotjs&logoColor=white" alt="Next.js 15" />
+  <img src="https://img.shields.io/badge/Groq-Qwen_27B-f59e0b?style=for-the-badge" alt="Groq Cloud" />
+  <img src="https://img.shields.io/badge/SARIF-v2.1.0-a855f7?style=for-the-badge" alt="SARIF v2.1.0" />
+  <img src="https://img.shields.io/badge/License-MIT-10b981?style=for-the-badge" alt="MIT License" />
+</p>
+
+# 🛡️ AntiSlop: Unified Multimodal Anti-Slop & Quality Framework
+
+An open-source, **deterministic, offline-first** quality framework designed to detect, sanitize, and humanize AI-generated text, academic manuscripts, technical documentation, and agent outputs.
+
+> [!NOTE]
+> **Ethics & Radical Transparency:** AntiSlop measures mechanical style, informational density, and sentence cadence — it is **not** a probabilistic "AI detector" and must never be used as sole evidence in academic integrity proceedings.
 
 ---
 
-## Architecture Overview
+## 🔄 3-Step User Workflow
 
+```mermaid
+flowchart LR
+    S1["1️⃣ Ingest Document<br/>PDF · DOCX · LaTeX · arXiv URL · Paste"] --> S2["2️⃣ Forensic Audit & Live Canvas<br/>Unicode · Clichés · WP:AISIGNS · Cadence"]
+    S2 --> S3["3️⃣ Humanize & Export<br/>Groq / Deterministic · DOCX · TXT · SHA-256 Cert"]
+
+    style S1 fill:#1e3a8a,stroke:#3b82f6,stroke-width:2px,color:#fafafa
+    style S2 fill:#78350f,stroke:#f59e0b,stroke-width:2px,color:#fafafa
+    style S3 fill:#064e3b,stroke:#22c55e,stroke-width:2px,color:#fafafa
 ```
-Raw Input (Text, Markdown, PDF, DOCX)
-   │
-   ▼
-[Document Ingestion Adapter]
-   ├── PDF → Markdown (via pymupdf4llm, preserving tables & layout)
-   └── DOCX → Markdown (via mammoth, semantic heading preservation)
-   │
-   ▼
-[Layer 0: Unicode Hygiene & Ingestion]
-   ├── Safe NFKC Normalization
-   ├── Zero-Width Token Stripper (ZWSP, BOM, Word Joiners)
-   ├── i18n & Emoji Preservation (keeps ZWJ for emojis & ZWNJ for Arabic/Indic)
-   ├── Agent Delimiter Purge (OpenAI, Claude, Gemini, DeepSeek)
-   └── Full-Width Punctuation Converter (DeepSeek bilingual leaks: ：，。)
-   │
-   ▼
-[Layer 1: Deterministic Rules & Pattern Matchers]
-   ├── Lexical Clichés & GPTisms (AlpinDale/gptslop dataset)
-   ├── Sycophancy & Hedging Engine (Assistant persona leaks, both-sides platitudes)
-   ├── Marketing Puffery & Corporate Jargon (Superlatives, hype idioms)
-   ├── DeepSeek & Bilingual Anomaly Detector (Reasoning tokens, full-width leaks)
-   ├── Wikipedia WP:AISIGNS Pattern Engine (Trailing participles, puffery, weasels)
-   └── Punctuation Metrics (Em-dash density throttling)
-   │
-   ▼
-[Layer 2: Stylometrics & Entropy Engine]
-   ├── Burstiness Index (Sentence-length StdDev)
-   ├── Lexical Entropy (Normalized Shannon entropy & Type-Token Ratio)
-   └── Slop Density Metric (Violations per 100 words)
-   │
-   ▼
-[Deterministic Auto-Fix Engine]
-   ├── Strips throat-clearing opening sentences
-   ├── Trims trailing present-participle summary clauses
-   ├── Normalizes formulaic conclusion markers & whitespace
-   └── Collapses false dichotomies ("It's not just about X, it's about Y")
-   │
-   ▼
-[Closed-Loop Paraphraser & Reworder]
-   ├── Tier 1: Deterministic synonym rewording (0ms, offline, zero-AI)
-   ├── Tier 2: Semantic paraphrasing via Local Ollama or API
-   └── AUTOMATIC VERIFICATION: Candidate rewrites are re-ingested into AntiSlop
-       to guarantee zero residual slop before delivery
-   │
-   ▼
-[Reporting & Visualization]
-   ├── Interactive Streamlit Web UI (3-step workflow, Live Interactive Canvas, visual diff)
-   ├── Next.js 15 Live Studio (`web/` — Workspace, IMRaD Calibrator, BibTeX Auditor)
-   ├── Language Server Protocol (LSP) for VS Code / Cursor / Neovim (`antislop --lsp`)
-   ├── Git Pre-Commit Hook & GitHub Action (`action.yml`, `--ci --fail-under`)
-   └── JSON / OASIS SARIF v2.1.0 Diagnostics for CI/CD Pipelines
+
+---
+
+## 🏗️ Architecture Overview
+
+```mermaid
+flowchart TD
+    IN(["📄 Raw Input: Text, Markdown, PDF, DOCX, LaTeX, URL"]) --> ING["📥 Document Ingestion Adapter<br/>pymupdf4llm (PDF) · mammoth + unescaper (DOCX)"]
+    ING --> L0["🔡 Layer 0: Unicode Hygiene<br/>Safe NFKC · ZWSP & Soft-Hyphen U+00AD Strip · i18n ZWJ/ZWNJ · Agent Delimiters"]
+    L0 --> L1["🔤 Layer 1: Deterministic Rulesets & Context Guard<br/>GPTSlop · BerensLab · CWOnline · FeedHive · WP:AISIGNS · ESL Guard v1.2.0"]
+    L1 --> L2["📉 Layer 2: Stylometrics & Calibrators<br/>Burstiness · Shannon Entropy · IMRaD Calibrator · Voiceprint Drift"]
+    L2 --> FIX["⚡ Deterministic Deep Fix<br/>Throat-Clearing · Trailing Participles · False Dichotomies"]
+    FIX --> PARA["🪄 Closed-Loop Paraphraser<br/>Groq Qwen 27B · Offline Synonyms · Local Ollama · Factual Anchor Lock"]
+    PARA -->|Re-verify Score >= 85| OUT["🚀 Multi-Surface Outputs<br/>Streamlit UI · Next.js 15 Studio · LSP · GitHub Action · SARIF · DOCX"]
+
+    style IN fill:#18181b,stroke:#52525b,color:#fafafa
+    style ING fill:#1e293b,stroke:#38bdf8,color:#fafafa
+    style L0 fill:#3b0764,stroke:#a855f7,color:#fafafa
+    style L1 fill:#1e3a8a,stroke:#3b82f6,color:#fafafa
+    style L2 fill:#7c2d12,stroke:#f97316,color:#fafafa
+    style FIX fill:#78350f,stroke:#f59e0b,color:#fafafa
+    style PARA fill:#065f46,stroke:#10b981,color:#fafafa
+    style OUT fill:#052e16,stroke:#22c55e,stroke-width:2px,color:#fafafa
 ```
+
+> [!TIP]
+> **Zero Redundancy Guarantee:** `LexicalMatcher` deduplicates overlapping rule patterns at load time and resolves overlapping match spans at scan time (keeping the highest-severity, longest match).
 
 ---
 
