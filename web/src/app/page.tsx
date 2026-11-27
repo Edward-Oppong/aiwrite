@@ -1,7 +1,20 @@
 "use client";
 
-import React, { useState, useEffect, useCallback } from "react";
-import { Shield, Sparkles, Zap, CheckCircle2, AlertTriangle, XCircle, Copy, Check } from "lucide-react";
+import React, { useState, useEffect, useCallback, useMemo } from "react";
+import Link from "next/link";
+import {
+  Shield,
+  Sparkles,
+  Zap,
+  CheckCircle2,
+  AlertTriangle,
+  XCircle,
+  Copy,
+  Check,
+  BookOpen,
+  Layers,
+  Download,
+} from "lucide-react";
 
 interface Diagnostic {
   layer: string;
@@ -41,6 +54,7 @@ export default function AntiSlopWorkspace() {
   const [report, setReport] = useState<AnalysisReport | null>(null);
   const [loading, setLoading] = useState<boolean>(false);
   const [paraphrasing, setParaphrasing] = useState<boolean>(false);
+  const [humanized, setHumanized] = useState<boolean>(false);
   const [apiError, setApiError] = useState<string | null>(null);
   const [copied, setCopied] = useState<boolean>(false);
   const [viewMode, setViewMode] = useState<"edit" | "canvas">("edit");
@@ -68,7 +82,6 @@ export default function AntiSlopWorkspace() {
     }
   }, []);
 
-  // Live debounced analysis as user types
   useEffect(() => {
     const timer = setTimeout(() => {
       runAnalysis(text, profile);
@@ -88,6 +101,7 @@ export default function AntiSlopWorkspace() {
       const data = await res.json();
       if (data.remediated_text) {
         setText(data.remediated_text);
+        setHumanized(true);
       }
     } catch (err: unknown) {
       setApiError(err instanceof Error ? err.message : "Remediation failed");
@@ -113,6 +127,7 @@ export default function AntiSlopWorkspace() {
       const data = await res.json();
       if (data.rewritten_text) {
         setText(data.rewritten_text);
+        setHumanized(true);
       }
     } catch (err: unknown) {
       setApiError(err instanceof Error ? err.message : "Paraphrase failed");
@@ -134,26 +149,84 @@ export default function AntiSlopWorkspace() {
     setTimeout(() => setCopied(false), 1800);
   };
 
+  const downloadMarkdown = () => {
+    const blob = new Blob([text], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "antislop_cleaned.md";
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
+  // Build highlighted segments for Interactive Highlights canvas
+  const highlightedNodes = useMemo(() => {
+    const diags = (report?.diagnostics ?? []).filter((d) => d.match_text && d.match_text.trim().length > 0);
+    if (!diags.length) return [{ text, diag: null as Diagnostic | null }];
+
+    type Span = { start: number; end: number; diag: Diagnostic };
+    const spans: Span[] = [];
+    const lowerText = text.toLowerCase();
+
+    for (const d of diags) {
+      const idx = lowerText.indexOf(d.match_text.toLowerCase());
+      if (idx !== -1) {
+        const overlaps = spans.some((s) => idx < s.end && idx + d.match_text.length > s.start);
+        if (!overlaps) {
+          spans.push({ start: idx, end: idx + d.match_text.length, diag: d });
+        }
+      }
+    }
+    spans.sort((a, b) => a.start - b.start);
+
+    const nodes: { text: string; diag: Diagnostic | null }[] = [];
+    let cursor = 0;
+    for (const s of spans) {
+      if (s.start > cursor) {
+        nodes.push({ text: text.slice(cursor, s.start), diag: null });
+      }
+      nodes.push({ text: text.slice(s.start, s.end), diag: s.diag });
+      cursor = s.end;
+    }
+    if (cursor < text.length) {
+      nodes.push({ text: text.slice(cursor), diag: null });
+    }
+    return nodes;
+  }, [text, report]);
+
   const scoreColor =
     !report ? "text-zinc-400" :
     report.score >= 85 ? "text-emerald-400" :
     report.score >= 60 ? "text-amber-400" : "text-red-400";
 
+  const hasDoc = text.trim().length > 0;
+  const hasReport = report !== null;
+
   return (
     <div className="min-h-screen bg-zinc-950 text-zinc-100 flex flex-col">
       {/* Header */}
-      <header className="border-b border-zinc-800 bg-zinc-900/70 backdrop-blur px-6 py-3.5 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/20">
-            <Shield className="w-4 h-4 text-white" />
-          </div>
-          <span className="font-bold text-lg tracking-tight">AntiSlop</span>
-          <span className="text-[11px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded bg-blue-500/15 text-blue-400 border border-blue-500/30">
-            Next.js Live Studio
-          </span>
+      <header className="border-b border-zinc-800 bg-zinc-900/70 backdrop-blur px-6 py-3.5 flex flex-wrap items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <Link href="/" className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-blue-600 flex items-center justify-center shadow-lg shadow-blue-600/20">
+              <Shield className="w-4 h-4 text-white" />
+            </div>
+            <span className="font-bold text-lg tracking-tight">AntiSlop</span>
+          </Link>
+          <nav className="flex items-center gap-1 ml-2 text-xs font-medium">
+            <Link href="/" className="px-3 py-1.5 rounded-md bg-zinc-800 text-white">
+              Workspace
+            </Link>
+            <Link href="/imrad" className="px-3 py-1.5 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5" /> IMRaD Calibrator
+            </Link>
+            <Link href="/bib" className="px-3 py-1.5 rounded-md text-zinc-400 hover:text-zinc-100 hover:bg-zinc-800/60 flex items-center gap-1.5">
+              <BookOpen className="w-3.5 h-3.5" /> BibTeX Auditor
+            </Link>
+          </nav>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <select
             value={profile}
             onChange={(e) => setProfile(e.target.value)}
@@ -185,6 +258,39 @@ export default function AntiSlopWorkspace() {
           </button>
         </div>
       </header>
+
+      {/* 3-Step Workflow Stepper */}
+      <div className="max-w-[1440px] w-full mx-auto px-6 pt-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div className={`flex items-center gap-3 px-4 py-2.5 rounded-lg border ${hasDoc ? "border-emerald-500/40 bg-emerald-500/5" : "border-blue-500 bg-blue-500/10"}`}>
+            <span className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${hasDoc ? "bg-emerald-500 text-white" : "bg-blue-600 text-white"}`}>
+              {hasDoc ? "✓" : "1"}
+            </span>
+            <div>
+              <div className="text-xs font-semibold text-zinc-100">Ingest Document</div>
+              <div className="text-[11px] text-zinc-400">Paste or edit prose in real time</div>
+            </div>
+          </div>
+          <div className={`flex items-center gap-3 px-4 py-2.5 rounded-lg border ${hasReport ? "border-emerald-500/40 bg-emerald-500/5" : hasDoc ? "border-blue-500 bg-blue-500/10" : "border-zinc-800 bg-zinc-900 opacity-60"}`}>
+            <span className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${hasReport ? "bg-emerald-500 text-white" : hasDoc ? "bg-blue-600 text-white" : "bg-zinc-800 text-zinc-400"}`}>
+              {hasReport ? "✓" : "2"}
+            </span>
+            <div>
+              <div className="text-xs font-semibold text-zinc-100">Forensic Audit &amp; Canvas</div>
+              <div className="text-[11px] text-zinc-400">Inspect tells &amp; click fixes inline</div>
+            </div>
+          </div>
+          <div className={`flex items-center gap-3 px-4 py-2.5 rounded-lg border ${humanized ? "border-emerald-500/40 bg-emerald-500/5" : hasReport ? "border-blue-500 bg-blue-500/10" : "border-zinc-800 bg-zinc-900 opacity-60"}`}>
+            <span className={`w-6 h-6 rounded-full text-xs font-bold flex items-center justify-center ${humanized ? "bg-emerald-500 text-white" : hasReport ? "bg-blue-600 text-white" : "bg-zinc-800 text-zinc-400"}`}>
+              {humanized ? "✓" : "3"}
+            </span>
+            <div>
+              <div className="text-xs font-semibold text-zinc-100">Humanize &amp; Export</div>
+              <div className="text-[11px] text-zinc-400">Groq rewrite &amp; clean download</div>
+            </div>
+          </div>
+        </div>
+      </div>
 
       {apiError && (
         <div className="mx-6 mt-4 p-3 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300 text-sm">
@@ -222,6 +328,9 @@ export default function AntiSlopWorkspace() {
                 {copied ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                 {copied ? "Copied" : "Copy"}
               </button>
+              <button onClick={downloadMarkdown} className="flex items-center gap-1 hover:text-zinc-200">
+                <Download className="w-3.5 h-3.5" /> .md
+              </button>
             </div>
           </div>
 
@@ -234,7 +343,25 @@ export default function AntiSlopWorkspace() {
             />
           ) : (
             <div className="flex-1 p-5 min-h-[480px] overflow-y-auto text-[15px] leading-relaxed whitespace-pre-wrap">
-              {text}
+              {highlightedNodes.map((node, idx) =>
+                node.diag ? (
+                  <button
+                    key={idx}
+                    type="button"
+                    title={`${node.diag.rule_id}: ${node.diag.suggestion || node.diag.message}`}
+                    onClick={() => {
+                      if (node.diag?.suggestion) {
+                        acceptSuggestion(node.text, node.diag.suggestion);
+                      }
+                    }}
+                    className="inline px-1 py-0.5 rounded bg-amber-500/20 border-b-2 border-amber-400 text-amber-200 hover:bg-emerald-500/25 hover:border-emerald-400 hover:text-emerald-200 transition cursor-pointer"
+                  >
+                    {node.text}
+                  </button>
+                ) : (
+                  <span key={idx}>{node.text}</span>
+                )
+              )}
             </div>
           )}
         </div>
