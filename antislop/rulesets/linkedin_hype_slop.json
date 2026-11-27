@@ -52,14 +52,6 @@
       "message": "Hyperbolic multiplier buzzword."
     },
     {
-      "id": "li_007",
-      "pattern": "(?i)\\bat\\s+the\\s+end\\s+of\\s+the\\s+day\\b",
-      "suggestion": "ultimately, in practice",
-      "severity": "LOW",
-      "category": "linkedin_slop",
-      "message": "Conversational filler idiom ('at the end of the day')."
-    },
-    {
       "id": "li_008",
       "pattern": "(?i)\\bgame[-\\s]changer\\b",
       "suggestion": "major advance, significant shift",

@@ -28,14 +28,6 @@
       "message": "LLM technical puffery ('seamlessly integrate')."
     },
     {
-      "id": "tech_004",
-      "pattern": "(?i)\\bin\\s+a\\s+nutshell\\b",
-      "suggestion": "briefly, in short",
-      "severity": "LOW",
-      "category": "tech_slop",
-      "message": "Informal AI summary cliché ('in a nutshell')."
-    },
-    {
       "id": "tech_005",
       "pattern": "(?i)\\bit'?s\\s+worth\\s+noting\\s+that\\b",
       "suggestion": "notably, note that",

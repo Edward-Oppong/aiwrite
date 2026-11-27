@@ -55,7 +55,20 @@ class LexicalMatcher:
                 "message": custom.get("message", "Custom banned pattern detected."),
                 "suggestion": custom.get("suggestion", "")
             })
-        return rules
+
+        # Deduplicate exact/normalized pattern collisions (keep highest severity)
+        sev_rank = {"CRITICAL": 4, "HIGH": 3, "MEDIUM": 2, "LOW": 1, "INFO": 0}
+        deduped: Dict[str, Dict] = {}
+        for r in rules:
+            pat = r.get("pattern", "")
+            if not pat:
+                continue
+            norm = re.sub(r"\(\?[a-z]+\)|\\b|\\s\+|\\s\*|\\", " ", pat).strip().lower()
+            norm = re.sub(r"\s+", " ", norm)
+            existing = deduped.get(norm)
+            if existing is None or sev_rank.get(r.get("severity", "MEDIUM"), 2) > sev_rank.get(existing.get("severity", "MEDIUM"), 2):
+                deduped[norm] = r
+        return list(deduped.values())
 
     def reload_rules(self) -> int:
         """Hot-reloads all JSON rules from rulesets directory."""
@@ -98,6 +111,33 @@ class LexicalMatcher:
                     )
             except re.error:
                 continue
+
+        # Deduplicate overlapping lexical spans (keep highest severity, then longest match)
+        sev_order = {
+            DiagnosticSeverity.CRITICAL: 4,
+            DiagnosticSeverity.HIGH: 3,
+            DiagnosticSeverity.MEDIUM: 2,
+            DiagnosticSeverity.LOW: 1,
+            DiagnosticSeverity.INFO: 0,
+        }
+        diagnostics.sort(
+            key=lambda d: (
+                -sev_order.get(d.severity, 0),
+                -(d.span[1] - d.span[0]) if d.span else 0,
+                d.span[0] if d.span else 0,
+            )
+        )
+        non_overlapping: List[Diagnostic] = []
+        for d in diagnostics:
+            if not d.span:
+                non_overlapping.append(d)
+                continue
+            s0, e0 = d.span
+            if any(s0 < es and e0 > ss for prev in non_overlapping if prev.span for ss, es in [prev.span]):
+                continue
+            non_overlapping.append(d)
+        non_overlapping.sort(key=lambda d: d.span[0] if d.span else 0)
+        diagnostics = non_overlapping
 
         # 2. Em-Dash Frequency Check
         words = text.split()

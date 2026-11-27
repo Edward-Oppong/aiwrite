@@ -1653,6 +1653,18 @@ class TestForensicAuditHardening(unittest.TestCase):
         self.assertEqual(len(parsed_fh["entries"]), 1)
         self.assertIn("Great question!", parsed_fh["entries"][0]["message"])
 
+    def test_no_redundant_overlapping_lexical_diagnostics(self):
+        """LexicalMatcher must never emit overlapping or duplicate diagnostics on the same span."""
+        from antislop.core.pipeline import AntislopPipeline
+        pipe = AntislopPipeline()
+        rep = pipe.analyze("Let's delve into the rich tapestry of capabilities.")
+        lexical_diags = [d for d in rep.diagnostics if d.layer == "lexical" and d.span]
+        spans = [d.span for d in lexical_diags]
+        for i, (s1, e1) in enumerate(spans):
+            for j, (s2, e2) in enumerate(spans):
+                if i != j:
+                    self.assertFalse(s1 < e2 and e1 > s2, f"Overlapping spans detected: {(s1, e1)} and {(s2, e2)}")
+
 
 if __name__ == "__main__":
     unittest.main()
